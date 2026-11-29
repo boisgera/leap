@@ -6,24 +6,39 @@ Set theory
 --------------------------------------------------------------------------------
 -/
 
-theorem ttt {α} (y z : α) :
-  {x | y = x ∨ z = x} = {y, z} := by
-    ext x
-    simp [Set.mem_ofPred_eq]
-    constructor
-    · -- ⊢ y = x ∨ z = x → x = y ∨ x = z
-      intro h
-      cases h with
-      | inl hl => exact Or.inl hl.symm
-      | inr hr => exact Or.inr hr.symm
-    · -- ⊢ x = y ∨ x = z → y = x ∨ z = x
-      intro h
-      cases h with
-      | inl hl => exact Or.inl hl.symm
-      | inr hr => exact Or.inr hr.symm
+theorem Set.setOf_eq_or_eq_eq_pair {α} (y z : α) :
+    {x | x = y ∨ x = z} = {y, z} := by grind
 
+theorem Set.setOf_eq_or_eq_eq_pair.alt {α} (y z : α) :
+    {x | x = y ∨ x = z} = {y, z} := by
+  ext x
+  simp_rw [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
 
-theorem ttt' {α} (y z : α) : {x | y = x ∨ z = x} = {y, z} := by grind
+theorem Set.setOf_eq_symm_or_eq_symm_eq_pair {α} (y z : α) :
+    {x | y = x ∨ z = x} = {y, z} := by grind
+
+theorem Set.setOf_eq_symm_or_eq_symm_eq_pair.alt {α} (y z : α) :
+    {x | y = x ∨ z = x} = {y, z} := by
+  rw [← Set.setOf_eq_or_eq_eq_pair y z]
+  ext x
+  simp only [mem_ofPred_eq]
+  constructor
+  · intro h
+    cases h with
+    | inl y_eq_x =>
+      apply Or.inl
+      rw [y_eq_x]
+    | inr z_eq_x =>
+      apply Or.inr
+      rw [z_eq_x]
+  · intro h
+    cases h with
+    | inl x_eq_y =>
+      apply Or.inl
+      rw [x_eq_y]
+    | inr x_eq_z =>
+      apply Or.inr
+      rw [x_eq_z]
 
 
 /-!
@@ -57,13 +72,12 @@ What we need instead is a definition that works in linear orders:
 -- fun {α} [LinearOrder α] a b => LinearOrder.min_def a b
 
 theorem min_of_le {α} [LinearOrder α] {a b : α}
-    (h : a ≤ b) : min a b = a := by
-  rw [min_def]
-  simp only [h]
-  simp only [if_true]
-
-theorem min_of_le' {α} [LinearOrder α] {a b : α}
     (h : a ≤ b) : min a b = a := by grind
+
+theorem min_of_le.alt {α} [LinearOrder α] {a b : α}
+    (h : a ≤ b) : min a b = a := by
+  simp_rw [min_def, h, ite_true]
+
 
 /-!
 TODO : lattice and inf
@@ -161,7 +175,7 @@ Note that "being the greatest lower bound" uniquely characterizes `sInf`:
 -- IsGreatest.unique.{u_1} {α : Type u_1} [PartialOrder α] {s : Set α} {a b : α}
 -- (Ha : IsGreatest s a) (Hb : IsGreatest s b) : a = b
 
-theorem sInf_Ici' {α} [CompleteLinearOrder α]
+theorem sInf_Ici.alt {α} [CompleteLinearOrder α]
     (a : α) : sInf {x | a ≤ x} = a := by
   have h1: IsGLB {x | a ≤ x} a := by
     simp [IsGLB, IsGreatest, lowerBounds, upperBounds]
@@ -190,25 +204,17 @@ theorem monotone_of_sInfHom
   intro a b a_le_b
   rw [sInfHom] at fm
   specialize fm {a, b}
-  simp at fm
-  have h1 : min a b = a := by -- context: a ≤ b. nota: grind also works
-    simp only [min_def, a_le_b, ↓reduceIte]
-  rw [h1] at fm
-  have h2 : {x | f a = x ∨ f b = x} = {f a, f b} := by -- nota: grind also works
-    ext x
-    simp [Set.mem_ofPred_eq]
-    constructor
-    · intro h
-      cases h with
-      | inl hl => exact Or.inl hl.symm
-      | inr hr => exact Or.inr hr.symm
-    · intro h
-      cases h with
-      | inl hl => exact Or.inl hl.symm
-      | inr hr => exact Or.inr hr.symm
-  rw [h2] at fm
-  simp at fm
-  assumption
+  simp_rw [sInf_insert, sInf_singleton, min_of_le a_le_b] at fm
+  simp_rw [
+    Set.mem_insert_iff,
+    Set.mem_singleton_iff,
+    exists_eq_or_imp,
+    existsAndEq,
+    true_and
+  ] at fm
+  rw [Set.setOf_eq_symm_or_eq_symm_eq_pair] at fm
+  simp_rw [sInf_insert, sInf_singleton, left_eq_inf] at fm
+  exact fm
 
 theorem galois
     {α β} [CompleteLinearOrder α] [CompleteLinearOrder β]
@@ -220,15 +226,15 @@ theorem galois
   · intro h
     ext y
     rw [leftAdjoint]
-    have : sInf {x | g y ≤ x} = g y := sInf_Ici (g y)
-    rw [<- this]
-    have : {x | g y ≤ x} = {x | y ≤ f x} := by
+    have h1 : sInf {x | g y ≤ x} = g y := sInf_Ici (g y)
+    rw [← h1]
+    have h2 : {x | g y ≤ x} = {x | y ≤ f x} := by
       ext x
       simp only [Set.mem_ofPred_eq]
-      rw [<- h x y]
-    have : sInf {x | g y ≤ x} = sInf {x | y ≤ f x} := by
-      rw [this]
-    exact this
+      rw [← h x y]
+    have h3 : sInf {x | g y ≤ x} = sInf {x | y ≤ f x} := by
+      rw [h2]
+    exact h3
   · intro g_eq
     rw [g_eq]
     intro x y
@@ -242,7 +248,7 @@ theorem galois
       apply ha
       assumption
     · -- ⊢ sInf {x | y ≤ f x} ≤ x → y ≤ f x
-      -- Nota: not used fm yet.
+      -- Nota: this is where we need (fm : sInfHom f).
       intro hxy
       have : f (sInf {x | y ≤ f x}) ≤ f x := by
         apply monotone_of_sInfHom

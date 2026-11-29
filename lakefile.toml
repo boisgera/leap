@@ -2,11 +2,6 @@ name = "leap"
 version = "0.1.0"
 defaultTargets = ["Python", "Raylib", "snake", "fs"]
 
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.33.1"
-
 [[lean_lib]]
 name = "RealAnalysis"
 
@@ -84,3 +79,8 @@ root = "Tasks.UnsafeCounter"
 name = "RyuLean4"
 git = "https://github.com/boisgera/ryu-lean4"
 rev = "main"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
