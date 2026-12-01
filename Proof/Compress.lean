@@ -1,3 +1,5 @@
+import Mathlib
+
 /-!
 TODO:
   - run length encoding implementation (compress, decompress,
@@ -21,15 +23,53 @@ def decompress (bytes : List UInt8) : List UInt8 :=
 
 #eval (default : UInt8 × UInt8) -- (0, 0)
 
+/-!
+TODO: rewrite this with an explicit "flush needed detection" (either on
+end of stream, 255 or new byte and do not push (_, 1) but a new (0, 0) and
+repush the current token on the stream is needed?)
+-/
+
 def compress (bytes : List UInt8) (run : UInt8 × UInt8 := (0, 0)) : List UInt8 :=
   let (byte, length) := run
   match bytes with
-  | [] => if run = (0, 0) then [] else [byte, length]
+  | [] => if length = 0 then [] else [byte, length]
   | newByte :: bytes =>
     if newByte = byte ∧ length < 255 then
       compress bytes (byte, length + 1)
     else
       [byte, length] ++ compress bytes (newByte, 1)
+
+/-!
+Arf the definition with explicit flush is complex, not obvious that the mutual
+definitions terminate anymore!
+-/
+namespace Sandbox
+
+mutual
+
+def flush (bytes : List UInt8) (run : UInt8 × UInt8)
+    (h : 0 < run.2) : List UInt8 :=
+  let (byte, length) := run
+  [byte, length] ++ compress bytes (byte, 0)
+termination_by
+  (bytes.length, run.2.toNat, 0)
+
+def compress (bytes : List UInt8) (run : UInt8 × UInt8 := (0, 0)) : List UInt8 :=
+  let (byte, length) := run
+  match bytes with
+  | [] => if h : length = 0 then [] else flush [] (byte, length) (by grind)
+  | newByte :: bytes =>
+    -- start/extend the run or flush it
+    if h : length = 0 ∨ newByte = byte ∧ length < 255 then
+      compress bytes (newByte, length + 1)
+    else
+      flush (newByte :: bytes) (byte, length) (by grind)
+termination_by
+  (bytes.length, run.2.toNat, 1)
+
+end
+
+end Sandbox
 
 /-!
 Steps / lemma breaking?
@@ -39,7 +79,9 @@ Steps / lemma breaking?
     a "step-by-step" one to begin with?
 -/
 
--- TODO: define roundTrip (as compress + decompress with data and run args)
+
+def roundTrip (bytes : List UInt8) (run : UInt8 × UInt8 := (0, 0)) :=
+  decompress (compress bytes run)
 
 -- What this the general theorem that integrates the initial run?
 example (bytes : List UInt8) : decompress (compress bytes) = bytes := by
@@ -48,25 +90,63 @@ example (bytes : List UInt8) : decompress (compress bytes) = bytes := by
   -- but after we merely exhibit the general case. Easier to state in terms
   -- of general case!!!
 
-def roundTrip (bytes : List UInt8) (byte n : UInt8) :=
-  decompress (compress bytes (byte, n))
 
-/-! TODO: lemma that `decompress ∘ compress bytes (byte, n)`
-is the same as `List.replicate n byte :: (decompress ∘ compress bytes)`
-(???). MMm actually maybe something along the line that
-`decompress [(byte, m), (byte, n), tail] is the same as
-`decompress [(byte, m + n), tail] (if no overflow?).
-Actually I'd like to show that the stupid "write once at a time"
-[(1, byte), (1, byte'), (...)] decompresses like our impl.
-But how would it help?
+/-!
+That would be "obviously" proof by induction on n, except that its doesn't
+go that way. The key point is the "distance to the flush" (?).
+We flush when either:
+  - we read a new byte, different from the current one,
+  - we reach a run length of 255,
+  - we arrive at the end of the byte stream.
+
+So, we may/need to introduce the min of (distance to new byte), 255 - run length,
+byte length. "Merge" the part 1 and 3 first maybe, since that can avoid
+to use ∞ (if no new byte until the end).
+
 -/
+theorem aux_prelim (bytes : List UInt8) (byte n : UInt8) :
+    roundTrip bytes (byte, n) =
+    (List.replicate n.toNat byte) ++ (roundTrip bytes (byte, 0)) := by
+  rw [roundTrip, compress.eq_def]
+  simp
+  by_cases h : bytes = []
+  · simp only [h]
+    by_cases h' : n = 0
+    · simp only [h', ite_true]
+      simp only [UInt8.toNat_zero, List.replicate_zero, List.append_nil]
+      simp only [decompress]
+      simp only [List.nil_append, List.nil_eq]
+      sorry
+    · push Not at h'
+      rw [ite_eq_right h']
+      sorry
+  . sorry
+
 
 theorem aux (bytes : List UInt8) (byte n : UInt8) :
-    decompress (compress bytes (byte, n)) =
+    roundTrip bytes (byte, n) =
     List.replicate n.toNat byte ++ bytes := by
-  rw [compress.eq_def]
+  rw [roundTrip, compress.eq_def]
   simp
-  sorry
+  cases bytes with
+  | nil =>
+    by_cases h' : n = 0
+    · simp only [h', ite_true]
+      simp only [UInt8.toNat_zero, List.replicate_zero, List.append_nil]
+      simp only [decompress]
+    · push Not at h'
+      rw [ite_eq_right h']
+      simp only [List.append_nil]
+      repeat simp only [decompress, List.append_nil]
+  | cons head tail =>
+    simp only
+  -- ⊢ decompress (
+  --     if head = byte ∧ n < 255 then
+  --       compress tail (byte, n + 1)
+  --     else
+  --       byte :: n :: compress tail (head, 1)
+  --   ) = List.replicate n.toNat byte ++ head :: tail
+    sorry
 
 /-! OK, if we have aux that's game over -/
 example (bytes : List UInt8) : decompress (compress bytes) = bytes := by
