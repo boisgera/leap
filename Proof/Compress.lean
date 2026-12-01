@@ -146,7 +146,28 @@ theorem aux (bytes : List UInt8) (byte n : UInt8) :
   --     else
   --       byte :: n :: compress tail (head, 1)
   --   ) = List.replicate n.toNat byte ++ head :: tail
-    sorry
+    by_cases h : head = byte ∧ n < 255
+    · have ⟨h1, h2⟩ := h
+      simp_rw [h1, true_and]
+      simp only [h2, ite_true]
+      rw [
+        ← List.singleton_append,
+        ← List.append_assoc,
+        ← List.replicate_one,
+        List.replicate_append_replicate
+      ]
+      rw [← roundTrip.eq_def]
+      have : n.toNat + 1 = (n + 1).toNat := by grind
+      rw [this]
+      apply aux
+    · simp only [h, ite_false]
+      rw [decompress, ← roundTrip]
+      have hcongr {x y : List UInt8} (k : x = y) :
+        List.replicate n.toNat byte ++ x = List.replicate n.toNat byte ++ y := by
+        rw [k]
+      apply hcongr
+      rw [← List.singleton_append, ← List.replicate_one]
+      apply aux
 
 /-! OK, if we have aux that's game over -/
 example (bytes : List UInt8) : decompress (compress bytes) = bytes := by
