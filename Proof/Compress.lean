@@ -104,24 +104,6 @@ byte length. "Merge" the part 1 and 3 first maybe, since that can avoid
 to use ∞ (if no new byte until the end).
 
 -/
-theorem aux_prelim (bytes : List UInt8) (byte n : UInt8) :
-    roundTrip bytes (byte, n) =
-    (List.replicate n.toNat byte) ++ (roundTrip bytes (byte, 0)) := by
-  rw [roundTrip, compress.eq_def]
-  simp
-  by_cases h : bytes = []
-  · simp only [h]
-    by_cases h' : n = 0
-    · simp only [h', ite_true]
-      simp only [UInt8.toNat_zero, List.replicate_zero, List.append_nil]
-      simp only [decompress]
-      simp only [List.nil_append, List.nil_eq]
-      sorry
-    · push Not at h'
-      rw [ite_eq_right h']
-      sorry
-  . sorry
-
 
 theorem aux (bytes : List UInt8) (byte n : UInt8) :
     roundTrip bytes (byte, n) =
