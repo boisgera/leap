@@ -14,7 +14,7 @@ Practical, IO and Id monads (~30 min)
 State Monad (~45 min):
   - [X] Counting the number of recursive calls in the naive version:
         fib in `ℕ → ℕ → ℕ × ℕ` (args: `n` and `count`).
-  - [X] The `StateM ℕ` monad. `StateM ℕ = (ℕ → ℕ × ℕ)`; rewrite the
+  - [X] The `StateM ℕ` monad. `StateM ℕ α = (ℕ → α × ℕ)`; rewrite the
         signature of fib (not the implementation).
         Show the invocation as a fun call, `run` and `run'`.
   - [X] Semantics of sequencing, `←` and `return` in `StateM σ`.

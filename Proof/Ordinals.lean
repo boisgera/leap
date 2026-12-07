@@ -16,7 +16,7 @@ namespace Brouwer
 inductive Tree where
 | zero
 | succ (n : Tree)
-| lim (ns : ℕ → Tree)
+| sup (ns : ℕ → Tree)
 
 def Tree.ofNat (n : ℕ) : Tree :=
   match n with
@@ -29,32 +29,21 @@ instance (n : ℕ) : OfNat Tree n where
 instance : NatCast Tree where
   natCast := Tree.ofNat
 
-/-!
-All the sorry represent termination issues
--/
--- def Tree.lt (m n : Tree) : Prop :=
---   match m, n with
---   | .zero, .zero => False
---   | .zero, .succ _ => True
---   | .zero, .lim ns => sorry -- ∃ (i : ℕ), lt zero (ns i)
---   | .succ _, .zero => False
---   | .succ m, .succ n => lt m n
---   | .succ m, lim ns => sorry -- ∃ (i : ℕ), lt m.succ (ns i)
---   | .lim ns, .zero => False
---   | .lim ns, succ m => ∀ i, lt (ns i) m.succ
---   | .lim ms, .lim ns => sorry -- ∃ j, lt (.lim ms) (ns j)
+-- `m < n`, defined recursively on `n`, using not `m` but `(m ≤ ·)`.
+def Tree.ltAux (le_m : Tree → Prop) (n : Tree) : Prop :=
+  match n with
+  | zero => False                    -- nope.
+  | succ n => le_m n                 -- m < n + 1 iff m ≤ n.
+  | sup ns => ∃ i, ltAux le_m (ns i) -- m < sup ns iff ∃ i, m < ns i
 
--- leVia P m  :≡  m ≤ n, given P = (· < n)
-def Tree.leVia (P : Tree → Prop) : Tree → Prop
-  | .zero   => True
-  | .succ x => P x                    -- succ x ≤ n :≡ x < n
-  | .lim f  => ∀ i, leVia P (f i)     -- lim f ≤ n :≡ ∀ i, f i ≤ n
+def Tree.le (m n : Tree) : Prop :=
+  match m, n with
+  | zero, _ => True
+  | succ m, n => ltAux (le m) n -- m + 1 ≤ n iff m < n
+  | sup ms, n => ∀ i, le (ms i) n
 
-def Tree.ltAt : Tree → Tree → Prop    -- ltAt n m  :≡  m < n
-  | .zero   => fun _ => False
-  | .succ n => Tree.leVia (Tree.ltAt n)   -- m < succ n :≡ m ≤ n
-  | .lim ns => fun m => ∃ i, Tree.ltAt (ns i) m
+def Tree.lt (m n : Tree) : Prop := Tree.le m.succ n
 
-def Tree.lt (m n : Tree) : Prop := Tree.ltAt n m
+-- TODO: LE and LT typeclasses
 
 end Brouwer
