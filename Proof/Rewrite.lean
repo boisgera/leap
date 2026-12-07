@@ -3,9 +3,9 @@ import Mathlib
 /-!
 Rewrite rules
 ================================================================================
--/
 
-/-!
+Pre-requisite: definitional equality
+
 The `rewrite` tactic uses an equality to perform a substitution:
 -/
 
@@ -30,8 +30,8 @@ example {n : ℕ} (hn : n = 1) : n + 1 = 2 := by
 
 /-!
 By default, rewrites use an equality `a = b` to transform `a` into `b`.
-We can use the symmetry of the equality if we want to perform the
-converse substitution:
+If we want to perform the converse substitution, we can use the symmetry
+of the equality :
 -/
 
 #check Eq.symm
@@ -41,14 +41,14 @@ example {n : ℕ} (hn : 1 = n) : n + 1 = 2 := by
   rw [hn.symm]
 
 /-!
-But `rw` has a simpler syntax to do that:
+However `rw` has a simpler syntax to do that:
 -/
 
 example {n : ℕ} (hn : 1 = n) : n + 1 = 2 := by
   rw [← hn]
 
 /-!
-The equality can be parametrized, i.e. returned by a function.
+The equality can be parametrized, i.e. the output value of a function.
 For example, the theorem `Nat.add_zero` and `Nat.mul_one` provide
 equalities given a natural number `n`:
 -/
@@ -129,8 +129,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
   ]
 
 /-!
-By default a rewrite will target the goal; tt's possible
-target an assumption instead with the syntax `rw [...] at ...` syntax:
+By default a rewrite will target the goal.
+You can target an hypothesis instead with the syntax `rw [...] at ...` syntax:
 -/
 
 example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
@@ -179,8 +179,8 @@ example : answer + 1 = 43 := by
   rw [answer]
 
 /-!
-That works in the simples cases but often, you need to actually
-using the generated equations `.eq_def` associated to the definition:
+That works in simple cases but often, you need to actually
+using the generated equations `eq_def` associated to the definition:
 -/
 
 #print answer.eq_def
@@ -245,9 +245,10 @@ example (n : ℕ) :  fact (n + 2) = (n + 2) * (n + 1) * fact n := by
   rw [fact, fact, show n + 1 + 1 = n + 2 from by rfl, Nat.mul_assoc]
 
 /-!
-Rewrite won't work with local definition with `let`, which do not generate
-equations. You have to state the equation yourself and prove it (which is
-easy since it holds by definition, so `rfl` works!)
+Rewrite won't work with local definitions with `let`, which do not generate
+equations. You can however state the equation and prove it (which is
+easy since it holds by definition, so `rfl` works!), then use it instead
+of the definition.
 -/
 
 example (m n : ℕ) (hmn : m + n = 1) : (m + n) ^ 2 + (m + n) = 2 := by
@@ -270,88 +271,185 @@ example (m n : ℕ) (hmn : m + n = 1) : (m + n) ^ 2 + (m + n) = 2 := by
 
 
 /-!
+Sub-expressions
 --------------------------------------------------------------------------------
+
+Rewrite only performs a substitution once in an expression:
 -/
 
-/-!
-nth_rw, repeat (carpet bombing), conv
--/
+example {m n p : ℕ} : m + n + p = p + (m + n) := by
+  rw [Nat.add_comm]
 
 /-!
-rw doesn't work under "binders" (fun abstraction? Yes: a construction that
-introduces a new variable)
+If there are several matching subexpressions, the first one that appears
+in a top-down, depth-first traversal of the expression tree is selected.
+Warning: this selection does not match the criteria "first complete
+matching subexpression in the text". When in doubt, rewrite the expression
+as a tree first. In the above example, `m + n` matches and `(m + n) + p`
+both matches the left-hand side of the equality provided by `Nat.add_comm`,
+but `(m + n) + p` is encountered first in the tree traversal.
+
+```mermaid
+graph TD
+    outer["+"] --> inner["+"]
+    outer --> p["p"]
+    inner --> m["m"]
+    inner --> n["n"]
+```
 -/
 
-/-!
-conv can help for targetting AND working under binders.
--/
+example {m n p q: ℕ} : (1 * (m + n)) * (p + q) = (1 * (n + m)) * (p + q) := by
+  rw [Nat.add_comm]
 
 /-!
+To perform a substitution of another sub-expression, use `nth_rw`,
+with the index if the matching subexpression in the tree traversal
+(the convention is 1-indexing).
+-/
+
+example {m n p : ℕ} : m + n + p = n + m + p := by
+  nth_rw 2 [Nat.add_comm]
+
+example {m n p q : ℕ} : (m + n) + (p + q) = (m + n) + (q + p) := by
+  nth_rw 3 [Nat.add_comm]
+
+/-!
+Alternatively, use the `conv` tactic to navigate the expression tree
+until you reach the proper location, and apply `rw` there:
+-/
+
+example {m n p q : ℕ} : (m + n) + (p + q) = (m + n) + (q + p) := by
+  conv =>             --  m + n + (p + q) = m + n + (q + p)
+    right             --  m + n + (q + p)
+    right             -- q + p
+    rw [Nat.add_comm] -- p + q
+
+/-!
+Note that `rw` doesn't work under "binders" (function abstraction, that
+introduce new variables):
+-/
+
+example : (fun n => n + 1) = (fun n => 1 + n) := by
+  rw [Nat.add_comm]
+  -- Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  --   ?n + ?m
+  -- in the target expression
+  --   (fun n => n + 1) = fun n => 1 + n
+
+/-!
+The `conv` tactic can also help in this context:
+-/
+
+example : (fun n => n + 1) = (fun n => 1 + n) := by
+  conv =>
+    left  -- fun n => n + 1
+    ext n -- n + 1
+    rw [Nat.add_comm]
+
+/-!
+Simplify
 --------------------------------------------------------------------------------
+
+TODO:
+  - simp ([...]) (at ...), explain all targets, under binders, simp set.
+  - simp? and simp only, with or without []
+  - order and simp_rw, see intermediate goals.
+
+-/
+
+/-! The `simp` tactic often works with much less ceremony than `rw`:
+-/
+
+example : (fun n => n + 0 + 0) = (fun n => n) := by
+  simp
+
+/-!
+The above proof works because
+
+ 1. `Nat.add_zero` has been flagged by a simp attribute and thus
+    belongs to the default set of equations implictly used by simp
+    to perform rewrites.
+
+    ```lean
+    @[simp] protected theorem Nat.add_zero (n : Nat) : n + 0 = n := rfl
+    ```
+
+ 2. `simp` rewrites all matching sub-expressions and not merely one.
+
+ 3. It works under binders.
 -/
 
 /-!
-simp in general, how that works, what simp [...] does (extend the simp set).
+Like `rw`, you can target hypotheses or the goal with the `at` keyword:
 -/
 
-/-!
-simp only [...] and bare simp only (only applies a small set of reductions,
-beta, zeta, iota, proj, etc. The classic rules of lambda calculus, except
-for delta-reduction (unfolding a function definition))
--/
+example {m n : ℕ} (hn : m = n + 0) : m = n := by
+  simp at hn
+  exact hn
 
 /-!
-Use `simp?`, then transform your carpet bombing proof into a chiseled one!
+You can add some rewrite rules to the default simp set,
+listed in brackets, which make the tactic even more similar to rewrite.
 -/
 
-/-!
-simp_rw ; sequential application of simp only, not "set" of rewrite rules.
-Can examine the state between stages (cursor)
--/
+example {m n : ℕ} (hn : m = n) : m + 0 = n + 0 := by
+  simp [hn]
 
 /-!
-A simple example: with `simp only`, the order of the rules is irrelevant.
+You can also disable the default simp set with `simp only`,
+and allow only a custom list of rewrite rules, listed in brackets:
 -/
+
+example (a b : Nat) : a + 0 + 0 * b = a := by
+  simp
 
 example (a b : Nat) : a + 0 + 0 * b = a := by
   simp only [Nat.add_zero, Nat.zero_mul]
 
 /-!
-With `simp_rw`, `Nat.add_zero` turns `a + 0 + 0 * b` into `a + 0 * b`,
-then `Nat.zero_mul` produces `a + 0`... and nobody is left to remove the
-new `+ 0`. Goal left: `a + 0 = a`.
+Note however that you cannot examine the state of the proof "between"
+the application of the two rules since this is not how it works: they
+are added to a simp set and may be applied several times, not necessarily
+in the order in which they appear inside the brackets.
+
+If you want to apply `simp_only` sequentially instead, and be able to
+examine the state of the proof at each stage, use `simp_rw` instead:
 -/
 
 example (a b : Nat) : a + 0 + 0 * b = a := by
-  simp_rw [Nat.add_zero, Nat.zero_mul]
-  sorry -- ⊢ a + 0 = a
-
-/-! Fix 1: repeat the rule. -/
-example (a b : Nat) : a + 0 + 0 * b = a := by
-  simp_rw [Nat.add_zero, Nat.zero_mul, Nat.add_zero]
-
-/-! Fix 2: reorder, so that one `Nat.add_zero` pass removes both `+ 0`. -/
-example (a b : Nat) : a + 0 + 0 * b = a := by
-  simp_rw [Nat.zero_mul, Nat.add_zero]
+  simp_rw [       -- ⊢ a + 0 + 0 * b = a
+    Nat.add_zero, -- ⊢ a + 0 * b = a
+    Nat.zero_mul, -- ⊢ a + 0 = a
+    Nat.add_zero  -- Goals accomplished!
+  ]
 
 /-!
-For example, with `simp only` in this example the order of you
-added rewrite rules doesn't matter; you can name
-`sInf_empty` before you name `Set.image_empty`.
+If you're uneasy with a bare `simp` because you don't know what simp rules
+are applied, you can use `simp?` instead to query what simp rules would be
+applied. You'll end up with a suggestion of a `simp only [...]` command
+that list explictly the simp rules to use.
 -/
 
-theorem map_top {α β} [CompleteLinearOrder α]  [CompleteLinearOrder β]
-    (f : α → β)
-    (hf : ∀ (s : Set α), f (sInf s) = sInf (f '' s)) :
-    f ⊤ = ⊤ := by
-  specialize hf ∅
-  simp only [sInf_empty, Set.image_empty] at hf
-  assumption
+example (a b : Nat) : a + 0 + 0 * b = a := by
+  simp?
+  -- Try this:
+  -- [apply] simp only [add_zero, zero_mul]
+
 
 /-!
-But if you use this order with `simp_rw`, you will need to add an
-extra `sInf_empty` at the end. Or you change change the order in which
-you name the rewrite rules, perform the `Set.image_empty` rewrite first,
-which allows you to perform both `sInf_empty` simplifications in one
-go afterwards.
+The bare `simp only` only applies a small set of reductions, following
+the basic reduction rules of the lambda calculus. With respect to
+δ-reduction, it does *not* unfold semi-reducible or irreducible definition,
+which include most of the global definitions you will use. Here, you
+have to be explicit and add their definitional equations to the simp set
+if you want the substitution to be performed.
 -/
+
+def s (n : ℕ) : ℕ :=
+  n + 1
+
+example {n : ℕ} : s n = n + 1 := by
+  simp only -- won't work
+
+example {n : ℕ} : s n = n + 1 := by
+  simp only [s] -- the explicit version does

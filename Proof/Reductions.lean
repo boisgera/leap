@@ -5,8 +5,6 @@ open Lean Meta Elab Command Term
 /-!
 Reductions
 ================================================================================
-
-TODO: move the reflexivity stuff below.
 -/
 
 /-!
@@ -16,15 +14,18 @@ Typology
 The `#reduce` command fully normalizes a term, in depth, computing the
 weak head normal of each of its subterms. The computation of whnfs relies
 on a set of elementary reductions. Among those reductions, the main ones
-are listed below.
+are listed below. The result of each reduction is *definitionally equal*
+(equal by definition) to the original term.
+
+**TODO.** Sometimes #reduce does too much to illustrate what I need.
 
 -/
 
 /-!
 ### $δ$ and $ζ$-reductions
 
-$δ$ and $ζ$-reductions refer to the substitutions of global and local
-definitions in expression respectively:
+The term $δ$-reduction refers to the substitution of global definitions in
+expressions respectively:
 
 -/
 
@@ -32,12 +33,17 @@ def n := 7
 
 #reduce n -- 7
 
+/-!
+The term $ζ$-reduction refers to the same substitution done for a local
+definition:
+-/
+
 #reduce (let m := 3; m) -- 3
 
 /-!
 ### $β$-reduction
 
-$β$-reduction is function application:
+A $β$-reduction simplifies function abstraction combine with function application:
 -/
 
 #reduce (fun n => n + 1) 42 -- 43
@@ -46,7 +52,7 @@ $β$-reduction is function application:
 /-!
 ### $ι$-reduction
 
-$ι$-reduction refers to the elimination of pattern matches when the
+The $ι$-reduction refers to the elimination of pattern matches when the
 matched term is in constructor form:
 
 -/
@@ -66,25 +72,26 @@ matched term is in constructor form:
   | _ + 1 => true
 -- fun n => true
 
-/-! The match term needs in constructor form for the reduction to happen:
+/-!
+The match term needs in constructor form for the reduction to happen:
 -/
 
-#reduce fun n => match 1 + n with
+#reduce fun n => match 0 + n with
   | 0 => false
-  | _ + 1 => true
+  | _ + 1 => false
 -- fun n =>
---   Nat.rec false (fun n n_ih => true)
+--   Nat.rec false (fun n n_ih => false)
 --     ((Nat.rec ⟨fun x => x, PUnit.unit⟩ (fun n n_ih => ⟨fun x => (n_ih.1 x).succ, n_ih⟩) n).1 1)
 
-#reduce (smartUnfolding := True) fun n => match 1 + n with
-  | 0 => false
-  | _ + 1 => true
--- fun n =>
---   (fun motive x h_1 h_2 => Nat.rec (h_1 PUnit.unit) (fun n n_ih => h_2 n) x) (fun x => Bool) (Nat.add 1 n)
---     (fun _ => false) fun n => true
 
 /-!
-### Projection
+### Projection reduction
+-/
+
+/-!
+To some extent, assuming a custom definition of the projectors by pattern
+matching, this is a combination of $δ$-reduction, $β$-reduction and,
+crucially, $ι$-reduction.
 -/
 
 structure Point2D where
@@ -93,51 +100,13 @@ structure Point2D where
 
 #reduce {x := 3, y := 5 : Point2D}.y -- 5
 
-/-!
-### Quotient
 
-The quotient reduction rule turns `Quot.lift f h (Quot.mk r a)` into `f a`.
+/-!
+### Quotient reduction
+
+A *setoid* `s` is a type (or proposition) `α` endowed with an *equivalence relation* `r`.
 
 -/
-#print Multiset
--- def Multiset.{u} : Type u → Type u :=
--- fun α => Quotient (List.isSetoid α)
-
-#print List.isSetoid
--- @[instance_reducible] def List.isSetoid.{u_1} : (α : Type u_1) → Setoid (List α) :=
--- fun α => { r := List.Perm, iseqv := ⋯ }
-
-#print List.Perm
--- inductive List.Perm.{u} : {α : Type u} → List α → List α → Prop
--- number of parameters: 1
--- constructors:
--- List.Perm.nil : ∀ {α : Type u}, [].Perm []
--- List.Perm.cons : ∀ {α : Type u} (x : α) {l₁ l₂ : List α}, l₁.Perm l₂ → (x :: l₁).Perm (x :: l₂)
--- List.Perm.swap : ∀ {α : Type u} (x y : α) (l : List α), (y :: x :: l).Perm (x :: y :: l)
--- List.Perm.trans : ∀ {α : Type u} {l₁ l₂ l₃ : List α}, l₁.Perm l₂ → l₂.Perm l₃ → l₁.Perm l₃
-
-#check Quotient.mk
--- Quotient.mk.{u} {α : Sort u} (s : Setoid α) (a : α) : Quotient s
-
-def listNatSetoid : Setoid (List ℕ) := inferInstance
-
-def ms1 := (Quotient.mk listNatSetoid [1, 1, 3])
-
-def ms2 := Multiset.ofList [1, 1, 3]
-
-#check Quotient.lift
--- Quotient.lift.{u, v} {α : Sort u} {β : Sort v} {s : Setoid α} (f : α → β) :
---   (∀ (a b : α), a ≈ b → f a = f b) → Quotient s → β
-
--- Mmm even the most trivial example requires some work.
-def insertZero (list : List ℕ) : List ℕ := 0 :: list
-
-
-
-namespace Sandbox
-
-#check Quotient
--- Quotient.{u} {α : Sort u} (s : Setoid α) : Sort u
 
 #print Setoid
 -- class Setoid.{u} (α : Sort u) : Sort (max 1 u)
@@ -159,48 +128,101 @@ namespace Sandbox
 --   Equivalence.mk.{u} {α : Sort u} {r : α → α → Prop} (refl : ∀ (x : α), r x x) (symm : ∀ {x y : α}, r x y → r y x)
 --     (trans : ∀ {x y z : α}, r x y → r y z → r x z) : Equivalence r
 
-def Nat.r (m n : Nat) : Prop :=
-  (m = 0 ∧ n = 0) ∨ (m > 0 ∧ n > 0)
+/-!
+Any setoid can be quotiented:
+-/
 
-theorem Nat.r_iseqv : Equivalence r := {
-  refl := by
-    intro x
-    rw [r]
-    grind
-  symm := by
-    intro x y rxy
-    rw [r] at *
-    grind
-  trans := by
-    intro x y z rxy ryz
-    rw [r] at *
-    grind
-}
-
-instance : Setoid Nat where
-  r := Nat.r
-  iseqv := Nat.r_iseqv
-
-def Nat.Bool := Quotient (inferInstance : Setoid Nat)
-
+#check Quotient
+-- Quotient.{u} {α : Sort u} (s : Setoid α) : Sort u
 
 /-!
-Weak Head Normal Form
---------------------------------------------------------------------------------
+To any term `a` of type `α` we may associate a term `Quotient.mk a` of type
+`Quotient α`: its equivalence class ; the terser notation `⟦a⟧` can be used.
+-/
 
+#check Quotient.mk
+-- Quotient.mk.{u} {α : Sort u} (s : Setoid α) (a : α) : Quotient s
+
+/-!
+To any function `f` of type `α → β`, we may associate a function of type
+`Quotient s → β` **if all equivalent terms of `α` map to the same value in `β`.**
+If `h` is a proof of this, the new function is given by `Quotient.lift f h`.
+-/
+
+#check Quotient.lift
+-- Quotient.lift.{u, v} {α : Sort u} {β : Sort v} {s : Setoid α} (f : α → β) :
+--   (∀ (a b : α), a ≈ b → f a = f b) → Quotient s → β
+
+/-!
+The quotient reduction rule simplifies `Quotient.lift f h (Quotient.mk s a)`
+into `f a`.
 -/
 
 /-!
-Reflexivity and weak head normal forms
+Consider for example `Multiset α` which denotes the type of unordered lists
+of type `α`.
+The associated instance of setoid is `isList.Setoid α`.
+It is based on the equivalence relation `List.Perm α`:
+two lists of elements of type `α` satisfy this relation
+iff there is a permutation from one to the other.
+-/
+
+#print Multiset
+-- def Multiset.{u} : Type u → Type u :=
+-- fun α => Quotient (List.isSetoid α)
+
+#print List.isSetoid
+-- @[instance_reducible] def List.isSetoid.{u_1} : (α : Type u_1) → Setoid (List α) :=
+-- fun α => { r := List.Perm, iseqv := ⋯ }
+
+#print List.Perm
+-- inductive List.Perm.{u} : {α : Type u} → List α → List α → Prop
+-- number of parameters: 1
+-- constructors:
+-- List.Perm.nil : ∀ {α : Type u}, [].Perm []
+-- List.Perm.cons : ∀ {α : Type u} (x : α) {l₁ l₂ : List α}, l₁.Perm l₂ → (x :: l₁).Perm (x :: l₂)
+-- List.Perm.swap : ∀ {α : Type u} (x y : α) (l : List α), (y :: x :: l).Perm (x :: y :: l)
+-- List.Perm.trans : ∀ {α : Type u} {l₁ l₂ l₃ : List α}, l₁.Perm l₂ → l₂.Perm l₃ → l₁.Perm l₃
+
+/-!
+`Multiset.ofList` associates to a list the corresponding equivalence class:
+-/
+
+#print Multiset.ofList
+-- def Multiset.ofList.{u_1} : {α : Type u_1} → List α → Multiset α :=
+-- fun {α} => Quot.mk ⇑(List.isSetoid α)
+
+/-!
+Now let's consider `Multiset.card` which counts the number of elements of a
+multiset, taking into account the multiplicities. This function is defined
+by `Quotient.lift` applied to `List.length`:
+-/
+
+#print Multiset.card
+-- def Multiset.card.{u_1} : {α : Type u_1} → Multiset α → ℕ :=
+-- fun {α} => Quot.lift List.length ...
+
+/-!
+From the source `Defs.lean`, we get more details:
+```lean
+def card : Multiset α → ℕ := Quot.lift length fun _l₁ _l₂ => Perm.length_eq
+```
+-/
+
+#check List.Perm.length_eq
+-- List.Perm.length_eq.{u_1} {α : Type u_1} {l₁ l₂ : List α} (p : l₁.Perm l₂) :
+-- l₁.length = l₂.length
+
+/-!
+So if we apply
+-/
+
+#reduce fun {α} (list : List α) => Multiset.card (Multiset.ofList list)
+-- fun {α} list => (List.rec ⟨0, PUnit.unit⟩ (fun head tail tail_ih => ⟨Nat.succ tail_ih.1, tail_ih⟩) list).1
+
+/-!
+Reflexivity
 --------------------------------------------------------------------------------
-
-The `rfl` tactic proves obvious equalities like `0 = 0` but it also normalizes
-each side of the equation into a weak head normal form before it performs the
-obvious comparison between terms: it applies the sequence of classic reduction
-*at the top-level of the expression* until it reaches something that it cannot
-reduce: a constructor. Note that the arguments of the constructors may well
-not be reduced.
-
 -/
 
 /-!

@@ -17,11 +17,12 @@ def compress (bytes : List UInt8) (byte : UInt8 := 0) (length : UInt8 := 0) : Li
     else
       [byte, length] ++ compress bytes newByte 1
 
+/- Note: we could ask for a witness of byte.length % 2 = 0 -/
 def decompress (bytes : List UInt8) : List UInt8 :=
   -- Note: keeping the matches distincts works better in proofs
   match bytes with
   | [] => []
-  | [_] => default -- junk value, should/could be unreachable!
+  | [_] => [] -- junk value, should/could be unreachable!
   | byte :: length :: bytes =>
     List.replicate length.toNat byte ++ decompress bytes
 
