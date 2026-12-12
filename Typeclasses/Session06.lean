@@ -274,19 +274,22 @@ Follow with `Number`, which is zero, one or many?
 
   - ToString, (Repr),
 
+  - Inhabited, (default, use in panic!) (NonEmpty, choice!)
+
   - OfNat
 
-  - BEq, (Hash), (DecidableEq ?)
-
-  - Inhabited, (NonEmpty, choice!)
+  - Eq is builtin, but BEq, (DecidableEq ? Hash?)
 
   - LE, Ordering, etc. (-> sorting algs?)
 
-  - +, *, ·, etc.
+  - +, *, etc.
+
+Other/advanced (not with Number):
 
   - Monad (ex with Lists?)
 
-  - Math objects? field, vector space (arf, actually module + other tc!),
-    sigma-field (aka measurablespace), topological space.
+  - Math objects? field (and simpler before?), vector space (arf, actually module + other
+    type classes!),
+    sigma-field (aka measurable space), topological space.
 
 -/
