@@ -1,3 +1,5 @@
+import Std
+
 /-!
 Type classes
 ================================================================================
@@ -297,6 +299,10 @@ Other/advanced (not with Number):
 -/
 
 
+/-!
+  - [ ] `zero-one-many` number class and `ToString`.
+-/
+
 inductive Number where
   | zero
   | one
@@ -327,7 +333,7 @@ instance : ToString Number := {
 -- [0, 1, ⊤]
 
 @[instance_reducible]
-def nope (α : Type u) : ToString (List α) :=
+def cant_do (α : Type u) : ToString (List α) :=
   inferInstance
 
 @[instance_reducible]
@@ -336,9 +342,10 @@ def automatic (α : Type u) [ToString α] : ToString (List α) :=
 
 /-!
   - [ ] `Repr`: role(s), analysis of the signature, all definitions associated
-    (Std.Format, reprPrec, repr, Std.Format.pretty) simple example (Number),
-    examples that shows the need for precedence, more complete demo of
-    features from the user side with lists and pretty.
+    (`Std.Format`, `reprPrec`, `repr`, `Std.Format.pretty`).
+    Define for `Number`, define for `OptionNat` to show the need for the
+    managemen of precedence, more complete demo of
+    features (from the user side only) with lists and pretty.
 -/
 
 /-!
@@ -357,10 +364,13 @@ it is used in a sub-expression.
 -/
 
 /-!
-TODO: comparison with __str__, __repr__, closer actually to what
-`pprint` is doing (if you want to hook into this, the Python stuff
-is actually harder to understand imho, see https://peps.python.org/pep-0813/
-about the __pprint__ proposal).
+Note: `ToString` has the same role as the `\_\_str\_\_` magic method in Python.
+`Repr` is actually closer to the pretty-printing system found in the `pprint`
+library than it is to `repr`, which explains that it's more complexe.
+Note that in Python, there is a [enhancement proposal](https://peps.python.org/pep-0813/) to define a
+standard `\_\_pprint\_\_` magic method but it's not accepted/implemented
+as of today. Supporting pretty-printing of custom types requires hooking
+with the internals of the `pprint` library.
 -/
 
 #print Repr
@@ -524,31 +534,44 @@ end V1
 Equality
 --------------------------------------------------------------------------------
 
-The "equality-as-a-proposition" doesn't need to be defined for new inductive
-types. By definition, two terms of the same type are equal if they have the
-same constructor and all the constructor arguments are equal.
+In Lean, `a = b` is interpreted as `Eq a b` and refers to
+*propositional equality*
 -/
-
-/-!
-TODO: change the order: BEq, Eq, DecidableEq, LawfulEq (or the opposite for
-the last two?)-/
 
 #check Eq
 -- Eq.{u_1} {α : Sort u_1} : α → α → Prop
 
-#print Eq
--- inductive Eq.{u_1} : {α : Sort u_1} → α → α → Prop
--- number of parameters: 2
--- constructors:
--- Eq.refl : ∀ {α : Sort u_1} (a : α), a = a
+/-
+Propositional equality is automatically defined for every inductive
+types and its semantics cannot be changed. By definition, two terms
+of the same type are equal if they have the same constructor and all the
+constructor arguments are equal.
+-/
+
+/-!
+Note that asking if `a = b` doesn't make sense if `a` and `b` are not of the
+same type.
+-/
+
+/-!
+For `Number` specifically, we have
+-/
+
 
 #check Eq (α := Number)
 -- Eq : Number → Number → Prop
 
+/-!
+and we can use this proposition in proofs:
+-/
+
 theorem one_eq_one : Number.one = Number.one := Eq.refl Number.one
 
 /-!
-The boolean equality `==` however has to be defined, via a type class:
+For programming, we have *boolean equality* `a == b` instead. With two
+different characteristics : its value can be computed algorithmically,
+as a bool, and we can define as we wish, via an instance of the type class
+`BEq`:
 -/
 
 #print BEq
@@ -559,6 +582,45 @@ The boolean equality `==` however has to be defined, via a type class:
 -- constructor:
 --   BEq.mk.{u} {α : Type u} (beq : α → α → Bool) : BEq α
 
+/-!
+We can use this freedom to adapt the definition of boolean equality to
+what works in our application context. For example:
+
+-/
+
+inductive FuzzyBool where
+  | false
+  | true
+  | maybe (p : Float)
+
+def FuzzyBool.beq (b1 b2 : FuzzyBool) : Bool :=
+  match b1, b2 with
+  | false, false => Bool.true
+  | false, true => Bool.false
+  | false, maybe p => p == 0.0
+  | true, false => Bool.false
+  | true, true => Bool.true
+  | true, maybe p => p == 1.0
+  | maybe p, false => p == 0.0
+  | maybe p, true => p == 1.0
+  | maybe p, maybe q => p == q
+
+instance : BEq FuzzyBool :=
+  {
+    beq := FuzzyBool.beq
+  }
+
+#eval FuzzyBool.false == FuzzyBool.maybe 0.0
+-- true
+
+#eval FuzzyBool.maybe 0.2 == FuzzyBool.maybe 0.5
+-- false
+
+/-!
+For `Number` we don't have this issue, the semantics of propositional equality
+works fine, we only want to have a way to automate the test of equality:
+-/
+
 def Number.beq (m n : Number) : Bool :=
   match m, n with
   | zero, zero => true
@@ -566,19 +628,37 @@ def Number.beq (m n : Number) : Bool :=
   | many, many => true
   | _, _ => false
 
-instance : BEq Number := {
+namespace Sandbox
+
+-- This instance will be available only in `Sandbox`
+scoped instance : BEq Number := {
   beq := Number.beq
 }
 
 #eval Number.one == Number.one
+-- true
+
+end Sandbox
 
 /-!
-However we can't
+Note that we have selected here a definition of `==` that is compatible with `=`
+and as a consequence, the truth of the proposition `a = b` could be checked
+algorithmically by calling `a == b`: these propositions are decidable. However
+by default Lean doesn't know that:
+
 -/
 
 #eval Number.one = Number.one
 -- failed to synthesize
 --   Decidable (Number.one = Number.one)
+
+#eval decide (Number.one = Number.one)
+-- failed to synthesize
+--   Decidable (Number.one = Number.one)
+
+/-!
+We need to declare an instance of `Decidable (a = b)`:
+-/
 
 #print Decidable
 -- class Decidable (p : Prop) : Type
@@ -597,11 +677,19 @@ However we can't
 --   | true, p => p
 
 /-!
-The template is
+To declare an instance for `a = b`, we need to:
+  - declare how to compute `decide (a = b)`, then
+  - when this computation yields `true`, provide a proof of `a = b` and
+    when it yields `false`, provode a proof of `a ≠ b`.
+
+The template for this instance declaration is:
 
 ```lean
 instance (m n : Number) : Decidable (m = n) := {
-  decide := (m == n) -- we decide to go for decide (a = b) = (a == b)
+  -- Here declare that `decide (a = b)` holds iff `Number.beq a b` is true
+  decide := Number.beq a b
+  -- Here we provide the proof that this choice is atually compatible with
+  -- propositional equality:
   reflects_decide := by
     match m == n with
       | true => sorry -- need a proof of m = n
@@ -647,15 +735,17 @@ instance (m n : Number) : Decidable (m = n) := {
             specialize h3 (Eq.refl n) (Eq.refl n)
             assumption
 }
+```
 -/
 
 /-!
-Proof with the help of Claude:
+AI-assisted proof:
 -/
+
 instance (m n : Number) : Decidable (m = n) := {
-  decide := (m == n) -- we decide to go for decide (a = b) = (a == b)
+  decide := Number.beq m n
   reflects_decide := by
-    match h : m == n with
+    match h : Number.beq m n with
       | true => -- need a proof of m = n
         show m = n
         cases m <;> cases n <;> first | rfl | contradiction
@@ -666,8 +756,174 @@ instance (m n : Number) : Decidable (m = n) := {
         cases m <;> contradiction
 }
 
+/-!
+and now, that works:
+-/
+
+
+#eval Number.one = Number.one
+-- true
+
+#eval decide (Number.one = Number.one)
+-- true
 
 /-!
-TODO: Explain that there is no semantic constraint attached to
-`BEq`, but there is with `LawfulBEq`.
+Since we have provided an instance of `Decidable (a = b)` for every pair
+`(a, b)` in `Number`, we actually have `DecidableEq`:
+-/
+
+#synth DecidableEq Number
+-- instDecidableEqNumber
+
+/-!
+This gives us automatically an instance of `BEq` an instance of `LawfulBeq`,
+that attests that this boolean equality is consistent with the propositional
+equality:
+-/
+
+#synth BEq Number
+-- instBEqOfDecidableEq
+
+#synth LawfulBEq Number
+-- instLawfulBEq
+
+#print LawfulBEq
+-- class LawfulBEq.{u} (α : Type u) [BEq α] : Prop
+-- ...
+-- fields:
+--   ReflBEq.rfl : ∀ {a : α}, (a == a) = true
+--   LawfulBEq.eq_of_beq : ∀ {a b : α}, (a == b) = true → a = b
+-- ...
+
+
+/-!
+If you intend to use terms of a type as keys in hash map (~ Python dictionaries),
+you need the type to support `BEq` and `Hashable`, which declares how to map
+all terms of your type to a 64-bit unsigned integer:
+-/
+
+#print Hashable
+-- class Hashable.{u} (α : Sort u) : Sort (max 1 u)
+-- number of parameters: 1
+-- fields:
+--   Hashable.hash : α → UInt64
+-- constructor:
+--   Hashable.mk.{u} {α : Sort u} (hash : α → UInt64) : Hashable α
+
+def Number.hash (n : Number) : UInt64 :=
+  match n with
+  | zero => 0
+  | one => 1
+  | many => 2
+
+instance : Hashable Number := {
+  hash := Number.hash
+}
+
+#eval hash Number.one
+-- 1
+
+abbrev HashMap := Std.HashMap Number String
+
+#eval Std.HashMap.ofList [(Number.zero, "zero"), (Number.one, "one"), (Number.many, "many")]
+-- Std.HashMap.ofList [(Number.zero, "zero"), (Number.one, "one"), (Number.many, "many")]
+
+
+/-!
+`Inhabited` and `Nonempty`
+--------------------------------------------------------------------------------
+-/
+
+#print Inhabited
+-- class Inhabited.{u} (α : Sort u) : Sort (max 1 u)
+-- number of parameters: 1
+-- fields:
+--   Inhabited.default : α
+-- constructor:
+--   Inhabited.mk.{u} {α : Sort u} (default : α) : Inhabited α
+
+#eval (default : Nat) -- 0
+
+def Number.default : Number := Number.zero
+
+instance : Inhabited Number :=
+  {
+    default := Number.default
+  }
+
+#synth Nonempty Number
+-- instNonemptyOfInhabited
+
+#print Nonempty
+-- inductive Nonempty.{u} : Sort u → Prop
+-- number of parameters: 1
+-- constructors:
+-- Nonempty.intro : ∀ {α : Sort u} (val : α), Nonempty α
+
+#print Classical.choice
+-- axiom Classical.choice.{u} : {α : Sort u} → Nonempty α → α
+
+-- Warning: the instance provided is non-computable!
+#check Classical.inhabited_of_nonempty
+-- Classical.inhabited_of_nonempty.{u} {α : Sort u} (h : Nonempty α) : Inhabited α
+
+
+/-!
+OfNat
+--------------------------------------------------------------------------------
+
+Support for *some* integer literals:
+-/
+
+#print OfNat
+-- class OfNat.{u} (α : Type u) : Nat → Type u
+-- number of parameters: 2
+-- fields:
+--   OfNat.ofNat : α
+-- constructor:
+--   OfNat.mk.{u} {α : Type u} {x✝ : Nat} (ofNat : α) : OfNat α x✝
+
+instance : OfNat Number 0 := {
+  ofNat := Number.zero
+}
+
+instance : OfNat Number 1 := {
+  ofNat := Number.one
+}
+
+#eval (0 : Number) -- Number.zero
+
+#eval (2 : Number)
+-- failed to synthesize instance of type class
+--   OfNat Number 2
+-- numerals are polymorphic in Lean, but the numeral `2` cannot be used in a context where the expected type is
+--   Number
+-- due to the absence of the instance above
+
+/-!
+Inequalities
+--------------------------------------------------------------------------------
+
+**TODO.** LE, LT, Order, Ord, Ordering, etc.
+-/
+
+/-!
+Monads, ForIn
+--------------------------------------------------------------------------------
+
+**TODO.** Make an instance of `Monad List` (vectorization), use it.
+**TODO.** Make an infinite "iterator" over numbers?
+-/
+
+
+
+
+/-!
++, *, · etc.
+--------------------------------------------------------------------------------
+
+  - Math objects? field (and simpler before?), vector space (arf, actually module + other
+    type classes!),
+    sigma-field (aka measurable space), topological space.
+
 -/
