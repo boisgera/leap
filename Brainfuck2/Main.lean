@@ -2,35 +2,30 @@ namespace Brainfuck
 
 namespace V1
 
-
 structure Data where
-  tape : List UInt8 := [0] -- reversed
-  index : Nat := 0         -- *not* reversed (convenient to have index ≥ 0)
+  tape : Array UInt8 := #[0]
+  index : Nat := 0
 
 partial def Data.incr (data : Data) : Data :=
-  match data.tape with
-  | head :: tail =>
-    if data.index = data.tape.length - 1 then
-      { data with tape := (head + 1) :: tail }
-    else
-      let incrData := Data.incr { data with tape := tail }
-      { incrData with tape := head :: incrData.tape }
-  | [] => data -- unreachable code, return junk
+  let tape := data.tape
+  let index := data.index
+  let value := tape[index]!
+  { data with tape := tape.set! index (value + 1) }
 
 partial def Data.decr (data : Data) : Data :=
-  match data.tape with
-  | head :: tail =>
-    if data.index = data.tape.length - 1 then
-      { data with tape := (head - 1) :: tail }
-    else
-      let decrData := Data.decr { data with tape := tail }
-      { decrData with tape := head :: decrData.tape }
-  | [] => data -- unreachable code, return junk
+  let tape := data.tape
+  let index := data.index
+  let value := tape[index]!
+  { data with tape := tape.set! index (value - 1) }
 
 def Data.right (data : Data) : Data :=
   let index := data.index + 1
-  let tape := if index < data.tape.length then data.tape else 0 :: data.tape
-  { tape, index }
+  let tape :=
+    if index < data.tape.size then
+      data.tape
+    else
+      data.tape.push 0
+  { tape , index }
 
 def Data.left (data : Data) : Data :=
   { data with index := data.index - 1 }
@@ -40,22 +35,25 @@ def _root_.UInt8.toHex (b : UInt8) : String :=
   "".pushn '0' (2 - s.length) ++ s
 
 partial def Data.toStringAux (data : Data) (tag : Bool) : List String :=
-  match data.tape with
-  | head :: tail =>
-    let (current, tag) :=
-      if tag = true ∧ data.index = data.tape.length - 1 then
-        (s!"[{head.toHex}]", false)
+  let tape := data.tape
+  let index := data.index
+  if tape.size = 0 then
+    []
+  else
+    let value := tape[0]!
+    let (s, tag) :=
+      if index = 0 ∧ tag then
+        (s!"[{value.toHex}]", false)
       else
-        (head.toHex, tag)
-    let data : Data := { tape := tail, index := data.index }
-    let remain := data.toStringAux tag
-    current :: remain
-  | [] => []
+        (value.toHex, tag)
+    let data : Data := { tape := tape.drop 1, index := index - 1 }
+    s :: data.toStringAux tag
 
 def Data.toString (data : Data) : String :=
-  data.toStringAux (tag := true)
-    |>.reverse
+  data
+    |>.toStringAux (tag := true)
     |> " ".intercalate
+
 
 def testData : Data := ({} : Data).right.incr.right.incr.incr
 
@@ -146,6 +144,7 @@ This is how we would parse & run a program and display the tape
   return (prg.exec {}) |>.2 |>.toString
   : Option String
 )
+-- some "00 01 [02]"
 
 /-!
 `Program.exec` is a tape mutator ; we can chain the exec of two programs
@@ -159,6 +158,7 @@ This is how we would parse & run a program and display the tape
   return data.toString
   : Option String
 )
+-- some "[02] 02 02"
 
 /-!
 We can also use an inner do block with the state monad to have a more convenient
@@ -172,6 +172,7 @@ combination of program executions.
   return combinedExec.run {} |>.2 |>.toString
   : Option String
 )
+-- some "[02] 02 02"
 
 def main (args : List String) : IO UInt32 := do
   let stderr ← IO.getStderr
@@ -228,71 +229,64 @@ partial def Program.toString (program : Program) : String :=
 end
 
 structure Data where
-  tape : List UInt8 := [0] -- reversed
-  index : Nat := 0         -- *not* reversed (convenient to have index ≥ 0)
-
-partial def Data.set (byte : UInt8) (data : Data) : Data :=
-  match data.tape with
-  | head :: tail =>
-    if data.index = data.tape.length - 1 then
-      { data with tape := byte :: tail }
-    else
-      let newData := Data.set byte { data with tape := tail }
-      { newData with tape := head :: newData.tape }
-  | [] => data -- unreachable code, return junk
-
-partial def Data.get (data : Data) : UInt8 :=
-  match data.tape with
-  | head :: tail =>
-    if data.index = data.tape.length - 1 then
-      head
-    else
-      Data.get { data with tape := tail }
-  | [] => 0 -- unreachable code, return junk
+  tape : Array UInt8 := #[0]
+  index : Nat := 0
 
 partial def Data.read (data : Data) : IO Data := do
   let stdin ← IO.getStdin
   let bytes ← stdin.read 1
   let byte := bytes[0]!
-  return data.set byte
+  return { data with tape := data.tape.set! data.index byte }
 
 partial def Data.write (data : Data) : IO Unit := do
-  let byte := data.get
+  let byte := data.tape[data.index]!
   let byteArray := ByteArray.mk #[byte]
   let stdout ← IO.getStdout
   stdout.write byteArray
   stdout.flush
 
 partial def Data.incr (data : Data) : Data :=
-  data.get |> (· + 1) |> data.set
+  let tape := data.tape
+  let index := data.index
+  let value := tape[index]!
+  { data with tape := tape.set! index (value + 1) }
 
 partial def Data.decr (data : Data) : Data :=
-  data.get |> (· - 1) |> data.set
+  let tape := data.tape
+  let index := data.index
+  let value := tape[index]!
+  { data with tape := tape.set! index (value - 1) }
 
 def Data.right (data : Data) : Data :=
   let index := data.index + 1
-  let tape := if index < data.tape.length then data.tape else 0 :: data.tape
-  { tape, index }
+  let tape :=
+    if index < data.tape.size then
+      data.tape
+    else
+      data.tape.push 0
+  { tape , index }
 
 def Data.left (data : Data) : Data :=
   { data with index := data.index - 1 }
 
 partial def Data.toStringAux (data : Data) (tag : Bool) : List String :=
-  match data.tape with
-  | head :: tail =>
-    let (current, tag) :=
-      if tag = true ∧ data.index = data.tape.length - 1 then
-        (s!"[{head.toHex}]", false)
+  let tape := data.tape
+  let index := data.index
+  if tape.size = 0 then
+    []
+  else
+    let value := tape[0]!
+    let (s, tag) :=
+      if index = 0 ∧ tag then
+        (s!"[{value.toHex}]", false)
       else
-        (head.toHex, tag)
-    let data : Data := { tape := tail, index := data.index }
-    let remain := data.toStringAux tag
-    current :: remain
-  | [] => []
+        (value.toHex, tag)
+    let data : Data := { tape := tape.drop 1, index := index - 1 }
+    s :: data.toStringAux tag
 
 def Data.toString (data : Data) : String :=
-  data.toStringAux (tag := true)
-    |>.reverse
+  data
+    |>.toStringAux (tag := true)
     |> " ".intercalate
 
 def testData : Data := ({} : Data).right.incr.right.incr.incr
@@ -303,6 +297,7 @@ def testData : Data := ({} : Data).right.incr.right.incr.incr
 #guard testData.incr.toString = "00 01 [03]"
 #guard testData.decr.toString = "00 01 [01]"
 
+-- DataM α = Data → IO (α × Data)
 abbrev DataM := StateT Data IO
 
 def read : DataM Unit := fun data => do
@@ -326,7 +321,7 @@ partial def Command.exec (command : Command) : DataM Unit := do
   | .write => V2.write
   | .loop program => do
       let data ← get
-      if data.get ≠ 0 then
+      if data.tape[data.index]! ≠ 0 then
         let prg : Program := {
           commands := program.commands ++ [Command.loop program]
         }
@@ -336,7 +331,6 @@ partial def Program.exec (program : Program) : DataM Unit := do
   match program.commands with
   | [] => return
   | command :: commands =>
-    -- dbg_trace (s!"command: {command.toString}")
     command.exec
     { commands : Program }.exec
 
@@ -359,6 +353,7 @@ def test : IO Unit := do
   IO.println s!"program: {program.toString}"
   _ ← program.exec.run {}
 
+-- ParserM α = List Char → Option (α × (List Char))
 abbrev ParserM := StateT (List Char) Option
 
 def parseIncr : ParserM Command := do
@@ -442,6 +437,15 @@ partial def parseCommands : ParserM (List Command) := do
     catch _ =>
       break
   return commands.reverse
+
+-- Functional alternative:
+partial def parseCommands' : ParserM (List Command) := fun tokens =>
+  match parseCommand tokens with
+  | none => some ([], tokens)
+  | some (command, tokens) =>
+    match parseCommands' tokens with
+    | none => none -- never happens: parseCommands' always succeeds
+    | some (commands, tokens) => some (command :: commands, tokens)
 
 end
 
