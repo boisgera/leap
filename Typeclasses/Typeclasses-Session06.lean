@@ -1,3 +1,4 @@
+import Mathlib
 import Std
 
 /-!
@@ -285,6 +286,8 @@ Follow with `Number`, which is zero, one or many?
   - LE, Ordering, etc. (-> sorting algs?)
 
   - +, *, etc.
+
+  - Coe, CoeFun
 
 Other/advanced (not with Number):
 
@@ -906,6 +909,256 @@ Inequalities
 
 **TODO.** LE, LT, Order, Ord, Ordering, etc.
 -/
+
+/-!
+Programming with inequalities relies principally on the `Ord` typeclass,
+that asserts the support for a `compare` function. The call `compare a b`
+returns in a single call whether `a` is smaller than `b`, equal to `b`
+or greater than `b`.
+-/
+
+
+#print Ord
+-- class Ord.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   Ord.compare : α → α → Ordering
+-- constructor:
+--   Ord.mk.{u} {α : Type u} (compare : α → α → Ordering) : Ord α
+
+#print Ordering
+-- inductive Ordering : Type
+-- number of parameters: 0
+-- constructors:
+-- Ordering.lt : Ordering
+-- Ordering.eq : Ordering
+-- Ordering.gt : Ordering
+
+/-!
+We can implement generic sorting algorithms for example on terms of type `List α`
+if `α` has an instance of `Ord`:
+-/
+
+
+def insert.{u} {α : Type u} [Ord α] (a : α) (as : List α) : List α :=
+  match as with
+  | [] => [a]
+  | a' :: as =>
+    match compare a a' with
+    | .lt | .eq => a :: a' :: as
+    | .gt => a' :: insert a as
+
+#eval insert 5 [0, 2, 4, 6, 8]
+-- [0, 2, 4, 5, 6, 8]
+
+-- insertion sort
+def sort {α : Type u} [Ord α] (as : List α) : List α :=
+  match as with
+  | [] => []
+  | a :: as => insert a (sort as)
+
+/-!
+Application to Number:
+-/
+
+def Number.compare (m n : Number) : Ordering :=
+  match m, n with
+  | zero, zero => .eq
+  | zero, one => .lt
+  | zero, many => .lt
+  | one, zero => .gt
+  | one, one => .eq
+  | one, many => .lt
+  | many, zero => .gt
+  | many, one => .gt
+  | many, many => .eq
+
+instance : Ord Number := {
+  compare := Number.compare
+}
+
+/-!
+Inequalities as propositions rely on the type classes `LE` and `LT` instead:
+`a ≤ b` means `LE.le a b` and `a < b` means `LT.lt a b`.
+-/
+
+#print LE
+-- class LE.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   LE.le : α → α → Prop
+-- constructor:
+--   LE.mk.{u} {α : Type u} (le : α → α → Prop) : LE α
+
+
+#print LT
+-- class LT.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   LT.lt : α → α → Prop
+-- constructor:
+--   LT.mk.{u} {α : Type u} (lt : α → α → Prop) : LT α
+
+
+/-!
+There is no semantics attached to `LT` and `LE`. The type class
+that states that `<` and `≤` have the usual relationship is
+`Std.LawfulOrderLT`:
+-/
+
+#print Std.LawfulOrderLT
+-- class Std.LawfulOrderLT.{u} (α : Type u) [LT α] [LE α] : Prop
+-- number of parameters: 3
+-- fields:
+--   Std.LawfulOrderLT.lt_iff : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a
+-- constructor:
+--   Std.LawfulOrderLT.mk.{u} {α : Type u} [LT α] [LE α] (lt_iff : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a) :
+--     Std.LawfulOrderLT α
+
+/-!
+Given some arbitrary instance of `LE`, it's pretty easy to derive
+an instance of `LT` such that by construction of `LE`,
+`LT` and `LE` are consistent/lawful.
+-/
+
+def Number.le (m n : Number) : Prop :=
+  match m, n with
+  | zero, zero => True
+  | zero, one => True
+  | zero, many => True
+  | one, zero => False
+  | one, one => True
+  | one, many => True
+  | many, zero => False
+  | many, one => False
+  | many, many => True
+
+instance : LE Number := {
+  le := Number.le
+}
+
+def Number.lt (m n : Number) : Prop :=
+  m ≤ n ∧ ¬n ≤ m
+
+instance : LT Number := {
+  lt := Number.lt
+}
+
+instance : Std.LawfulOrderLT Number := {
+  lt_iff : ∀ (a b : Number), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+    simp [LT.lt, Number.lt]
+}
+
+/-!
+There are (optional) more semantics attached to `<` and `≤`, for example
+in `Preorder` and `LinearOrder` type classes.
+-/
+
+#print Preorder
+-- class Preorder.{u_2} (α : Type u_2) : Type u_2
+-- number of parameters: 1
+-- parents:
+--   Preorder.toLE : LE α
+--   Preorder.toLT : LT α
+-- fields:
+--   LE.le : α → α → Prop
+--   LT.lt : α → α → Prop :=
+--     fun a b => a ≤ b ∧ ¬b ≤ a
+--   Preorder.le_refl : ∀ (a : α), a ≤ a
+--   Preorder.le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+--   Preorder.lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+--     intros; rfl
+-- constructor:
+--   Preorder.mk.{u_2} {α : Type u_2} [toLE : LE α] [toLT : LT α] (le_refl : ∀ (a : α), a ≤ a)
+--     (le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c)
+--     (lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by intros; rfl) : Preorder α
+-- field notation resolution order:
+--   Preorder, LE, LT
+
+#print LinearOrder
+-- class LinearOrder.{u_2} (α : Type u_2) : Type u_2
+-- number of parameters: 1
+-- parents:
+--   LinearOrder.toPartialOrder : PartialOrder α
+--   LinearOrder.toMin : Min α
+--   LinearOrder.toMax : Max α
+--   LinearOrder.toOrd : Ord α
+-- fields:
+--   LE.le : α → α → Prop
+--   LT.lt : α → α → Prop :=
+--     fun a b => a ≤ b ∧ ¬b ≤ a
+--   Preorder.le_refl : ∀ (a : α), a ≤ a
+--   Preorder.le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+--   Preorder.lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+--     intros; rfl
+--   PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
+--   Min.min : α → α → α :=
+--     fun a b => if a ≤ b then a else b
+--   Max.max : α → α → α :=
+--     fun a b => if a ≤ b then b else a
+--   Ord.compare : α → α → Ordering :=
+--     fun a b => compareOfLessAndEq a b
+--   LinearOrder.le_total : ∀ (a b : α), a ≤ b ∨ b ≤ a
+--   LinearOrder.toDecidableLE : DecidableLE α
+--   LinearOrder.toDecidableEq : DecidableEq α :=
+--     decidableEqOfDecidableLE
+--   LinearOrder.toDecidableLT : DecidableLT α :=
+--     decidableLTOfDecidableLE
+--   LinearOrder.min_def : ∀ (a b : α), min a b = if a ≤ b then a else b := by
+--     intros; rfl
+--   LinearOrder.max_def : ∀ (a b : α), max a b = if a ≤ b then b else a := by
+--     intros; rfl
+--   LinearOrder.compare_eq_compareOfLessAndEq : ∀ (a b : α), compare a b = compareOfLessAndEq a b := by
+--     compareOfLessAndEq_rfl
+-- constructor:
+--   LinearOrder.mk.{u_2} {α : Type u_2} [toPartialOrder : PartialOrder α] [toMin : Min α] [toMax : Max α] [toOrd : Ord α]
+--     (le_total : ∀ (a b : α), a ≤ b ∨ b ≤ a) (toDecidableLE : DecidableLE α) (toDecidableEq : DecidableEq α)
+--     (toDecidableLT : DecidableLT α) (min_def : ∀ (a b : α), a ⊓ b = if a ≤ b then a else b := by intros; rfl)
+--     (max_def : ∀ (a b : α), a ⊔ b = if a ≤ b then b else a := by intros; rfl)
+--     (compare_eq_compareOfLessAndEq : ∀ (a b : α), compare a b = compareOfLessAndEq a b := by compareOfLessAndEq_rfl) :
+--     LinearOrder α
+-- field notation resolution order:
+--   LinearOrder, PartialOrder, Min, Max, Ord, Preorder, LE, LT
+
+/-!
+Since `LE.le` and `LT.lt` provide propositions, as usual there is the option
+to make them decidable if we are willing to use ≤ and < in a context where
+a boolean is expected.
+-/
+
+/-!
+Template:
+
+```lean4
+instance (m n : Number) : Decidable (m ≤ n) := {
+  decide := match compare m n with | .lt | .eq => true | .gt => false
+  reflects_decide := sorry
+}
+```
+-/
+
+instance (m n : Number) : Decidable (m ≤ n) := {
+  decide := match compare m n with | .lt | .eq => true | .gt => false
+  reflects_decide := by
+    cases m <;> cases n <;> first
+      | exact trivial -- m ≤ n reduces to True
+      | exact id -- m ≤ n reduces to False, so ¬(m ≤ n) is False → False
+}
+
+
+#eval do
+  if Number.zero ≤ Number.one then
+    IO.println "0 ≤ 1"
+-- 0 ≤ 1
+
+/-!
+As expected, you can also generate an `Ord` instance from a decidable `LE`.
+-/
+
+instance : Ord Number :=
+  Std.FactoryInstances.instOrdOfDecidableLE
+
+
 
 /-!
 Monads, ForIn
