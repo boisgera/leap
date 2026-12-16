@@ -129,7 +129,7 @@ theorem sort_perm {α} [LinearOrder α] (as : List α) : Perm as (sort as) := by
 TODO:
   - [X] define a custom `Sorted` prop.
   - [ ] prove that if `as` is sorted then `insert a as` is sorted.
-  - [ ] prove that `Sorted (sort as)`
+  - [X] prove that `Sorted (sort as)`
 -/
 
 
@@ -138,14 +138,88 @@ def Sorted.{u} {α : Type u} [LinearOrder α] (as : List α) : Prop :=
   | [] | [_] => True
   | a₁ :: a₂ :: as => a₁ ≤ a₂ ∧ Sorted (a₂ :: as)
 
+#print And
+
 theorem sorted_insert.{u} {α : Type u} [LinearOrder α] (a : α) (as : List α) :
     Sorted as → Sorted (insert a as) := by
-  intro h
+  intro sorted_as
   cases as
   · rw [insert]
     simp only [Sorted]
   · rename_i b as
-    sorry
+    rw [insert]
+    by_cases a_le_b : a ≤ b
+    · simp only [a_le_b, ite_true]
+      rw [Sorted]
+      apply And.intro
+      repeat assumption
+    · simp only [a_le_b, ite_false]
+      push Not at a_le_b
+      have b_le_a : b ≤ a := by
+        exact ((Preorder.lt_iff_le_not_ge b a).mp a_le_b).left
+      rename' sorted_as => sorted_b_as
+      have sorted_as : Sorted as := by
+        cases as
+        · simp only [Sorted]
+        · rename_i head tail
+          rw [Sorted] at sorted_b_as
+          exact sorted_b_as.right
+      have sorted_insert_a_as : Sorted (insert a as) := by
+        apply sorted_insert
+        exact sorted_as
+      rw [Sorted.eq_def]
+      split
+      · trivial
+      · trivial
+      · rename_i a₁ a₂ bs h
+        have h₁ : b = a₁ := by
+          simp only [List.cons.injEq] at h
+          exact h.1
+        have h₂ : insert a as = a₂ :: bs := by
+          simp only [List.cons.injEq] at h
+          exact h.2
+        clear h
+        have h₃ : a₁ ≤ a₂ := by
+          rw [← h₁]
+          rw [insert.eq_def] at h₂
+          cases as
+          · simp only [List.cons.injEq] at h₂
+            have h₃ : a = a₂ := h₂.left
+            rw [← h₃]
+            exact b_le_a
+          · rename_i c as
+            simp only at h₂
+            by_cases h : a ≤ c
+            · simp only [h, ite_true] at h₂
+              simp only [List.cons.injEq] at h₂
+              rw [← h₂.left]
+              exact b_le_a
+            · simp only [h, ite_false] at h₂
+              simp only [List.cons.injEq] at h₂
+              rw [← h₂.left]
+              rw [Sorted] at sorted_b_as
+              exact sorted_b_as.left
+        have h₄ : Sorted (a₂ :: bs) := by
+          rw [← h₂]
+          apply sorted_insert
+          apply sorted_as
+        exact And.intro h₃ h₄
+
+theorem sorted_insert'.{u} {α : Type u} [LinearOrder α] (a : α) :
+    (as : List α) → Sorted as → Sorted (insert a as)
+  | [], _ => trivial
+  | [b], _ => by
+    by_cases a_le_b : a ≤ b
+    · simp only [insert, a_le_b, ite_true]; exact ⟨a_le_b, trivial⟩
+    · simp only [insert, a_le_b, ite_false]; exact ⟨le_of_not_ge a_le_b, trivial⟩
+  | b :: c :: as, ⟨b_le_c, sorted_c_as⟩ => by
+    have ih := sorted_insert' a (c :: as) sorted_c_as
+    by_cases a_le_b : a ≤ b
+    · simp only [insert, a_le_b, ite_true]; exact ⟨a_le_b, b_le_c, sorted_c_as⟩
+    · simp only [insert, a_le_b, ite_false]
+      by_cases a_le_c : a ≤ c
+      · simp only [insert, a_le_c, ite_true] at ih ⊢; exact ⟨le_of_not_ge a_le_b, ih⟩
+      · simp only [insert, a_le_c, ite_false] at ih ⊢; exact ⟨b_le_c, ih⟩
 
 theorem sorted_sort.{u} {α : Type u} [LinearOrder α] (as : List α) :
     Sorted (sort as) := by
