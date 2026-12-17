@@ -225,3 +225,14 @@ theorem decompress_compress (bytes : List UInt8) :
   sorry
 ```
 
+---
+
+## Auxiliary theorem
+
+```lean
+theorem decompress_compress_eq_replicate_append 
+    (bytes : List UInt8) (byte length : UInt8) :
+    decompress (compress bytes byte length) =
+      List.replicate length.toNat byte ++ bytes := by
+  sorry
+```

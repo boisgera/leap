@@ -84,7 +84,7 @@ theorem compress_length_even (bytes : List UInt8) (byte length : UInt8) :
       simp -- simp only [List.length_cons, List.length_nil, zero_add, Nat.reduceAdd, Nat.mod_self, dvd_refl, Nat.mod_mod_of_dvd]
       apply compress_length_even
 
-theorem roundTrip_eq_id_aux (bytes : List UInt8) (byte length : UInt8) :
+theorem decompress_compress_eq_replicate_append (bytes : List UInt8) (byte length : UInt8) :
     roundTrip bytes byte length =
     List.replicate length.toNat byte ++ bytes := by
   rw [roundTrip, compress.eq_def]
@@ -114,7 +114,7 @@ theorem roundTrip_eq_id_aux (bytes : List UInt8) (byte length : UInt8) :
       rw [← roundTrip.eq_def]
       have : length.toNat + 1 = (length + 1).toNat := by grind
       rw [this]
-      apply roundTrip_eq_id_aux
+      apply decompress_compress_eq_replicate_append
     · simp only [h, ite_false]
       rw [decompress, ← roundTrip]
       have hcongr {x y : List UInt8} (k : x = y) :
@@ -122,10 +122,10 @@ theorem roundTrip_eq_id_aux (bytes : List UInt8) (byte length : UInt8) :
         rw [k]
       apply hcongr
       rw [← List.singleton_append, ← List.replicate_one]
-      apply roundTrip_eq_id_aux
+      apply decompress_compress_eq_replicate_append
 
 theorem roundTrip_eq_id (bytes : List UInt8) : roundTrip bytes = bytes := by
-  have h := roundTrip_eq_id_aux bytes 0 0
+  have h := decompress_compress_eq_replicate_append bytes 0 0
   simp only [UInt8.toNat_zero, List.replicate_zero, List.nil_append] at h
   assumption
 
