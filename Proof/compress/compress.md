@@ -1,10 +1,10 @@
 ---
 marp: true
-theme: default
+theme: uncover
 paginate: true
 ---
 
-# Run-length compression in Lean 4
+# Run-length encoding
 
 Programs and proofs
 
