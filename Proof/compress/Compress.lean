@@ -17,6 +17,8 @@ def compress (bytes : List UInt8) (byte : UInt8 := 0) (length : UInt8 := 0) : Li
     else
       [byte, length] ++ compress bytes newByte 1
 
+#check List.replicate
+
 /- Note: we could ask for a witness of byte.length % 2 = 0 -/
 def decompress (bytes : List UInt8) : List UInt8 :=
   -- Note: keeping the matches distincts works better in proofs
@@ -25,6 +27,25 @@ def decompress (bytes : List UInt8) : List UInt8 :=
   | [_] => [] -- junk value, should/could be unreachable!
   | byte :: length :: bytes =>
     List.replicate length.toNat byte ++ decompress bytes
+
+namespace Buggy
+
+/- First attempt, without the `length < 255` guard: lengths overflow. -/
+def compress (bytes : List UInt8) (byte : UInt8 := 0) (length : UInt8 := 0) : List UInt8 :=
+  match bytes with
+  | [] => if length = 0 then [] else [byte, length]
+  | newByte :: bytes =>
+    if newByte = byte then
+      compress bytes byte (length + 1)
+    else
+      [byte, length] ++ compress bytes newByte 1
+
+/- 256 zero bytes: the length counter wraps around to 0, so nothing is emitted. -/
+theorem not_decompress_compress :
+    ∃ (bytes : List UInt8), decompress (compress bytes) != bytes :=
+  ⟨List.replicate 256 0, by decide +kernel⟩
+
+end Buggy
 
 def roundTrip (bytes : List UInt8) (byte : UInt8 := 0) (length : UInt8 := 0) :=
   decompress (compress bytes byte length)

@@ -47,6 +47,9 @@ const escapeHtml = (s) =>
 
 export default {
   engine: ({ marp }) => {
+    // Treat single newlines in paragraphs as spaces (standard Markdown),
+    // instead of Marp's default of turning them into line breaks.
+    marp.markdown.set({ breaks: false })
     marp.highlighter = (code, lang) => {
       const language = lang === 'lean' ? 'lean4' : lang
       if (!shiki.getLoadedLanguages().includes(language)) return escapeHtml(code)
