@@ -46,7 +46,7 @@ def compress
 def decompress (bytes : List UInt8) : List UInt8 :=
   match bytes with
   | [] => []
-  | [_] => [] -- junk value, should/could be unreachable!
+  | [_] => [] -- junk value
   | byte :: length :: bytes =>
     List.replicate length.toNat byte ++ decompress bytes
 ```
