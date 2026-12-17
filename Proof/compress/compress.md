@@ -216,6 +216,75 @@ def compress
 
 ---
 
+## Even length
+
+I have a proof of
+
+```lean
+theorem compress_length_even 
+    (bytes : List UInt8) 
+    (byte length : UInt8) :
+    (compress bytes byte length).length % 2 = 0 := by
+  sorry
+```
+
+---
+
+```lean
+theorem compress_length_even 
+    (bytes : List UInt8) 
+    (byte length : UInt8) :
+    (compress bytes byte length).length % 2 = 0 := by
+  rw [compress.eq_def]
+  cases bytes with
+  | nil =>
+    simp only
+    by_cases h : length = 0
+    · simp only [h, ite_true]
+      rfl
+    . simp only [h, ite_false]
+      have : [byte, length].length = 2 := rfl
+      rw [this]
+  | cons b bytes =>
+    simp only
+    by_cases h : (b = byte ∧ length < 255)
+    · simp only [h, and_self, ite_true]
+      apply compress_length_even
+    · simp only [h, ite_false]
+      rw [List.length_append]
+      rw [Nat.add_mod]
+      simp -- simp only [List.length_cons, List.length_nil, zero_add, Nat.reduceAdd, Nat.mod_self, dvd_refl, Nat.mod_mod_of_dvd]
+      apply compress_length_even
+```
+
+---
+
+```lean
+theorem compress_length_even 
+    (bytes : List UInt8) 
+    (byte length : UInt8) :
+    (compress bytes byte length).length % 2 = 0 := by
+  fun_induction compress <;> grind
+```
+
+---
+
+So given this, we *could* have `compress` output the data and a witness
+of this property, packaged in a subtype and symmetrically have `decompress` consume data on the condition that the length is correct
+(and the "junk value" clause would disappear).
+
+The subtype would be something like
+
+```lean
+{ bytes : List UInt8 // bytes.length % 2 = 0 }
+```
+
+**TODO.** Make some "primed" versions of `compress` and `decompress`
+that do just that.
+
+
+---
+
 ## Round trip
 
 ```lean
