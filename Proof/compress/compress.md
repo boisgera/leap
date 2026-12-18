@@ -187,6 +187,8 @@ theorem not_roundtrip : ¬Roundtrip := by
 If we have a sequence of 256 identical bytes, since the length is stored as a `UInt8`, the length 256 will be stored
 as 0. 
 
+WARNING: `push Not` requires Mathlib. Avoid that? How?
+
 ```lean
 theorem not_roundtrip : ¬Roundtrip := by
   simp only [Roundtrip]
