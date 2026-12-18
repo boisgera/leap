@@ -71,7 +71,8 @@ def replicate : (n : Nat) → (a : α) → List α
 ---
 
 
-## Decompression
+### Decompression [▶️](https://live.lean-lang.org/#codez=CYUwZgBKDGD2C2AHATiAzmiAKARgTwBd0IAuCAGQEs0CIBVASQDsCAOASlIutsZddIBeAFAQI8AIYFoACwj4imAO6UCM0RAA%2BEANoBdCIIB8uvRu06A%2BgeOmIAWnsQAVgFcmAawgA3CQBtXEHN5QhBSMj8QJgBzNXCQxUMjDTEqGgA6VEQ%2FSmgpMMiYtXSCWAA5KQSwgGpqqBA4JFQMKrRhIA)
+
 
 ```lean
 def decompress (bytes : List UInt8) : List UInt8 :=
@@ -82,11 +83,12 @@ def decompress (bytes : List UInt8) : List UInt8 :=
     List.replicate length.toNat byte ++ decompress bytes
 ```
 
+
 By construction the `bytes` that we feed to `decompress` are of even length.
 
 ---
 
-## Compression
+### Compression [▶️](https://live.lean-lang.org/#codez=CYUwZgBKDGD2C2AHATiAzmiAKARgTwBd0IAuCAGQEs0CIBVASQDsCAOASlIutsZddIBeAFAQI8AIYFoACwj4imAO6UCM0RAA%2BEANoBdCIIB8uvRu06A%2BgeOmIAWnsQAVgFcmAawgA3CQBtXEHN5QhBSMj8QJgBzNXCQxUMjDTEqGgA6VEQ%2FSmgpMMiYtXSCWAA5KQSwgGpqqBA4JFQMKrRhYVBIRpR0TFxQzDI03mY2TiGeelGBEhExNFhkZDxhIA)
 
 The implementation of compression is a bit more tricky. At the end of the day
 we want something with the signature:
@@ -109,11 +111,14 @@ The information that we need to transmit in the recursive call is
   - the length of the current sequence.
 
 When we start the compression, the length is `0` and therefore the value of
-the byte doesn't matter (we pick `0` by default).
+the byte doesn't matter (we also pick `0` since this is the default `UInt8` value).
+
+---
+
+### Compression, extended [▶️](https://live.lean-lang.org/#codez=CYUwZgBKDGD2C2AHATiAzmiAKARgTwBd0IAuCAGQEs0CIBVASQDsCAOASlIutsZddIBeAFAQI8AIYFoACwj4imAO6UCM0RAA%2BEANoBdCIIB8uvRu06A%2BgeOmIAWnsQAVgFcmAawgA3CQBtXEHN5QhBSMj8QJgBzNXCQxUMjDTEqGgA6VEQ%2FSmgpMMiYtXSCWAA5KQSwgGpqqBA4JFQMKrRhYVBIRpR0TFxQzDI03mY2ThTsBTCyPjYhCAAGTixC2LkZ0YESQUXOMgnh%2Bk2hDTRYZGQ8YSA)
 
 ```lean
-def compress 
-    (bytes : List UInt8) 
+def compress (bytes : List UInt8) 
     (byte : UInt8 := 0) (length : UInt8 := 0) : 
     List UInt8 :=
   sorry
@@ -121,41 +126,35 @@ def compress
 
 ---
 
+### End of data [▶️](https://live.lean-lang.org/#codez=CYUwZgBKDGD2C2AHATiAzmiAKARgTwBd0IAuCAGQEs0CIBVASQDsCAOASlIutsZddIBeAFAQI8AIYFoACwj4imAO6UCM0RAA%2BEANoBdCIIB8uvRu06A%2BgeOmIAWnsQAVgFcmAawgA3CQBtXEHN5QhBSMj8QJgBzNXCQxUMjDTEqGgA6VEQ%2FSmgpMMiYtXSCWAA5KQSwgGpqqBA4JFQMKrRhYVBIRpR0TFxQzDI03mY2ThTsBTCyPjYhCAAGTixC2LkZ0YESQUXOMgnh%2Bk2hDUlpOSnlVXUxCxsTSkhVuJ2FiDUouxA%2FNDCdKYANBBnjIzLcIEwQEoAEKheKXJIQCZoWDIZB4YRAA)
+
 When there is no more binary data to compress, output the info about the
 current sequence (unless it's empty!):
 
 ```lean
-def compress 
-    (bytes : List UInt8) 
+def compress (bytes : List UInt8) 
     (byte : UInt8 := 0) (length : UInt8 := 0) : 
     List UInt8 :=
   match bytes with
-  | [] => 
-    if length = 0 then 
-      [] 
-    else 
-      [byte, length]
+  | [] => if length = 0 then [] else [byte, length]
   | newByte :: bytes => 
     sorry
 ```
 
 ---
 
+### General case [▶️](https://live.lean-lang.org/#codez=CYUwZgBKDGD2C2AHATiAzmiAKARgTwBd0IAuCAGQEs0CIBVASQDsCAOASlIutsZddIBeAFAQI8AIYFoACwj4imAO6UCM0RAA%2BEANoBdCIIB8uvRu06A%2BgeOmIAWnsQAVgFcmAawgA3CQBtXEHN5QhBSMj8QJgBzNXCQxUMjDTEqGgA6VEQ%2FSmgpMMiYtXSCWAA5KQSwgGpqqBA4JFQMKrRhYVBIRpR0TFxQzDI03mY2ThTsBTCyPjYhCAAGTixC2LkZ0YESQUXOMgnh%2Bk2hDUlpOSnlVXUxCxsTSkhVuJ2FiDUouxA%2FNDCdKYANBBnjIzLcIEwQEoAEKheKXJITR4QqGwoiGKrvGRRCZibrNTAIqbYEEQOoARnYE2%2Bv1xukBwKiawMtQg%2BN6rRRMLh5PaQA) 
+
 Otherwise, if the new byte is the same as the one in the current sequence,
 increment the count by `1`, else flush the current sequence and start a new
 one:
 
 ```lean
-def compress 
-    (bytes : List UInt8) 
+def compress (bytes : List UInt8) 
     (byte : UInt8 := 0) (length : UInt8 := 0) : 
     List UInt8 :=
   match bytes with
-  | [] => 
-    if length = 0 then 
-      [] 
-    else 
-      [byte, length]
+  | [] => if length = 0 then [] else [byte, length]
   | newByte :: bytes =>
     if newByte = byte then
       compress bytes byte (length + 1)
@@ -165,24 +164,36 @@ def compress
 
 ---
 
-This is almost ok, but there is a bug! 
+### A bug [▶️](https://live.lean-lang.org/#codez=CYUwZgBKDGD2C2AHATiAzmiAKARgTwBd0IAuCAGQEs0CIBVASQDsCAOASlIutsZddIBeAFAQI8AIYFoACwj4imAO6UCM0RAA%2BEANoBdCIIB8uvRu06A%2BgeOmIAWnsQAVgFcmAawgA3CQBtXEHN5QhBSMj8QJgBzNXCQxUMjDTEqGgA6VEQ%2FSmgpMMiYtXSCWAA5KQSwgGpqqBA4JFQMKrRhYVBIRpR0TFxQzDI03mY2dhTsBTCyPjYhCAAGTixC2LkZ0YESQUXOEgnh%2Bk2hDUlpOSnlVXUxCxsTSkhVuJ2FiDUouxA%2FNDCdKYANBBnjIzLcIEwQEoAEKheKXJITR4QqGwoiGKrvGRRCZibrNTAIqbYEEQOoARnGYjE31%2BuN0gOBUTWBlqEHxvVaKJhcPJ7U6EAASrB3MACMhKIh5oAAIkmAy4h1mHABGhgCB6LSwHJal04O0u7Q%2BsFQ8AhsAIlmQIqYYolUrIABrhaLxZL5vgNGhjcg8MIgA)
+
+This is almost ok, but there is a bug! I can prove that the property
 
 ```lean
-theorem not_decompress_compress : 
-    ∃ (bytes : List UInt8), decompress (compress bytes) != bytes :=
+def Roundtrip := ∀ (bytes : List UInt8), 
+  decompress (compress bytes) = bytes
+```
+
+does **not** hold. In other words, I have a proof of:
+
+```lean
+theorem not_roundtrip : ¬Roundtrip := by
   sorry
 ```
 
 ---
+
+### The proof [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCM4ChcAmApgGZzEDGE4URAznXABRYCeM9cAXHADLB14AVQCSAOxgAOAJTc%2BA4eKncAvLjhwQKCqjhsOjAO7A06uAB84AbQC6cFQD5rNs5asB9O4%2BdwAtL7gAKwBXMQBrOAA3JHRgolc9diJuHnQiMQBzNBTEg3sHMw1%2BQQA6WjBMChRktMy0EpgIADkUXOSAanbyIioaekZ9enxiMl6wWgZmQcYeYsUJGUKppLlRBdU4AAZZJlqs3R415S4VLdkuJbm4I8lVMy0YHTajE1QE23y4YDI97NPNuBodI%2BIjoOjJKyDAA0cF%2BqBcGksYiIhgAQisuDxpvklt84Mi0StToNAah0ksNGMJgMkjSOMw4XAugBGaRLUHginWaGw9L7OydOBU%2FrPfEo9H05nDUhwABKEFCBBgUGAYA2gAAiZZ5WYKa5KGRQsyUajjEVMYWTaayYm0%2FBA6BEED4iAwdxQBViJUqtU8AA18sVytVGzYZjooDVEDE6FY1gDnqDYARcDAwTouiaLr8AUARURwQDARM8Yca%2BpNzSbqc9ZIADImeZjS8GxJ3kpXKlWqcAATABWABszABh31bI0SDAFVjAFEAB4KOglYASd11jSUYDEJlhIhQZHofAaXBAA) 
+
 If we have a sequence of 256 identical bytes, since the length is stored as a `UInt8`, the length 256 will be stored
 as 0. 
 
 ```lean
-theorem not_decompress_compress : 
-    ∃ (bytes : List UInt8), decompress (compress bytes) != bytes := by
-  let bytes := List.replicate 256 0
+theorem not_roundtrip : ¬Roundtrip := by
+  simp only [Roundtrip]
+  push Not -- ⊢ ∃ bytes, decompress (compress bytes) ≠ bytes
+  let bytes := List.replicate 256 (0 : UInt8)
   apply Exists.intro bytes
-  set_option maxRecDepth 10_000 in decide
+  decide +kernel
 ```
 
 **TODO.** Explain how to avoid the heavy-handed increase of the
@@ -196,17 +207,14 @@ chuncks of sequences of length 255.
 
 ---
 
+### [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCM4ChcAmApgGZzEDGE4URAznXABRYCeM9cAXHADLB14AVQCSAOxgAOAJTc%2BA4eKncAvLjhwQKCqjhsOjAO7A06uAB84AbQC6cFQD5rNs5asB9O4%2BdwAtL7gAKwBXMQBrOAA3JHRgolc9diJuHnQiMQBzNBTEg3sHMw1%2BQQA6WjBMChRktMy0EpgIADkUXOSAanbyIioaekZ9enxiMl6wWgZmQcYeYsUJGTwNDRYkuVEF1TgABlkmWqzdHg3lLhUd2R5C%2BUE4E8lVMy0YHTajE1QE23y4YDID7LnbZwNDpHxEdB0ZJWQYAGjgANQLg0ljEREMACE1lweNN8tc%2FnA0Zi1udBnBAORECPShzgAB44AAmACszJBqHS1w0YwmAySfI4zERcC6AEZpNcIVCudY4dS6kiRV0ef03kT0VjBaL8EA)
+
 ```lean
-def compress 
-    (bytes : List UInt8) 
+def compress (bytes : List UInt8) 
     (byte : UInt8 := 0) (length : UInt8 := 0) : 
     List UInt8 :=
   match bytes with
-  | [] => 
-    if length = 0 then 
-      [] 
-    else 
-      [byte, length]
+  | [] => if length = 0 then [] else [byte, length]
   | newByte :: bytes =>
     if newByte = byte ∧ length < 255 then
       compress bytes byte (length + 1)
