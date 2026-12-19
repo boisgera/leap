@@ -198,6 +198,8 @@ theorem not_roundtrip : ¬Roundtrip := by
   decide +kernel
 ```
 
+---
+
 **TODO.** Explain how to avoid the heavy-handed increase of the
 recursion limit. (answer : lemma that shows how it works up to
 255)
@@ -226,13 +228,12 @@ def compress (bytes : List UInt8)
 
 ---
 
-## Even length
+## Even length [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCM4ChcAmApgGZzEDGE4URAznXABRYCeM9cAXHADLB14AVQCSAOxgAOAJTc%2BA4eKncAvLjhwQKCqjhsOjAO7A06uAB84AbQC6cFQD5rNs5asB9O4%2BdwAtL7gAKwBXMQBrOAA3JHRgolc9diJuHnQiMQBzNBTEg3sHMw1%2BQQA6WjBMChRktMy0EpgIADkUXOSAanbyIioaekZ9enxiMl6wWgZmQcYeYsUJGTwNDRYkuVEF1TgABlkmWqzdHg3lLhUd2R5C%2BUE4E8lVMy0YHTajE1QE23y4YDID7LnbZwNDpHxEdB0ZJWQYAGjgANQLg0ljEREMACE1lweNN8tc%2FnA0Zi1udBnBAORECPShzgAB44AAmACszJBqHS1w0YwmAySfI4zERcC6AEZpNcIVCudY4dS6kiRV0ef03kT0VjBaL8KDoEQQHAVQx3Ij3ERImDVnlZgo7kpFtcrTUadljvbLo6jQLOOTEdISsKAKRM%2Bw7LZsMx0aBQVj4IA)
 
 I have a proof of
 
 ```lean
-theorem compress_length_even 
-    (bytes : List UInt8) 
+theorem compress_length_even (bytes : List UInt8) 
     (byte length : UInt8) :
     (compress bytes byte length).length % 2 = 0 := by
   sorry
@@ -240,34 +241,176 @@ theorem compress_length_even
 
 ---
 
+We expand the definition of compress then follow the structure of the
+definition: we do a case analysis on `bytes` first (either `[]` or non-empty) and then do a case analysis on the condition of the if-then-else present in each clause and do a `simp only` with the 
+if condition afterwards to simplify the match accordingly.
+
+---
+
+### The proof so far [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCM4ChcAmApgGZzEDGE4URAznXABRYCeM9cAXHADLB14AVQCSAOxgAOAJTc%2BA4eKncAvLjhwQKCqjhsOjAO7A06uAB84AbQC6cFQD5rNs5asB9O4%2BdwAtL7gAKwBXMQBrOAA3JHRgolc9diJuHnQiMQBzNBTEg3sHMw1%2BQQA6WjBMChRktMy0EpgIADkUXOSAanbyIioaekZ9enxiMl6wWgZmQcYeYsUJGTwNDRYkuVEF1TgABlkmWqzdHg3lLhUd2R5C%2BUE4E8lVMy0YHTajE1QE23y4YDID7LnbZwNDpHxEdB0ZJWQYAGjgANQLg0ljEREMACE1lweNN8tc%2FnA0Zi1udBnBAORECPShzgAB44AAmACszJBqHS1w0YwmAySfI4zERcC6AEZpNcIVCudY4dS6kiRV0ef03kT0VjBaL8KDoEQQHAVQx3Ij3ERImDVnlZgo7koZNcrTUadljvbLo6jQLOOTEdISsKAKRM%2Bw7LZsMxQQzWL0lIgAR3cI2RhqQUO971MKKJwHQ%2BOWiXcVXTcCO8tpQOuAHa4HRQGA4BAxOhWNYkTK6NAoKxriVa%2FXG83W1Z2wWNJ2oN2ElQxAM1Y5rmwi2nOGWWKHyVThQyWcyJQWa3XwIOW22UwWJ92lstDwOm6eR%2Bflpee7ggA)
+
 ```lean
-theorem compress_length_even 
-    (bytes : List UInt8) 
+theorem compress_length_even (bytes : List UInt8)
     (byte length : UInt8) :
     (compress bytes byte length).length % 2 = 0 := by
   rw [compress.eq_def]
   cases bytes with
   | nil =>
-    simp only
     by_cases h : length = 0
-    · simp only [h, ite_true]
-      rfl
-    . simp only [h, ite_false]
-      have : [byte, length].length = 2 := rfl
-      rw [this]
+    · simp only [h]
+      sorry
+    . simp only [h]
+      sorry
   | cons b bytes =>
-    simp only
+    by_cases h : (b = byte ∧ length < 255)
+    · simp only [h]
+      sorry
+    · simp only [h]
+      sorry
+```
+
+---
+
+The first two subgoals are:
+
+```lean
+byte length : UInt8
+h : length = 0
+⊢ (if True then [] else [byte, 0]).length % 2 = 0
+```
+
+```lean
+byte length : UInt8
+h : ¬length = 0
+⊢ (if False then [] else [byte, length]).length % 2 = 0
+```
+
+Pretty easy to conclude using
+
+```lean
+ite_true.{u_1} {α : Sort u_1} {x✝ : Decidable True} (a b : α) : (if True then a else b) = a
+```
+
+```lean
+ite_false.{u_1} {α : Sort u_1} {x✝ : Decidable False} (a b : α) : (if False then a else b) = b
+```
+
+and the definition of `List.length`.
+
+---
+
+[STATE](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCM4ChcAmApgGZzEDGE4URAznXABRYCeM9cAXHADLB14AVQCSAOxgAOAJTc%2BA4eKncAvLjhwQKCqjhsOjAO7A06uAB84AbQC6cFQD5rNs5asB9O4%2BdwAtL7gAKwBXMQBrOAA3JHRgolc9diJuHnQiMQBzNBTEg3sHMw1%2BQQA6WjBMChRktMy0EpgIADkUXOSAanbyIioaekZ9enxiMl6wWgZmQcYeYsUJGTwNDRYkuVEF1TgABlkmWqzdHg3lLhUd2R5C%2BUE4E8lVMy0YHTajE1QE23y4YDID7LnbZwNDpHxEdB0ZJWQYAGjgANQLg0ljEREMACE1lweNN8tc%2FnA0Zi1udBnBAORECPShzgAB44AAmACszJBqHS1w0YwmAySfI4zERcC6AEZpNcIVCudY4dS6kiRV0ef03kT0VjBaL8KDoEQQHAVQx3Ij3ERImDVnlZgo7koZNcrTUadljvbLo6jQLOOTEdISsKAKRM%2Bw7LZsMxQQzWL0lIgAR3cI2RhqQUO971MKKJwHQ%2BOWiXcVXTcCO8tpQOuAHa4HRQGA4BAxOhWNZUPCTER3DAoHF4XMAy6kdcSrX643m62rO3fhx3CQYlD%2BwpBwqU5YqGIBmrHNc2EW05wyyxQ%2BSqcKGSzmRKCzW6%2BAJy22ymC3RoFBW9Wxw%2Bm0%2Fpy%2FljfKAP3wXAgA)
+
+---
+
+For
+
+```lean
+byte length b : UInt8
+bytes : List UInt8
+h : b = byte ∧ length < 255
+⊢ (if True ∧ True then compress bytes byte (length + 1) else [byte, length] ++ compress bytes byte 1).length % 2 = 0
+```
+
+we may use `simp?` to lead use to `and_self`.
+
+```lean
+and_self (p : Prop) : (p ∧ p) = p
+```
+
+Combined with `ite_true`, this simplify the goal to
+
+```lean
+byte length b : UInt8
+bytes : List UInt8
+h : b = byte ∧ length < 255
+⊢ (compress bytes byte (length + 1)).length % 2 = 0
+```
+
+we only have to apply recursively the `compress_length_even` to conclude.
+
+---
+
+Similarly, the last one, 
+
+```lean
+byte length b : UInt8
+bytes : List UInt8
+h : ¬(b = byte ∧ length < 255)
+⊢ (if False then compress bytes byte (length + 1) else [byte, length] ++ compress bytes b 1).length % 2 = 0
+```
+
+simlified with `ite_false`, yields
+
+```lean
+byte length b : UInt8
+bytes : List UInt8
+h : ¬(b = byte ∧ length < 255)
+⊢ ([byte, length] ++ compress bytes b 1).length % 2 = 0
+```
+
+We cannot directly apply `compress_length_even` to conclude, the goal
+doesn't have the appropriate shape. Instead we can simplify the computation of the length first. 
+
+---
+
+First we can do
+
+```lean
+simp only [HAppend.hAppend, Append.append, List.append]
+```
+
+to replace the `++` with `List.cons`:
+
+```lean
+byte length b : UInt8
+bytes : List UInt8
+h : ¬(b = byte ∧ length < 255)
+⊢ (byte :: length :: compress bytes b 1).length % 2 = 0
+```
+---
+
+Then use the definition of `List.length` (twice), to get
+
+```
+⊢ ((compress bytes b 1).length + 1 + 1) % 2 = 0
+```
+
+We can use `Nat.add_assoc` and a post `simp` to get to:
+
+```
+⊢ (compress bytes b 1).length % 2 = 0
+```
+
+and now `apply compress_length_even` works!
+
+---
+
+### `compress_length_even` proof [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCM4ChcAmApgGZzEDGE4URAznXABRYCeM9cAXHADLB14AVQCSAOxgAOAJTc%2BA4eKncAvLjhwQKCqjhsOjAO7A06uAB84AbQC6cFQD5rNs5asB9O4%2BdwAtL7gAKwBXMQBrOAA3JHRgolc9diJuHnQiMQBzNBTEg3sHMw1%2BQQA6WjBMChRktMy0EpgIADkUXOSAanbyIioaekZ9enxiMl6wWgZmQcYeYsUJGTwNDRYkuVEF1TgABlkmWqzdHg3lLhUd2R5C%2BUE4E8lVMy0YHTajE1QE23y4YDID7LnbZwNDpHxEdB0ZJWQYAGjgANQLg0ljEREMACE1lweNN8tc%2FnA0Zi1udBnBAORECPShzgAB44AAmACszJBqHS1w0YwmAySfI4zERcC6AEZpNcIVCudY4dS6kiRV0ef03kT0VjBaL8KDoEQQHAVQx3Ij3ERImDVnlZgo7koZNcrTUadljvbLo6jQLOOTEdISsKAKRM%2Bw7LZsMxQQzWL0lIgAR3cI2RhqQUO971MKKJwHQ%2BOWiXcVXTcCO8tpQOuAHa4HRQGA4BAxOhWNZUPCTER3DAoHF4XMAy6kdcSrX643m62rO3fhx3CQYlD%2BwpBwqU5YqGIBmrHNc2EW05wyyxQ%2BSqcKGSzmRKCzW6%2BAJy22%2FCkGICO4oegSB25z24imCyQMAKlbL0TSHM0LTEasxwfJsn2nH8uwXSEiAA5Z7wbeCpwACQAQWA9ICBKVACLAIj4TIoiSiA8i32XUpaIom4YFXQ50I0TDHynFpWKQAh3zTOgIAoeFeLKIgCGCCgiDwgSxJQGiBPcEAIHfKBgAyVAYA4uBaKfMDTXNTkgA)
+
+
+```lean
+theorem compress_length_even (bytes : List UInt8)
+    (byte length : UInt8) :
+    (compress bytes byte length).length % 2 = 0 := by
+  rw [compress.eq_def]
+  cases bytes with
+  | nil =>
+    by_cases h : length = 0
+    · simp only [h, ite_true, List.length]
+    . simp only [h, ite_false, List.length]
+  | cons b bytes =>
     by_cases h : (b = byte ∧ length < 255)
     · simp only [h, and_self, ite_true]
       apply compress_length_even
     · simp only [h, ite_false]
-      rw [List.length_append]
-      rw [Nat.add_mod]
-      simp -- simp only [List.length_cons, List.length_nil, zero_add, Nat.reduceAdd, Nat.mod_self, dvd_refl, Nat.mod_mod_of_dvd]
+      simp only [HAppend.hAppend, Append.append, List.append, List.length]
+      simp only [Nat.add_assoc, Nat.reduceAdd, Nat.add_mod_right]
       apply compress_length_even
 ```
 
 ---
+
 
 ```lean
 theorem compress_length_even 

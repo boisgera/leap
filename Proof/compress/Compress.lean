@@ -61,12 +61,13 @@ Proofs
 #check Nat.add_mod
 -- Nat.add_mod (a b n : ℕ) : (a + b) % n = (a % n + b % n) % n
 
-theorem compress_length_even (bytes : List UInt8) (byte length : UInt8) :
+theorem compress_length_even (bytes : List UInt8)
+    (byte length : UInt8) :
     (compress bytes byte length).length % 2 = 0 := by
-  rw [compress.eq_def]
+  -- rw [compress.eq_def]
   cases bytes with
   | nil =>
-    simp only
+    simp only [compress]
     by_cases h : length = 0
     · simp only [h, ite_true]
       rfl
@@ -74,7 +75,7 @@ theorem compress_length_even (bytes : List UInt8) (byte length : UInt8) :
       have : [byte, length].length = 2 := rfl
       rw [this]
   | cons b bytes =>
-    simp only
+    simp only [compress]
     by_cases h : (b = byte ∧ length < 255)
     · simp only [h, and_self, ite_true]
       apply compress_length_even
