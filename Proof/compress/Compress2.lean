@@ -1,64 +1,54 @@
 /-!
-TODO: buggy, work with a length array that is the length of the longest
-sequence starting at 0 between the data so far and itself shifted k steps.
+Compression with references to previous sequences
+================================================================================
+
+For every new datum,
+
+  - we store its value with the previous ones (most recent value first),
+  - we compute and store the length of the longest matching sequence
+    starting i items in the past for all valid offsets i (the first value
+    of the buffer with index 0, corresponds to an offset i of 1)
+
 -/
 
+namespace V0
 
-/--
-We start with a complete memorization of all the past values and all the
-possible slice matches in the past wrt the current sequence. At the same
-index i, we get the past datum i steps back and the length the the matching
-sequence that starts there (can be 0).
+-- By construction:
+--   - the lists `data` and `length` have the same length `n`,
+--   - for any valid index `i`, `length[i] ≤ n - (i + 1)`.
 
--/
-structure History where
+structure Buffer where
   data : List UInt8 := []
   length : List Nat := []
 deriving Repr
 
-def step (datum : UInt8) (h : History) : History :=
-  let matchDatum (i length : Nat) : Bool :=
-    -- is it ok when i = 0 and length = 1? i = 1 and length = 2?
-    -- (then i - length is clipped to 0)
-    -- AFAICT this is super weird but works (and I don't know why
-    -- at the deepest level there is this special case)
-    let seqDatum := h.data[i - length]!
-    seqDatum = datum
-  let length := h.length.mapIdx
-    fun i l => if (matchDatum i l) then (l + 1) else 0
-  let data := datum :: h.data
-  let length := 1 :: length
-  { data, length }
+def input (b : Buffer) (datum : UInt8) : Buffer :=
+  let length := List.zipWith
+    (fun d l => if d = datum then l + 1 else 0)
+    b.data b.length
+  { data := datum :: b.data, length := length ++ [0]}
 
-def trackRef (data : List UInt8) (h : History := {}) : History :=
-  match data with
-  | [] => h
-  | datum :: data =>
-    let history := step datum h
-    trackRef data history
+def process (data : List UInt8) (buffer : Buffer := {}) : Buffer :=
+  data.foldl input buffer
 
-#eval trackRef ([1, 2, 4, 8, 16])
--- { data := [16, 8, 4, 2, 1], length := [1, 0, 0, 0, 0] }
+#eval process ([1, 2, 4, 8, 16])
+-- { data := [16, 8, 4, 2, 1], length := [0, 0, 0, 0, 0] }
 
-#eval trackRef (List.replicate 5 (0 : UInt8))
--- { data := [0, 0, 0, 0, 0], length := [1, 2, 3, 4, 5] }
+#eval process (List.replicate 5 (0 : UInt8))
+-- { data := [0, 0, 0, 0, 0], length := [4, 3, 2, 1, 0] }
 
-#eval trackRef ([1, 2, 3, 1, 2, 3, 1, 2, 3])
+#eval process ([1, 2, 3, 1, 2, 3, 1, 2, 3])
 -- {
 --   data := [3, 2, 1, 3, 2, 1, 3, 2, 1],
---   length := [1, 0, 0, 1, 2, 3, 4, 5, 6]
+--   length := [0, 0, 6, 0, 0, 3, 0, 0, 0]
 -- }
 
 /-!
-We (seem to) have an interesting structure in the length: starts with a 1,
-the next is 0 or +1. Can we exploit that somehow? (smaller data
-structure, recursive implementation without random access? Maybe?)
--/
-
-/-!
-Caveats: we need to have a limited memory History instead so that the
-length can be encoded with UInt8. It should support a cons-like push front,
-random access and slicing (array-based ring buffers should do it).
+Caveats: we need to have a limited memory Buffer instead so that the
+length can be encoded with UInt8. It should support push front and push back
+(the last zero length?) and random access; array-based ring buffers should work.
 And when we flush the current sequence we need to to invalidate all the
 offsets.
 -/
+
+end V0
