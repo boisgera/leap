@@ -1,3 +1,8 @@
+/-!
+TODO: buggy, work with a length array that is the length of the longest
+sequence starting at 0 between the data so far and itself shifted k steps.
+-/
+
 
 /--
 We start with a complete memorization of all the past values and all the
