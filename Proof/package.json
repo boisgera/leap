@@ -6,7 +6,7 @@
     "dev": "marp --server --watch .",
     "preview": "marp --preview Rewrite.lean.md",
     "build": "lmd Rewrite.lean && lmd BooleanLogic.lean && marp Rewrite.lean.md BooleanLogic.lean.md",
-    "pdf": "marp Rewrite.lean.md --pdf -o Rewrite.lean.pdf"
+    "pdf": "marp Rewrite.lean.md BooleanLogic.lean.md --pdf"
   },
   "devDependencies": {
     "@marp-team/marp-cli": "^4.5.1",
