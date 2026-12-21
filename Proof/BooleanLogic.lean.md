@@ -15,9 +15,287 @@ TODO:
 
   - Bool def, false, true
 
-  - main : and, or, not: def, operator syntax
+  - main : not, and, or, not: def, operator syntax
 
   - secondary : xor, "imp" (as ≤), "iff" (as ==)
 
-  - BooleanAlgebra, new operator syntax, properties, noooooiice.
+  - BooleanAlgebra, new syntax for everytin' (inc. ⇨), properties, noooooiice.
 
+  - `Set` α instance of BooleanAlgebra?
+
+  - theorems, tautologies?
+
+---
+
+Advanced/interesting:
+
+  - derive and and or from not and ⇨
+
+  - derive everything from NAND or NOR.
+
+  - work on several theorems / tautologies.
+
+
+## Boolean Algebras
+
+The booleans form a boolean algebra: `Bool` has an instance of the
+`BooleanAlgebra` type class:
+
+
+```lean4
+#check BooleanAlgebra
+-- BooleanAlgebra.{u} (α : Type u) : Type u
+```
+
+```lean4
+#check (inferInstance : BooleanAlgebra Bool)
+-- inferInstance : BooleanAlgebra Bool
+```
+
+---
+
+For any type `α`, the type of sets of elements of `α` is also a boolean algebra.
+
+```lean4
+universe u in
+#check fun (α : Type u) => (inferInstance : BooleanAlgebra (Set α))
+-- fun α => inferInstance : (α : Type u) → BooleanAlgebra (Set α)
+```
+
+
+---
+
+### About `BooleanAlgebra` [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQODEYUwAdvAEIQToCmSJAgugOY1ZRJA)
+
+
+```lean4
+#print BooleanAlgebra
+```
+
+
+Provides a bunch of new constructs, operator syntax and propositions.
+
+---
+
+### Order
+
+```lean
+LE.le : α → α → Prop
+```
+
+```lean
+LT.lt : α → α → Prop :=
+  fun a b => a ≤ b ∧ ¬b ≤ a
+```
+
+```lean
+Preorder.le_refl : ∀ (a : α), a ≤ a
+Preorder.le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+Preorder.lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+  intros; rfl
+```
+
+```lean
+PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
+```
+
+---
+
+### Examples
+
+
+```lean4
+#eval false ≤ true -- true
+#eval false < true -- true
+
+example : false ≤ false := Preorder.le_refl false
+```
+
+---
+
+### Lattice
+
+```lean
+SemilatticeSup.sup : α → α → α
+SemilatticeSup.le_sup_left : ∀ (a b : α), a ≤ SemilatticeSup.sup a b
+SemilatticeSup.le_sup_right : ∀ (a b : α), b ≤ SemilatticeSup.sup a b
+SemilatticeSup.sup_le : ∀ (a b c : α), a ≤ c → b ≤ c → SemilatticeSup.sup a b ≤ c
+```
+
+```lean
+SemilatticeInf.inf : α → α → α
+SemilatticeInf.inf_le_left : ∀ (a b : α), Lattice.inf a b ≤ a
+SemilatticeInf.inf_le_right : ∀ (a b : α), Lattice.inf a b ≤ b
+SemilatticeInf.le_inf : ∀ (a b c : α), a ≤ b → a ≤ c → a ≤ Lattice.inf b c
+```
+
+```lean
+DistribLattice.le_sup_inf : ∀ (x y z : α), (x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ y ⊓ z
+```
+
+---
+
+
+Operators:
+
+  - `sup` is `⊔` (type `\sup`),
+  - `inf` is `⊓` (type `\inf`).
+
+For the booleans:
+
+  - `⊔` is defined as `Bool.or`,
+  - `⊓` is defined as `Bool.and`.
+
+---
+#### Examples
+
+
+```lean4
+#eval false ⊔ false -- false
+#eval false ⊔ true  -- true
+#eval true ⊔ false  -- true
+#eval true ⊔ true   -- true
+
+#eval false ⊓ false -- false
+#eval false ⊓ true  -- false
+#eval true ⊓ false  -- false
+#eval true ⊓ true   -- true
+```
+
+
+---
+
+### Misc.
+
+```lean
+Compl.compl : α → α
+```
+
+```lean
+SDiff.sdiff : α → α → α :=
+  fun x y => x ⊓ yᶜ
+```
+
+```lean
+HImp.himp : α → α → α :=
+  fun x y => y ⊔ xᶜ
+```
+
+```lean
+Top.top : α
+```
+
+```lean
+Bot.bot : α
+```
+
+---
+
+
+```lean4
+#eval falseᶜ        -- true. Type \, ^ and c to get ᶜ
+#eval false \ true  -- false
+#eval true ⇨ true   -- true. Type \himp to get ⇨ (Heything implication)
+#eval (⊤ : Bool)    -- true. Type \top to get ⊤
+#eval (⊥ : Bool)    -- false. Type \bot to get ⊥.
+```
+
+---
+
+Note that by definition, the Heyting implication works as expected for booleans:
+
+
+```lean4
+example {a b : Bool} : a ⇨ b = (b || !a) := by rfl
+```
+
+---
+
+### Boolean Algebra
+
+The outer layer of the type class provides propositions:
+
+```lean
+BooleanAlgebra.inf_compl_le_bot : ∀ (x : α), x ⊓ xᶜ ≤ ⊥
+BooleanAlgebra.top_le_sup_compl : ∀ (x : α), ⊤ ≤ x ⊔ xᶜ
+BooleanAlgebra.le_top : ∀ (a : α), a ≤ ⊤
+BooleanAlgebra.bot_le : ∀ (a : α), ⊥ ≤ a
+BooleanAlgebra.sdiff_eq : ∀ (x y : α), x \ y = x ⊓ yᶜ := by
+  aesop
+BooleanAlgebra.himp_eq : ∀ (x y : α), x ⇨ y = y ⊔ xᶜ := by
+  aesop
+```
+
+---
+
+### Examples
+
+
+```lean4
+example : (false && !false) ≤ false :=
+  BooleanAlgebra.inf_compl_le_bot false
+example : true ≤ (false || !false) :=
+  BooleanAlgebra.top_le_sup_compl false
+example : false ≤ true :=
+  BooleanAlgebra.le_top false
+example : false ≤ true :=
+  BooleanAlgebra.bot_le true
+```
+
+
+---
+
+#### 🧩 `(true && false) = false`
+
+Prove that
+
+```lean
+(true && false) = false
+```
+
+using
+  - the definition of `inf` as `&&` for bools,
+  - the propositions in `BooleanAlgebra`.
+
+---
+
+#### Playground [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQO0Cm0BIcMUArgQPrAB2AZtQ0ugM43o0vsFwBcZSn0DJRHB4c4gEyJxrSfwC8OOHDbQoATzyFipCZxrkqtRszl9B%2B6UKpwxVxctXqt%2BVESgkbNek33UCAEczXgFvO1lQhUj5JRU1KE1td104ACEICHQAOiMaJDoAExCOAOCHOAAKPLgAMlqYggBKOGiHOOdEjSA)
+
+4 steps to the goal:
+
+```lean
+theorem true_inf_false_le_false : true ⊓ false ≤ false :=
+  sorry
+
+theorem false_le_true_inf_false : false ≤ true ⊓ false :=
+  sorry
+
+theorem true_inf_false_eq_false : true ⊓ false = false :=
+  sorry
+
+theorem Bool.true_band_false_eq_false : (true && false) = false :=
+  sorry
+```
+
+---
+
+#### 🔓 Solution [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQO0Cm0BIcMUArgQPrAB2AZtQ0ugM43o0vsFwBcZSn0DJRHB4c4gEyJxrSfwC8OOHABCECFyR0AgugDmBLFCQA6ekwDGEcOmpdqWCPHJU8hYqQmcarmheY5PkFvaSEqODFQxWU1DS1dAyMTUycYez4ACj9I2V4ASndUIigScP9GQN5qAgBHKvly3NCFPPklFQAFJFhgVgB5KAATAihTB20YYDYATxBSWJVs4Wag%2FLhFtr5Nv1pK7wyG7ZUVA4ddgO8ikrL1TVNd7SGjmvrouGWIgDIvrfXW6Idcp7JgHOpHIA)
+
+
+```lean4
+theorem true_inf_false_le_false : true ⊓ false ≤ false :=
+  BooleanAlgebra.inf_compl_le_bot true
+
+theorem false_le_true_inf_false : false ≤ true ⊓ false :=
+  BooleanAlgebra.bot_le (true ⊓ false)
+
+theorem true_inf_false_eq_false : true ⊓ false = false :=
+  PartialOrder.le_antisymm
+    (true ⊓ false)
+    false
+    true_inf_false_le_false
+    false_le_true_inf_false
+
+theorem Bool.true_and_false_eq_false : (true && false) = false :=
+  true_inf_false_eq_false
+```
