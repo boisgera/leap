@@ -3,10 +3,22 @@
 import Mathlib
 ```
 
+<!--
+theme: uncover
+headingDivider: [2]
+style: |
+  section { text-align: left; }
+  section.title { text-align: center; }
+  section.title :is(pre, marp-pre) { display: none; }
+_class: title
+-->
+
 Rewrite rules
 ================================================================================
 
 Pre-requisite: definitional equality
+
+---
 
 The `rewrite` tactic uses an equality to perform a substitution:
 
@@ -16,20 +28,25 @@ example {n : ℕ} (hn : n = 1) : n + 1 = 2 := by
   rfl
 ```
 
+---
+
 The `rfl` tactic check if the left-hand side and the right-hand are
 **definitionally equal**, which is true.
 
-The `rewrite` tactic is rarely used; instead one uses `rw`, which has the
-same syntax but applies automatically a weak[^1] version of `rfl` to try and
-close the goal automatically.
+---
 
-[^1]: It applies `with_reducible rfl`, which only expands definition marked
-explicitly as `@[reducible]`. By default, definitions are only semi-reducible.
+The `rewrite` tactic is rarely used; instead one uses `rw`, which has the
+same syntax but applies automatically a weak version of `rfl` to try and
+close the goal automatically (`with_reducible rfl`, which only expands
+definition marked explicitly as `@[reducible]`; by default, definitions are
+only semi-reducible).
 
 ```lean4
 example {n : ℕ} (hn : n = 1) : n + 1 = 2 := by
   rw [hn] -- ⊢ 1 + 1 = 2, which is automatically closed.
 ```
+
+---
 
 By default, rewrites use an equality `a = b` to transform `a` into `b`.
 If we want to perform the converse substitution, we can use the symmetry
@@ -43,12 +60,16 @@ example {n : ℕ} (hn : 1 = n) : n + 1 = 2 := by
   rw [hn.symm]
 ```
 
+---
+
 However `rw` has a simpler syntax to do that:
 
 ```lean4
 example {n : ℕ} (hn : 1 = n) : n + 1 = 2 := by
   rw [← hn]
 ```
+
+---
 
 The equality can be parametrized, i.e. the output value of a function.
 For example, the theorem `Nat.add_zero` and `Nat.mul_one` provide
@@ -62,6 +83,8 @@ equalities given a natural number `n`:
 -- Nat.mul_one (n : ℕ) : n * 1 = n
 ```
 
+---
+
 So we can use them to prove that `(n + 0) * 1 = n`:
 
 ```lean4
@@ -70,6 +93,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
   rw [Nat.mul_one n]  -- Goals accomplished!
 ```
 
+---
+
 Equivalently:
 
 ```lean4
@@ -77,6 +102,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
   rw [Nat.mul_one (n + 0)] -- ⊢ n + 0 = n
   rw [Nat.add_zero n]      -- Goals accomplished!
 ```
+
+---
 
 You can also use the hole `_` argument to let Lean try to infer from the
 context what the argument of the theorem should be:
@@ -91,6 +118,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
   rw [Nat.add_zero _] -- Goals accomplished!
 ```
 
+---
+
 Equivalently, don't mention the argument at all:
 
 ```lean4
@@ -103,6 +132,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
   rw [Nat.add_zero] -- Goals accomplished!
 ```
 
+---
+
 These sequence of rewrites can be rewritten in a terser form:
 
 ```lean4
@@ -112,6 +143,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
 example {n : ℕ} : (n + 0) * 1 = n := by
   rw [Nat.mul_one, Nat.add_zero] -- Goals accomplished!
 ```
+
+---
 
 You can still see the stage of the proof if you put your cursor between
 two terms between the brackets. It's even more obvious with the following
@@ -131,6 +164,8 @@ example {n : ℕ} : (n + 0) * 1 = n := by
   ]
 ```
 
+---
+
 By default a rewrite will target the goal.
 You can target an hypothesis instead with the syntax `rw [...] at ...` syntax:
 
@@ -139,6 +174,8 @@ example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
   rw [Nat.add_zero] at hn -- hn : n = 1
   rw [hn]                 -- Goals accomplished!
 ```
+
+---
 
 The bare `rw` is actually a shortcurt for `rw ... at ⊢` (the turnstile
 symbol `⊢` can be typed as the sequence `\|-`, slash-pipe-minus):
@@ -149,6 +186,8 @@ example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
   rw [hn] at ⊢            -- Goals accomplished!
 ```
 
+---
+
 You can also try and perform some rewriting at several places at once:
 
 ```lean4
@@ -156,6 +195,8 @@ example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
   rw [Nat.add_zero] at hn ⊢ -- hn : n = 1, ⊢ n + 1 = 2
   rw [hn]                   -- Goals accomplished!
 ```
+
+---
 
 You can even try to target all assumptions and the goal at once:
 
@@ -165,12 +206,16 @@ example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
   rw [hn]                -- Goals accomplished!
 ```
 
+---
+
 You can even go crazy and try to rewrite all targets at each step:
 
 ```lean4
 example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
   rw [Nat.add_zero, hn] at * -- Goals accomplished!
 ```
+
+---
 
 You can rewrite global definitions:
 
@@ -180,6 +225,8 @@ def answer := 42
 example : answer + 1 = 43 := by
   rw [answer]
 ```
+
+---
 
 That works in simple cases but often, you need to actually
 using the generated equations `eq_def` associated to the definition:
@@ -192,6 +239,8 @@ using the generated equations `eq_def` associated to the definition:
 example : answer + 1 = 43 := by
   rw [answer.eq_def]
 ```
+
+---
 
 When your definition is a pattern match, several equations are generated:
 
@@ -207,7 +256,11 @@ def fact : ℕ → ℕ
 --     match x✝ with
 --     | 0 => 1
 --     | n.succ => (n + 1) * fact n
+```
 
+---
+
+```lean4
 #check fact.eq_1
 -- fact.eq_1 : fact 0 = 1
 
@@ -220,6 +273,8 @@ example (n : ℕ) : fact (n + 2) = (n + 2) * (n + 1) * fact n := by
   grind
 ```
 
+---
+
 Which is equivalent to the more targetted:
 
 ```lean4
@@ -228,6 +283,8 @@ example (n : ℕ) : fact (n + 2) = (n + 2) * (n + 1) * fact n := by
   rw [fact.eq_2 n]       -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
   grind
 ```
+
+---
 
 If you don't like `grind` and wish to conclude the proof with elementary rewrites:
 
@@ -240,12 +297,16 @@ example (n : ℕ) : fact (n + 2) = (n + 2) * (n + 1) * fact n := by
   rw [Nat.mul_assoc]
 ```
 
+---
+
 The compact version where we "inline" the intermediate lemma:
 
 ```lean4
 example (n : ℕ) :  fact (n + 2) = (n + 2) * (n + 1) * fact n := by
   rw [fact, fact, show n + 1 + 1 = n + 2 from by rfl, Nat.mul_assoc]
 ```
+
+---
 
 Rewrite won't work with local definitions with `let`, which do not generate
 equations. You can however state the equation and prove it (which is
@@ -260,6 +321,8 @@ example (m n : ℕ) (hmn : m + n = 1) : (m + n) ^ 2 + (m + n) = 2 := by
   rw [hmn]
   rfl
 ```
+
+---
 
 Alternatively, you can use `set p := ... with hp` that will automatically
 perform the rewrite for all occurrences of the right-hand side in this
@@ -282,6 +345,8 @@ example {m n p : ℕ} : m + n + p = p + (m + n) := by
   rw [Nat.add_comm]
 ```
 
+---
+
 If there are several matching subexpressions, the first one that appears
 in a top-down, depth-first traversal of the expression tree is selected.
 Warning: this selection does not match the criteria "first complete
@@ -290,18 +355,22 @@ as a tree first. In the above example, `m + n` matches and `(m + n) + p`
 both matches the left-hand side of the equality provided by `Nat.add_comm`,
 but `(m + n) + p` is encountered first in the tree traversal.
 
-```mermaid
-graph TD
-    outer["+"] --> inner["+"]
-    outer --> p["p"]
-    inner --> m["m"]
-    inner --> n["n"]
+---
+
+```text
+      +
+     / \
+    +   p
+   / \
+  m   n
 ```
 
 ```lean4
 example {m n p q: ℕ} : (1 * (m + n)) * (p + q) = (1 * (n + m)) * (p + q) := by
   rw [Nat.add_comm]
 ```
+
+---
 
 To perform a substitution of another sub-expression, use `nth_rw`,
 with the index if the matching subexpression in the tree traversal
@@ -315,6 +384,8 @@ example {m n p q : ℕ} : (m + n) + (p + q) = (m + n) + (q + p) := by
   nth_rw 3 [Nat.add_comm]
 ```
 
+---
+
 Alternatively, use the `conv` tactic to navigate the expression tree
 until you reach the proper location, and apply `rw` there:
 
@@ -325,6 +396,8 @@ example {m n p q : ℕ} : (m + n) + (p + q) = (m + n) + (q + p) := by
     right             -- q + p
     rw [Nat.add_comm] -- p + q
 ```
+
+---
 
 Note that `rw` doesn't work under "binders" (function abstraction, that
 introduce new variables):
@@ -337,6 +410,8 @@ example : (fun n => n + 1) = (fun n => 1 + n) := by
   -- in the target expression
   --   (fun n => n + 1) = fun n => 1 + n
 ```
+
+---
 
 The `conv` tactic can also help in this context:
 
@@ -357,13 +432,16 @@ TODO:
   - order and simp_rw, see intermediate goals.
 
 
-```lean4
-/-! The `simp` tactic often works with much less ceremony than `rw`:
--/
+---
 
+The `simp` tactic often works with much less ceremony than `rw`:
+
+```lean4
 example : (fun n => n + 0 + 0) = (fun n => n) := by
   simp
 ```
+
+---
 
 The above proof works because
 
@@ -379,6 +457,8 @@ The above proof works because
 
  3. It works under binders.
 
+---
+
 Like `rw`, you can target hypotheses or the goal with the `at` keyword:
 
 ```lean4
@@ -387,6 +467,8 @@ example {m n : ℕ} (hn : m = n + 0) : m = n := by
   exact hn
 ```
 
+---
+
 You can add some rewrite rules to the default simp set,
 listed in brackets, which make the tactic even more similar to rewrite.
 
@@ -394,6 +476,8 @@ listed in brackets, which make the tactic even more similar to rewrite.
 example {m n : ℕ} (hn : m = n) : m + 0 = n + 0 := by
   simp [hn]
 ```
+
+---
 
 You can also disable the default simp set with `simp only`,
 and allow only a custom list of rewrite rules, listed in brackets:
@@ -406,10 +490,14 @@ example (a b : Nat) : a + 0 + 0 * b = a := by
   simp only [Nat.add_zero, Nat.zero_mul]
 ```
 
+---
+
 Note however that you cannot examine the state of the proof "between"
 the application of the two rules since this is not how it works: they
 are added to a simp set and may be applied several times, not necessarily
 in the order in which they appear inside the brackets.
+
+---
 
 If you want to apply `simp_only` sequentially instead, and be able to
 examine the state of the proof at each stage, use `simp_rw` instead:
@@ -423,6 +511,8 @@ example (a b : Nat) : a + 0 + 0 * b = a := by
   ]
 ```
 
+---
+
 If you're uneasy with a bare `simp` because you don't know what simp rules
 are applied, you can use `simp?` instead to query what simp rules would be
 applied. You'll end up with a suggestion of a `simp only [...]` command
@@ -435,12 +525,16 @@ example (a b : Nat) : a + 0 + 0 * b = a := by
   -- [apply] simp only [add_zero, zero_mul]
 ```
 
+---
+
 The bare `simp only` only applies a small set of reductions, following
 the basic reduction rules of the lambda calculus. With respect to
 δ-reduction, it does *not* unfold semi-reducible or irreducible definition,
 which include most of the global definitions you will use. Here, you
 have to be explicit and add their definitional equations to the simp set
 if you want the substitution to be performed.
+
+---
 
 ```lean4
 def s (n : ℕ) : ℕ :=

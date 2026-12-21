@@ -1,0 +1,15 @@
+{
+  "name": "proof-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "marp --server --watch .",
+    "preview": "marp --preview Rewrite.lean.md",
+    "build": "marp Rewrite.lean.md -o Rewrite.lean.html",
+    "pdf": "marp Rewrite.lean.md --pdf -o Rewrite.lean.pdf"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.5.1",
+    "shiki": "^4.6.1"
+  }
+}
