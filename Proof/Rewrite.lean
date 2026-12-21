@@ -5,6 +5,12 @@ import Mathlib
 theme: uncover
 headingDivider: [2]
 style: |
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
+  section code,
+  section pre,
+  section :is(pre, marp-pre) > code {
+    font-family: 'Fira Code', monospace;
+  }
   section { text-align: left; }
   section.title { text-align: center; }
   section.title :is(pre, marp-pre) { display: none; }
@@ -14,9 +20,8 @@ _class: title
 Rewrite rules
 ================================================================================
 
-Pre-requisite: definitional equality
-
----
+Rewrite equalities
+--------------------------------------------------------------------------------
 
 The `rewrite` tactic uses an equality to perform a substitution:
 -/
@@ -26,30 +31,43 @@ example {n : ℕ} (hn : n = 1) : n + 1 = 2 := by
   rfl
 
 /-!
+
+(The `rfl` tactic then checks if the left-hand side and the right-hand are
+**definitionally equal**, which is true.)
+
 ---
 
-The `rfl` tactic check if the left-hand side and the right-hand are
-**definitionally equal**, which is true.
-
----
-
-The `rewrite` tactic is rarely used; instead one uses `rw`, which has the
-same syntax but applies automatically a weak version of `rfl` to try and
-close the goal automatically (`with_reducible rfl`, which only expands
-definition marked explicitly as `@[reducible]`; by default, definitions are
-only semi-reducible).
+The `rw` tactic is usually preferred to `rewrite`:
 -/
 
 example {n : ℕ} (hn : n = 1) : n + 1 = 2 := by
   rw [hn] -- ⊢ 1 + 1 = 2, which is automatically closed.
 
 /-!
+
+---
+
+ - `rw` has the same syntax than `rewrite`,
+ - but applies automatically a weak version of `rfl` afterwards.
+
+(`with_reducible rfl`, which only expands
+definition marked explicitly as `@[reducible]`;
+by default, definitions are only semi-reducible).
+-/
+
+
+/-!
 ---
 
 By default, rewrites use an equality `a = b` to transform `a` into `b`.
-If we want to perform the converse substitution, we can use the symmetry
+To perform the converse substitution, we can use the symmetry
 of the equality :
 -/
+
+example {n : ℕ} (hn : 1 = n) : n + 1 = 2 := by
+  -- 🙁 doesn't work as expected
+  rw [hn] -- ⊢ n + n = 2
+  sorry
 
 #check Eq.symm
 -- Eq.symm.{u} {α : Sort u} {a b : α} (h : a = b) : b = a
@@ -69,8 +87,11 @@ example {n : ℕ} (hn : 1 = n) : n + 1 = 2 := by
 /-!
 ---
 
-The equality can be parametrized, i.e. the output value of a function.
-For example, the theorem `Nat.add_zero` and `Nat.mul_one` provide
+The equality used in `rw` can depend on parameters.
+
+---
+
+For example, theorems `Nat.add_zero` and `Nat.mul_one` provide
 equalities given a natural number `n`:
 -/
 
@@ -83,7 +104,7 @@ equalities given a natural number `n`:
 /-!
 ---
 
-So we can use them to prove that `(n + 0) * 1 = n`:
+So we could already use `Nat.add_zero n` and `Nat.mul_one n` with `rw`:
 -/
 
 example {n : ℕ} : (n + 0) * 1 = n := by
@@ -132,7 +153,7 @@ example {n : ℕ} : (n + 0) * 1 = n := by
 /-!
 ---
 
-These sequence of rewrites can be rewritten in a terser form:
+These rewrite sequence has a terser form:
 -/
 
 example {n : ℕ} : (n + 0) * 1 = n := by
@@ -164,8 +185,16 @@ example {n : ℕ} : (n + 0) * 1 = n := by
 /-!
 ---
 
-By default a rewrite will target the goal.
-You can target an hypothesis instead with the syntax `rw [...] at ...` syntax:
+  - By default a rewrite will target the goal.
+
+  - Target an hypothesis `h` instead with:
+
+    ```lean
+    rw [...] at h
+    ```
+
+---
+
 -/
 
 example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
@@ -175,8 +204,7 @@ example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
 /-!
 ---
 
-The bare `rw` is actually a shortcurt for `rw ... at ⊢` (the turnstile
-symbol `⊢` can be typed as the sequence `\|-`, slash-pipe-minus):
+The bare `rw` is actually a shortcurt for `rw ... at ⊢`:
 -/
 
 example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
@@ -184,9 +212,12 @@ example {n : ℕ} (hn : n + 0 = 1) : n + 1 = 2 := by
   rw [hn] at ⊢            -- Goals accomplished!
 
 /-!
+
+**Turnstile.** To get  `⊢`, type `\ | -`.
+
 ---
 
-You can also try and perform some rewriting at several places at once:
+You can perform rewrites at several places at once:
 -/
 
 example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
@@ -196,7 +227,7 @@ example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
 /-!
 ---
 
-You can even try to target all assumptions and the goal at once:
+You can target all assumptions and the goal at once:
 -/
 
 example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
@@ -206,7 +237,7 @@ example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
 /-!
 ---
 
-You can even go crazy and try to rewrite all targets at each step:
+You can combine this with several rewrites:
 -/
 
 example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
@@ -214,6 +245,27 @@ example {n : ℕ} (hn : n + 0 = 1) : (n + 1) + 0 = 2 := by
 
 /-!
 ---
+
+With an explicit list of places, the rewrite must work at **every** place.
+With `at *`, places where it doesn't apply are skipped: it only has to work
+**somewhere**.
+-/
+
+example {n : ℕ} (hn : n = 1) : n + 0 = 1 := by
+  rw [Nat.add_zero] at hn ⊢ -- ❌ won't work: no `?n + 0` in hn
+  exact hn
+
+example {n : ℕ} (hn : n = 1) : n + 0 = 1 := by
+  rw [Nat.add_zero] at * -- hn is skipped, ⊢ n = 1
+  exact hn
+
+/-!
+
+
+Rewrite definitions
+--------------------------------------------------------------------------------
+
+
 
 You can rewrite global definitions:
 -/
@@ -240,13 +292,16 @@ example : answer + 1 = 43 := by
 /-!
 ---
 
-When your definition is a pattern match, several equations are generated:
+When a definition is a pattern match, several equations are generated
 -/
 
 def fact : ℕ → ℕ
   | 0 => 1
   | n + 1 => (n + 1) * fact n
 
+/-!
+---
+-/
 
 #check fact.eq_def
 -- fact.eq_def (x✝ : ℕ) :
@@ -255,43 +310,60 @@ def fact : ℕ → ℕ
 --     | 0 => 1
 --     | n.succ => (n + 1) * fact n
 
-/-!
----
--/
-
 #check fact.eq_1
 -- fact.eq_1 : fact 0 = 1
 
 #check fact.eq_2
 -- fact.eq_2 (n : ℕ) : fact n.succ = (n + 1) * fact n
 
+/-!
+---
+Example in a proof:
+
+-/
+
 example (n : ℕ) : fact (n + 2) = (n + 2) * (n + 1) * fact n := by
-  rw [fact] -- ⊢ (n + 1 + 1) * fact (n + 1) = (n + 2) * (n + 1) * fact n
-  rw [fact] -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
+  rw [fact]
+  -- ⊢ (n + 1 + 1) * fact (n + 1) = (n + 2) * (n + 1) * fact n
+  rw [fact]
+  -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
   grind
 
 /-!
 ---
 
-Which is equivalent to the more targetted:
+This is equivalent to the more targetted:
 -/
 
 example (n : ℕ) : fact (n + 2) = (n + 2) * (n + 1) * fact n := by
-  rw [fact.eq_2 (n + 1)] -- ⊢ (n + 1 + 1) * fact (n + 1) = (n + 2) * (n + 1) * fact n
-  rw [fact.eq_2 n]       -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
+  rw [fact.eq_2 (n + 1)]
+  -- ⊢ (n + 1 + 1) * fact (n + 1) = (n + 2) * (n + 1) * fact n
+  rw [fact.eq_2 n]
+  -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
   grind
 
 /-!
 ---
 
-If you don't like `grind` and wish to conclude the proof with elementary rewrites:
+We can also conclude the proof with manual rewrites
+instead of the general-purpose tactic `grind`.
+
+---
+
+To do this, we declare and prove a local proposition `hn` that
+states that `n + 1 + 1 = n + 2`, then perform rewrites with this
+equality.
+
 -/
 
 example (n : ℕ) : fact (n + 2) = (n + 2) * (n + 1) * fact n := by
-  rw [fact.eq_2 (n + 1)] -- ⊢ (n + 1 + 1) * fact (n + 1) = (n + 2) * (n + 1) * fact n
-  rw [fact.eq_2 n]       -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
+  rw [fact.eq_2 (n + 1)]
+  -- ⊢ (n + 1 + 1) * fact (n + 1) = (n + 2) * (n + 1) * fact n
+  rw [fact.eq_2 n]
+  -- ⊢ (n + 1 + 1) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
   have hn : n + 1 + 1 = n + 2 := by rfl
   rw [hn]
+  -- ⊢ (n + 2) * ((n + 1) * fact n) = (n + 2) * (n + 1) * fact n
   rw [Nat.mul_assoc]
 
 /-!
@@ -307,8 +379,9 @@ example (n : ℕ) :  fact (n + 2) = (n + 2) * (n + 1) * fact n := by
 ---
 
 Rewrite won't work with local definitions with `let`, which do not generate
-equations. You can however state the equation and prove it (which is
-easy since it holds by definition, so `rfl` works!), then use it instead
+equations.
+
+You can however state the equation and prove it (`rfl` always works here!), then use it instead
 of the definition.
 -/
 
@@ -316,19 +389,37 @@ example (m n : ℕ) (hmn : m + n = 1) : (m + n) ^ 2 + (m + n) = 2 := by
   let p := m + n
   have hp : m + n = p := by rfl
   rw [hp] at hmn ⊢
-  rw [hmn]
+  -- hmn : p = 1
+  -- ⊢ p ^ 2 + p = 2
+  rw [hmn] -- ⊢ 1 ^ 2 + 1 = 2
   rfl
 
 /-!
 ---
 
-Alternatively, you can use `set p := ... with hp` that will automatically
-perform the rewrite for all occurrences of the right-hand side in this
-definition:
+Alternatively, you can use
+
+```lean
+set p := ... with hp
+```
+that
+
+  - rewrites all occurrences `...` as `p` in the context,
+  - generates a proof `hp` of `p = ...`.
+
+---
 -/
 
 example (m n : ℕ) (hmn : m + n = 1) : (m + n) ^ 2 + (m + n) = 2 := by
+  -- m n : ℕ
+  -- hmn : m + n = 1
+  -- ⊢ (m + n) ^ 2 + (m + n) = 2
   set p := m + n with hp
+  -- m n : ℕ
+  -- p : ℕ := m + n
+  -- hmn : p = 1
+  -- hp : p = m + n
+  -- ⊢ p ^ 2 + p = 2
   rw [hmn]
   rfl
 
@@ -337,7 +428,7 @@ example (m n : ℕ) (hmn : m + n = 1) : (m + n) ^ 2 + (m + n) = 2 := by
 Sub-expressions
 --------------------------------------------------------------------------------
 
-Rewrite only performs a substitution once in an expression:
+Rewrite performs a substitution **once** in an expression:
 -/
 
 example {m n p : ℕ} : m + n + p = p + (m + n) := by
@@ -404,7 +495,7 @@ introduce new variables):
 
 example : (fun n => n + 1) = (fun n => 1 + n) := by
   rw [Nat.add_comm]
-  -- Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  -- ❌ Tactic `rewrite` failed: Did not find an occurrence of the pattern
   --   ?n + ?m
   -- in the target expression
   --   (fun n => n + 1) = fun n => 1 + n
@@ -545,7 +636,7 @@ def s (n : ℕ) : ℕ :=
   n + 1
 
 example {n : ℕ} : s n = n + 1 := by
-  simp only -- won't work
+  simp only -- ❌ won't work
 
 example {n : ℕ} : s n = n + 1 := by
   simp only [s] -- the explicit version does

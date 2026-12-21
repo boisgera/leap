@@ -1,5 +1,5 @@
 /-!
-Compression with references to previous sequences
+Lempel-Ziv compression
 ================================================================================
 
 For every new datum,
@@ -8,6 +8,8 @@ For every new datum,
   - we compute and store the length of the longest matching sequence
     starting i items in the past for all valid offsets i (the first value
     of the buffer with index 0, corresponds to an offset i of 1)
+
+TODO: table with numbers in two rows where one is shifted and some match.
 
 -/
 
