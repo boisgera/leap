@@ -1,5 +1,6 @@
 // Marp CLI configuration: replace Marp's default highlight.js highlighter
 // (which has no Lean 4 grammar) with Shiki, which ships one.
+import { readFileSync } from 'node:fs'
 import { bundledLanguages, bundledThemes, createHighlighter } from 'shiki'
 
 // Shiki's Lean 4 grammar delegates the body of `--` and doc comments to an
@@ -45,6 +46,17 @@ const shiki = await createHighlighter({
 const escapeHtml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+// Replace `<!-- frontmatter: some-file.yaml -->` with the Marp directives stored
+// in that file (path relative to this config), so that decks can share them.
+// The file is read at each render, but `--watch` does not track it: after editing
+// it, reload the page (or save the deck again) to see the change.
+const includeFrontmatter = (markdown) =>
+  markdown.replace(
+    /^<!--\s*frontmatter:\s*(\S+)\s*-->[ \t]*$/m,
+    (_, file) =>
+      `<!--\n${readFileSync(new URL(file, import.meta.url), 'utf8').trimEnd()}\n-->`,
+  )
+
 export default {
   engine: ({ marp }) => {
     // Treat single newlines in paragraphs as spaces (standard Markdown),
@@ -59,6 +71,9 @@ export default {
       const html = shiki.codeToHtml(code, { lang: language, theme: theme.name })
       return html.replace(/^<pre[^>]*><code[^>]*>/, '').replace(/<\/code><\/pre>\s*$/, '')
     }
+    const render = marp.render.bind(marp)
+    marp.render = (markdown, ...args) =>
+      render(includeFrontmatter(markdown), ...args)
     return marp
   },
 }

@@ -1,21 +1,7 @@
 import Mathlib
 
 /-!
-<!--
-theme: uncover
-headingDivider: [2]
-style: |
-  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
-  section code,
-  section pre,
-  section :is(pre, marp-pre) > code {
-    font-family: 'Fira Code', monospace;
-  }
-  section { text-align: left; }
-  section.title { text-align: center; }
-  section.title :is(pre, marp-pre) { display: none; }
-_class: title
--->
+<!-- frontmatter: frontmatter.yaml -->
 
 Rewrite rules
 ================================================================================

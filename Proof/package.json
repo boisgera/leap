@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "marp --server --watch .",
     "preview": "marp --preview Rewrite.lean.md",
-    "build": "marp Rewrite.lean.md -o Rewrite.lean.html",
+    "build": "lmd Rewrite.lean && lmd BooleanLogic.lean && marp Rewrite.lean.md BooleanLogic.lean.md",
     "pdf": "marp Rewrite.lean.md --pdf -o Rewrite.lean.pdf"
   },
   "devDependencies": {
