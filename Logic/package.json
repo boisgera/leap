@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "marp --server --watch .",
     "preview": "marp --preview PropositionalLogic.lean.md",
-    "build": "lmd PropositionalLogic.lean && lmd PredicateLogic.lean && marp PropositionalLogic.lean.md PredicateLogic.lean.md",
-    "pdf": "marp PropositionalLogic.lean.md PredicateLogic.lean.md --pdf"
+    "build": "lmd PropositionalLogic.lean && lmd PredicateLogic.lean && lmd Equality.lean && lmd Reductions.lean && marp PropositionalLogic.lean.md PredicateLogic.lean.md Equality.lean.md Reductions.lean.md",
+    "pdf": "marp PropositionalLogic.lean.md PredicateLogic.lean.md Equality.lean.md Reductions.lean.md --pdf"
   },
   "devDependencies": {
     "@marp-team/marp-cli": "^4.5.1",
