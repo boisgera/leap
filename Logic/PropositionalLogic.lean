@@ -1127,8 +1127,18 @@ Here `C` can be any type or prop! This is the *ex falso quodlibet* principle
 
 ---
 
-### Example
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMShAUPPBgPYBO9AnhUA%3D)
 
+Prove that `False` implies `0 = 1`.
+
+```lean
+example : False → 0 = 1 :=
+  sorry
+```
+
+---
+
+### 🔓
 -/
 
 example : False → 0 = 1 :=
@@ -1157,7 +1167,6 @@ Thus a proof of `¬p` is a proof that a proof of `p` would be absurd
 ### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLwBQ88AzjllgJ51A)
 
 Prove that every proposition implies its double negation.
-Hint: `¬¬p` is `(p → False) → False`.
 
 ```lean
 example {p : Prop} : p → ¬¬p :=
