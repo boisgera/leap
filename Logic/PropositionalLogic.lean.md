@@ -1113,30 +1113,6 @@ Here `C` can be any type or prop! This is the *ex falso quodlibet* principle
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADUAUKg5EQlQCUaAvAFDzwDOOWWAno0A)
-
-Prove the *law of non-contradiction*: a proposition and its negation
-cannot both hold.
-Hint: `¬a` is defined as `a → False` (more on that soon).
-
-```lean
-example {p : Prop} : ¬(p ∧ ¬p) :=
-  sorry
-```
-
----
-
-### 🔓
-
-```lean4
-example {p : Prop} : ¬(p ∧ ¬p) :=
-  fun hp_and_not_p =>
-    have ⟨hp, hnot_p⟩ := hp_and_not_p
-    hnot_p hp
-```
-
----
-
 ### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMShAUPPBgPYBO9AnhUA%3D)
 
 Prove that `False` implies `0 = 1`.
@@ -1172,6 +1148,28 @@ Instead, it's defined as `p → False`:
 Thus a proof of `¬p` is a proof that a proof of `p` would be absurd
 (would generate an inconsistency).
 
+
+---
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADUAUKg5EQlQCUaAvAFDzwDOOWWAno0A)
+
+Prove the *law of non-contradiction*: a proposition and its negation
+cannot both hold.
+
+```lean
+example {p : Prop} : ¬(p ∧ ¬p) :=
+  sorry
+```
+
+---
+
+### 🔓
+
+```lean4
+example {p : Prop} : ¬(p ∧ ¬p) :=
+  fun hp_and_not_p =>
+    have ⟨hp, hnot_p⟩ := hp_and_not_p
+    hnot_p hp
+```
 
 ---
 ### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLwBQ88AzjllgJ51A)
