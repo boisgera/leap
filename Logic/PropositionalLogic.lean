@@ -1,20 +1,22 @@
-/-
-Sources:
-  - https://en.wikipedia.org/wiki/Propositional_logic
-  - https://leanprover-community.github.io/logic_and_proof/propositional_logic_in_lean.html
+/-!
+<!-- frontmatter: frontmatter.yaml -->
+
+
+Propositional Logic
+================================================================================
 -/
 
-
 /-!
+## Propositions as types
+
 In Lean, propositions behave very similarly to types.
+
 A term of a given proposition (sometimes called a witness) represents
 a proof of the proposition.
 -/
 
 /-!
-
-True and False
---------------------------------------------------------------------------------
+## `True` and `False`
 
 The `True` proposition is defined as:
 
@@ -31,6 +33,8 @@ inductive True : Prop where
 -- True.intro : True
 
 /-!
+---
+
 It's exceedingly easy to prove the proposition, with the proof `True.intro`.
 
 -/
@@ -39,7 +43,7 @@ It's exceedingly easy to prove the proposition, with the proof `True.intro`.
 -- True.intro : True
 
 /-!
-Lean even has a theorem named after this result: it's `trivial`:
+Lean even has a theorem named after this result:
 -/
 
 #print trivial
@@ -47,6 +51,8 @@ Lean even has a theorem named after this result: it's `trivial`:
 -- True.intro
 
 /-!
+---
+
 So if instead of the low-level proof you want to use the theorem, be my guest!
 -/
 
@@ -54,6 +60,8 @@ So if instead of the low-level proof you want to use the theorem, be my guest!
 -- trivial : True
 
 /-!
+---
+
 The `False` proposition is even simpler:
 
 ```lean4
@@ -75,8 +83,7 @@ It has no constructor! So good luck to you to prove that `False` holds!
 
 
 /-!
-`And` and `Or`
---------------------------------------------------------------------------------
+## `And` and `Or`
 
 The conjunction operator `∧` is the notation for `And`:
 -/
@@ -91,11 +98,16 @@ The conjunction operator `∧` is the notation for `And`:
 --   And.intro {a b : Prop} (left : a) (right : b) : a ∧ b
 
 /-!
+---
+
 Now we can start proving our own theorems. For example, we can prove
 that `True ∧ True` (that is `And True True`) holds. To do that we
-have to provide a term of type `And True True`. We don't have much of
-a choice here since `And` has a single constructor named `intro`;
-to make a term in `And a b`, we have to provide a term of type
+have to provide a term of type `And True True`.
+
+---
+
+We don't have much of a choice here since `And` has a single constructor
+named `intro`; to make a term in `And a b`, we have to provide a term of type
 `a` and a term of type `b`. Here, since `a = b = True`, we can
 use `True.intro`:
 
@@ -105,6 +117,8 @@ theorem true_and_true : True ∧ True :=
   And.intro True.intro True.intro
 
 /-!
+---
+
 If we don't feel like giving a name to a theorem, we can use the keyword
 `example` instead:
 -/
@@ -113,6 +127,8 @@ example : True ∧ True :=
   And.intro True.intro True.intro
 
 /-!
+---
+
 We can have a more general version of this theorem, applied not merely to
 `True` but to any proposition `p` that has a proof:
 -/
@@ -127,14 +143,18 @@ We can rederive our earlier result as a special case:
 example : True ∧ True := and_self_of_self True.intro
 
 /-!
-Note that anything that produces a term of type `Prop` is de factor a
+---
+
+Note that anything that produces a term of type `Prop` is de facto a
 theorem. Despite being given a constructor without the keyword
-`theorem` or `example`, `And.intro` or `True.intro` are theorem:
+`theorem` or `example`, `And.intro` or `True.intro` are theorems:
 given assumptions (optionally), they produce the proofs of propositions.
 -/
 
 /-!
-The disjuction operator `∨` represents the `Or` type:
+---
+
+The disjunction operator `∨` represents the `Or` type:
 -/
 
 #print Or
@@ -145,10 +165,17 @@ The disjuction operator `∨` represents the `Or` type:
 -- Or.inr : ∀ {a b : Prop}, b → a ∨ b
 
 /-!
-There is exactly to possible ways to prove `a ∨ b`: either you have a proof
-`ha` of `a` and then you can use the first constructor `Or.inl` ("intro left")
-or you have a proof `hb` of `b` and then you can use the second constructor
-`Or.inr` ("intro right").
+---
+
+There are exactly two possible ways to prove `a ∨ b`:
+
+  - either you have a proof `ha` of `a` and then you can use the first
+    constructor `Or.inl` ("intro left"),
+
+  - or you have a proof `hb` of `b` and then you can use the second
+    constructor `Or.inr` ("intro right").
+
+---
 
 For example:
 -/
@@ -160,14 +187,19 @@ example : False ∨ True :=
   Or.inr True.intro
 
 /-!
-Implication
---------------------------------------------------------------------------------
+## Implication
 
 There is no new operator to denote implication in Lean: the operator `→` used
-in function type is used, with actually the same meaning. Think about it for
-a moment: with this notation a proof `p → q` is a function from `p` to `q`,
-that is a function that given any proof of `p` can produce a proof of `q`.
-This is exactly the meaning that we want!
+in function type is used, with actually the same meaning.
+
+---
+
+Think about it for a moment: with this notation a proof `p → q` is a function
+from `p` to `q`, that is a function that given any proof of `p` can produce a
+proof of `q`. This is exactly the meaning that we want!
+
+---
+
 -/
 
 example {p : Prop} : p → p := fun hp => hp -- the identity is a proof!
@@ -180,6 +212,10 @@ example {p q : Prop} : p ∨ q → q ∨ p :=
     | Or.inl hp => Or.inr hp
     | Or.inr hq => Or.inl hq
 
+/-!
+---
+-/
+
 example {p q : Prop} : p ∧ q → p ∨ q :=
   fun p_and_q =>
     Or.inl p_and_q.left -- or Or.inr p_and_q.right
@@ -190,9 +226,14 @@ example {p q : Prop} : p ∧ q → (p → q) :=
       p_and_q.right
 
 /-!
+---
+
 When we feel the need, we can use local variables with `have`
 (we could have used `let`, but `have` is more appropriate for `Prop` terms
-since it forgets the value of you term and remember only its existence.)
+since it forgets the value of your term and remembers only its existence.)
+
+---
+
 -/
 
 theorem exportation {p q r : Prop} : (p ∧ q → r) → (p → q → r) :=
@@ -209,6 +250,8 @@ theorem importation {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
       hr_of_hq_of_hp hp hq
 
 /-!
+---
+
 Note that since we need all fields of the term `hp_and_hq` in
 `importation` we could have done some pattern matching instead:
 -/
@@ -220,8 +263,10 @@ example {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
       | And.intro hp hq => hr_of_hq_of_hp hp hq
 
 /-!
-But since `And` is structure, with a single constructor,
-a term of this type can be build from the constructor arguments,
+---
+
+But since `And` is a structure, with a single constructor,
+a term of this type can be built from the constructor arguments,
 or here decomposed into these arguments,
 using the anonymous constructor `⟨⟩` notation.
 -/
@@ -233,6 +278,8 @@ example {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
       hr_of_hq_of_hp hp hq
 
 /-!
+## Equivalence
+
 Equivalence is denoted by the `↔` operator and corresponds to the following
 `Prop`:
 -/
@@ -247,6 +294,8 @@ Equivalence is denoted by the `↔` operator and corresponds to the following
 --   Iff.intro {a b : Prop} (mp : a → b) (mpr : b → a) : a ↔ b
 
 /-!
+---
+
 To prove `p ↔ q` you need to provide a proof of `p → q` (the *modus ponens*)
 and a proof of `q → p` (the reverse modus ponens).
 -/
@@ -255,6 +304,8 @@ example {p q r : Prop} : (p → q → r) ↔ (p ∧ q → r) :=
   Iff.intro importation exportation
 
 /-!
+---
+
 You can also prove
 -/
 
@@ -276,8 +327,13 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
         | Or.inr hr => Or.inr (And.intro hq hr)
 
 /-!
+---
+
 Using the anonymous constructor notation to destructure but also to build,
-have the slightly terser:
+we have the slightly terser:
+
+---
+
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
@@ -296,8 +352,10 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
         | Or.inr hr => Or.inr ⟨hq, hr⟩
 
 /-!
+## Tactics
+
 But it's probably becoming slightly painful at this stage.
-It's probably the good moment to introduce tactics, enable with the
+It's probably the good moment to introduce tactics, enabled with the
 `by` keyword. We can make a very partial sketch of our proof like that:
 -/
 
@@ -305,14 +363,18 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   sorry
 
 /-!
+---
+
 If you position your cursor just before the `sorry`, you will get the state
 of the proof in the infoview, with the list of assumptions and the goal.
 Here, we see
 
-```
+```lean4
 p q r : Prop
 ⊢ p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)
 ```
+
+---
 
 Our assumption is that `p`, `q` and `r` are (any) propositions and we need
 to prove `p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)`.
@@ -320,8 +382,13 @@ to prove `p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)`.
 -/
 
 /-!
-If you happen to have a term of the goal term, your proof is over: just
+---
+
+If you happen to have a term of the goal type, your proof is over: just
 use the tactic `exact` followed by this term:
+
+---
+
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
@@ -341,14 +408,22 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 
 /-!
+---
+
 Yes, this is not very useful here... Note how `exact` is somehow the "inverse"
 of the `by` keyword, much like `return` is the inverse of `do`.
 -/
 
 /-!
+---
+
 Now since our final goal has the structure `a ↔ b`,
 we know that there is a unique way to conclude the proof once we have
-found proofs of `a` and `b`: apply the theorem `Iff.intro` to these proofs!
+found proofs of `a → b` and `b → a`: apply the theorem `Iff.intro` to these
+proofs!
+
+---
+
 Since we know that it's how we are going to conclude, we ask Lean to reduce
 the current proof to the proof of two subgoals.
 
@@ -360,6 +435,8 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   · sorry
 
 /-!
+---
+
 Now the first `sorry` is associated to the proof
 
 ```lean4
@@ -375,7 +452,9 @@ p q r : Prop
 ```
 -/
 
-/-
+/-!
+---
+
 Since here `Iff.intro` was actually the unique constructor of a known type,
 we could even have used instead:
 -/
@@ -386,7 +465,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   · sorry
 
 /-!
-Now in the first subproof that we have to perform the goal is a function.
+---
+
+Now in the first subproof the goal is a function.
 We can transfer its input argument into our assumptions with `intro`
 followed by the name that we want to give the assumption.
 -/
@@ -398,6 +479,8 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   · sorry
 
 /-!
+---
+
 The state of the first subgoal now is:
 
 ```lean4
@@ -406,8 +489,10 @@ hp_or_hp_or_hq : p ∨ q ∧ r
 ⊢ (p ∨ q) ∧ (p ∨ r)
 ```
 
-Since the goal is a `And` which has a unique constructor, we can use the same
+Since the goal is an `And` which has a unique constructor, we can use the same
 trick as before:
+
+---
 
 -/
 
@@ -421,6 +506,8 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 /-!
 
+---
+
 The new subproofs are:
 
 ```lean4
@@ -431,13 +518,15 @@ hp_or_hp_or_hq : p ∨ q ∧ r
 
 and
 
-```
+```lean4
 p q r : Prop
 hp_or_hp_or_hq : p ∨ q ∧ r
 ⊢ p ∨ r
 ```
 
-In both case we could do some pattern matching on the `Or` terms with `match`
+---
+
+In both cases we could do some pattern matching on the `Or` terms with `match`
 but in this context we can also use the (very similar) `cases` tactic:
 
 -/
@@ -454,7 +543,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
       | inr hq_and_hr => sorry
   · sorry
 
-/-
+/-!
+---
+
 Consider the first 4 subproofs:
 
 ```lean4
@@ -469,6 +560,8 @@ hp_and_hq : q ∧ r
 ⊢ p ∨ q
 ```
 
+---
+
 ```lean4
 p q r : Prop
 hp : p
@@ -480,6 +573,8 @@ p q r : Prop
 hp_and_hq : q ∧ r
 ⊢ p ∨ r
 ```
+
+---
 
 In each case it's now pretty easy to build an explicit term of the required
 type. That would lead to:
@@ -503,9 +598,14 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   · sorry
 
 /-!
-We can also keep on in tactical mode right up to the moment where the desired
-goals is in the assumption and even conclude with tactic `assumption` instead
-of `exact` if we don't want to name the precise assumption.
+---
+
+We can also keep on in tactic mode right up to the moment where the desired
+goal is in the assumptions and even conclude with the tactic `assumption`
+instead of `exact` if we don't want to name the precise assumption.
+
+---
+
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
@@ -531,13 +631,22 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   · sorry
 
 /-!
-The proof of the final subgoals is also interesting since its conclusion is
+---
+
+The proof of the final subgoal is also interesting since its conclusion is
 an `Or`, but we don't know beforehand if the term is going to be introduced
 by the left or the right constructor, so we can't apply for example `Or.inl`
-from the get go; we need to consider the two possible constructors
+from the get go.
+
+---
+
+We need to consider the two possible constructors
 that can lead to a proof of `p ∨ q` for example. If we have a proof of
 `p` it's easy to conclude, otherwise we note that we have a proof of `q`
 and perform a similar analysis on the proof of `p ∨ r`.
+
+---
+
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
@@ -579,10 +688,14 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
         · assumption
 
 /-!
+---
+
 The recursive intro `rintro` can be very useful to replace an `intro`
 immediately followed by some pattern matching. With that and a small amount
-of explicit terms using anonymous constructor,
+of explicit terms using anonymous constructors,
 we end up with a rather short proof:
+
+---
 
 -/
 
@@ -598,14 +711,17 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     · exact .inr ⟨hq, hr⟩
 
 /-!
-`False` and negation.
---------------------------------------------------------------------------------
+## `False` and negation
 
 TODO:
+
   - explosion
   - negation
   - some theorems with not
   - what limits us, non-constructive axioms, em
+
+---
+
 -/
 
 #print False
@@ -621,6 +737,10 @@ example : False → 0 = 1 :=
   fun f =>
     nomatch f
 
+/-!
+---
+-/
+
 #print Not
 -- def Not : Prop → Prop :=
 -- fun a => a → False
@@ -629,6 +749,10 @@ example {p : Prop} : p → ¬¬p :=
   fun hp =>
     fun not_hp =>
       not_hp hp
+
+/-!
+---
+-/
 
 #check Classical.em
 -- Classical.em (p : Prop) : p ∨ ¬p
@@ -641,6 +765,10 @@ example {p : Prop} : ¬¬p → p :=
         have false := hnot_not_p hnot_p
         false.elim
 
+/-!
+---
+-/
+
 example : 0 ≠ 1 := -- same as ¬ (0 = 1), same as 0 = 1 → False
   fun zero_eq_one =>
     nomatch zero_eq_one
@@ -651,9 +779,12 @@ theorem de_morgan_2 {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q :=
       (fun hp => not_p_or_q (Or.inl hp))
       (fun hq => not_p_or_q (Or.inr hq))
 
-/-
-Same theorem, proven with tactics
+/-!
+---
+
+Same theorem, proven with tactics:
 -/
+
 theorem de_morgan_2' {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q := by
   intro not_p_or_q
   apply And.intro
@@ -667,6 +798,10 @@ theorem de_morgan_2' {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q := by
     apply not_p_or_q
     apply Or.inr
     exact hq
+
+/-!
+---
+-/
 
 theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q)  := by
   intro not_p_and_not_q
@@ -687,13 +822,18 @@ theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q)  := by
 #print de_morgan_1
 
 
-
---------------------------------------------------------------------------------
+/-!
+## Rules of inference
+-/
 
 variable {p q r s: Prop}
 
 theorem modus_ponens (hp : p) (hpq : p → q) : q :=
   hpq hp
+
+/-!
+---
+-/
 
 theorem modus_tollens (hpq : p → q) (hq : ¬q) : ¬p :=
   fun hp => hq (hpq hp)
@@ -707,6 +847,10 @@ theorem modus_tollens₂ (hpq : p → q) (hq : ¬q) : ¬p :=
 theorem modus_tollens₃ (hpq : p → q) (hq : ¬q) : ¬p :=
   (· |> hpq |> hq)
 
+/-!
+---
+-/
+
 #print And
 -- structure And (a b : Prop) : Prop
 -- number of parameters: 2
@@ -719,6 +863,10 @@ theorem modus_tollens₃ (hpq : p → q) (hq : ¬q) : ¬p :=
 #check And.elim
 -- And.elim.{u_1} {a b : Prop} {α : Sort u_1} (f : a → b → α) (h : a ∧ b) : α
 
+/-!
+---
+-/
+
 theorem hypothetical_syllogism (hpqr : (p → q) ∧ (q → r)) : p → r :=
   (And.right hpqr) ∘ (And.left hpqr)
 
@@ -727,6 +875,10 @@ theorem hypothetical_syllogism₁ (hpqr : (p → q) ∧ (q → r)) : p → r :=
 
 theorem hypothetical_syllogism₂ (hpqr : (p → q) ∧ (q → r)) : p → r :=
   hpqr.2 ∘ hpqr.1
+
+/-!
+---
+-/
 
 -- Structure destructuring
 theorem hypothetical_syllogism₃ (hpqr : (p → q) ∧ (q → r)) : p → r :=
@@ -744,6 +896,10 @@ theorem hypothetical_syllogism₅ (hpqr : (p → q) ∧ (q → r)) : p → r :=
   have ⟨hpq, hqr⟩ := hpqr
   hqr ∘ hpq
 
+/-!
+---
+-/
+
 #check False.elim
 -- False.elim.{u} {C : Sort u} (h : False) : C
 
@@ -753,10 +909,18 @@ theorem hypothetical_syllogism₅ (hpqr : (p → q) ∧ (q → r)) : p → r :=
 --
 -- About recursors: <https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#recursors>
 
+/-!
+---
+-/
+
 def explosion (hq_and_nq : q ∧ ¬q) : p :=
   have ⟨hq, hnq⟩ := hq_and_nq
   have false : False := hnq hq
   False.elim false
+
+/-!
+---
+-/
 
 -- "nomatch": See https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#Lean___Parser___Term___nomatch
 def explosion₁ (hq_and_nq : q ∧ ¬q) : p :=
@@ -764,12 +928,20 @@ def explosion₁ (hq_and_nq : q ∧ ¬q) : p :=
   have false : False := hnq hq
   nomatch false
 
+/-!
+---
+-/
+
 #print Or
 -- inductive Or : Prop → Prop → Prop
 -- number of parameters: 2
 -- constructors:
 -- Or.inl : ∀ {a b : Prop}, a → a ∨ b
 -- Or.inr : ∀ {a b : Prop}, b → a ∨ b
+
+/-!
+---
+-/
 
 theorem disjunctive_syllogism (h : (p ∨ q) ∧ ¬q) : p :=
   have ⟨hpq, hnq⟩ := h
@@ -783,6 +955,10 @@ theorem disjunctive_syllogism₁ (h : (p ∨ q) ∧ ¬q) : p :=
   | Or.inl hp => hp
   | Or.inr hq => explosion ⟨hq, hnq⟩
 
+/-!
+---
+-/
+
 #print Or.elim
 -- theorem Or.elim : ∀ {a b c : Prop}, a ∨ b → (a → c) → (b → c) → c :=
 -- fun {a b c} h left right =>
@@ -793,6 +969,10 @@ theorem disjunctive_syllogism₁ (h : (p ∨ q) ∧ ¬q) : p :=
 theorem disjunctive_syllogism₂ (h : (p ∨ q) ∧ ¬q) : p :=
   have ⟨hpq, hnq⟩ := h
   Or.elim hpq (.) (explosion ⟨·, hnq⟩)
+
+/-!
+---
+-/
 
 theorem constructive_dilemma (hpqr : (p → q) ∧ (r → s) ∧ (p ∨ r)) : q ∨ s :=
   have ⟨hpq, hrs, hpr⟩ := hpqr
@@ -812,6 +992,10 @@ theorem bidirectional_dilemma (hpqrs :(p → q) ∧ (r → s) ∧ (p ∨ ¬s)) :
   | Or.inl hp => Or.inl (hpq hp)
   | Or.inr hns => Or.inr (hns ∘ hrs)
 
+/-!
+---
+-/
+
 theorem simplification (hpq : (p ∨ q) ∧ ¬q) : p :=
   have ⟨hpq, hnq⟩ := hpq
   match hpq with
@@ -824,6 +1008,10 @@ theorem conjunction (hp : p) (hq : q) : p ∧ q :=
 theorem addition (hp : p) : p ∨ q :=
   Or.inl hp
 
+/-!
+---
+-/
+
 theorem composition_of_conjuction (hpqr: (p → q) ∧ (p → r)) : p → (q ∧ r) :=
   let ⟨hpq, hpr⟩ := hpqr
   fun hp => And.intro (hpq hp) (hpr hp)
@@ -832,6 +1020,10 @@ theorem composition_of_disjunction (hpqr: (p → q) ∨ (p → r)) : p → (q �
   match hpqr with
   | Or.inl hpq => fun hp => Or.inl (hpq hp)
   | Or.inr hpr => fun hp => Or.inr (hpr hp)
+
+/-!
+## De Morgan's laws
+-/
 
 #check Iff
 -- ⊢ Prop → Prop → Prop
@@ -844,6 +1036,10 @@ theorem composition_of_disjunction (hpqr: (p → q) ∨ (p → r)) : p → (q �
 --   Iff.mpr : b → a
 -- constructor:
 --   Iff.intro {a b : Prop} (mp : a → b) (mpr : b → a) : a ↔ b
+
+/-!
+---
+-/
 
 theorem de_morgan_theorem_1 : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
   Iff.intro
@@ -861,7 +1057,12 @@ theorem de_morgan_theorem_1 : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
       )
     )
 
--- Let's code golf a little ...
+/-!
+---
+
+Let's code golf a little ...
+-/
+
 theorem de_morgan_theorem_1₁ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
   ⟨
     fun not_p_or_q => ⟨
@@ -874,10 +1075,18 @@ theorem de_morgan_theorem_1₁ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
       | Or.inr hq => h_not_q hq
   ⟩
 
--- Split the result in two prior (local) theorems and use this to have
--- the "fun" keyword disappear into the context if we want ; however
--- if we do that for the converse instance we cannot destructure the
--- argument.
+/-!
+---
+
+Split the result in two prior (local) theorems and use this to have
+the `fun` keyword disappear into the context if we want; however
+if we do that for the converse instance we cannot destructure the
+argument.
+
+---
+
+-/
+
 theorem de_morgan_theorem_1₂ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
   have h₁ (not_p_or_q : ¬(p ∨ q)) : ¬p ∧ ¬q := ⟨
     fun hp => not_p_or_q (Or.inl hp),
@@ -888,3 +1097,11 @@ theorem de_morgan_theorem_1₂ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
     | Or.inl hp => h_not_p hp
     | Or.inr hq => h_not_q hq
   ⟨h₁, h₂⟩
+
+/-!
+## Sources
+
+  - [Propositional logic (Wikipedia)](https://en.wikipedia.org/wiki/Propositional_logic)
+
+  - [Logic and Proof: Propositional Logic in Lean](https://leanprover-community.github.io/logic_and_proof/propositional_logic_in_lean.html)
+-/

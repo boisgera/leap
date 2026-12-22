@@ -1,0 +1,17 @@
+theme: uncover
+headingDivider: [2]
+style: |
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
+  section code,
+  section pre,
+  section :is(pre, marp-pre) > code {
+    font-family: 'Fira Code', monospace;
+  }
+  section code,
+  section :is(pre, marp-pre) { font-size: 100%; }
+  section :is(pre, marp-pre) { line-height: 1.4; }
+  section table code { background: none; }
+  section { text-align: left; }
+  section.title { text-align: center; }
+  section.title :is(pre, marp-pre) { display: none; }
+_class: title

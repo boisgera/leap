@@ -1,0 +1,15 @@
+{
+  "name": "logic-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "marp --server --watch .",
+    "preview": "marp --preview PropositionalLogic.lean.md",
+    "build": "lmd PropositionalLogic.lean && marp PropositionalLogic.lean.md",
+    "pdf": "marp PropositionalLogic.lean.md --pdf"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.5.1",
+    "shiki": "^4.6.1"
+  }
+}

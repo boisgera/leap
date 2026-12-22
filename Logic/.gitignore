@@ -1,0 +1,8 @@
+# npm dependencies (reinstall with `npm install`; package-lock.json is kept)
+node_modules/
+
+# Marp build outputs
+*.lean.html
+*.pdf
+*.pptx
+*.png
