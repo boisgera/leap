@@ -255,16 +255,19 @@ proof of `q`. This is exactly the meaning that we want!
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAM45ZYCeAUE6JLAsvAI5HZ6F0pcoAoiHpRp1GLNtDhIUvdPwJEUY3mV5iUqKrXrMgA)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvAFDzwDOOWWAnlVaJLAsvAI5HY8hdKXKAKIj6Ua9RizYdocJCn7pBBIign8y-CSlTVaDJqyA)
 
 Prove these implications by writing functions.
 
 ```lean
-example {p : Prop} : p → p := sorry
+example {p : Prop} : p → p :=
+  sorry
 
-example {p q : Prop} : p → p ∨ q := sorry
+example {p q : Prop} : p → p ∨ q :=
+  sorry
 
-example {p q : Prop} : p ∨ q → q ∨ p := sorry
+example {p q : Prop} : p ∨ q → q ∨ p :=
+  sorry
 ```
 
 ---
@@ -272,9 +275,12 @@ example {p q : Prop} : p ∨ q → q ∨ p := sorry
 ### 🔓
 -/
 
-example {p : Prop} : p → p := fun hp => hp -- the identity is a proof!
+example {p : Prop} : p → p :=
+  -- the identity is a proof!
+  fun hp => hp
 
-example {p q : Prop} : p → p ∨ q := fun hp => Or.inl hp
+example {p q : Prop} : p → p ∨ q :=
+  fun hp => Or.inl hp
 
 example {p q : Prop} : p ∨ q → q ∨ p :=
   fun p_or_q =>
