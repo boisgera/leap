@@ -1087,7 +1087,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     · exact .inr ⟨hq, hr⟩
 
 /-!
-## `False`, negation, absurd
+## Negation and Classical Logic
+
+<!-- _class: title -->
 
 TODO:
 
@@ -1272,7 +1274,7 @@ We need to assert the *law of excluded middle* as a new axiom: every proposition
 /-!
 ---
 
-### 🧩 Double negation elimination (continued) [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADXEqBJhPCqgLwBQ88AzjllgJ51A)
+### 🧩 Double neg. elimination (continued) [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADXEqBJhPCqgLwBQ88AzjllgJ51A)
 
 Now prove it, using `Classical.em`.
 
@@ -1293,6 +1295,15 @@ example {p : Prop} : ¬¬p → p :=
       fun hnot_not_p =>
         have false := hnot_not_p hnot_p
         false.elim
+
+/-!
+---
+
+<!-- _class: title -->
+
+Appendix
+================================================================================
+-/
 
 /-!
 ## Appendix - Negation
