@@ -572,7 +572,7 @@ since we can then apply the theorem `Iff.intro` to these proofs.
 ---
 
 We may ask Lean to reduce the current proof to the proof
-of the two subgoals with the `apply` tactic [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8AM6EMGSdONmLkoA%3D%3D):
+of the two subgoals with the `apply` tactic. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8AM6EMGSdONmLkoA%3D%3D)
 
 
 ```lean4
@@ -673,7 +673,7 @@ hp_or_q_and_r : p ∨ q ∧ r
 ---
 
 In both cases we could do some pattern matching on the `Or` terms with `match`
-but in this context we can also use the (very similar) `cases` tactic:
+but in this context we can also use the (very similar) `cases` tactic [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3eAB3DR0LTxCAHxMtGDj4QQA%2BeEi7DEkQ3PysC0dnNyxS8srqkPComLjbe0bkrHTM7Ok87UKrYrKKjCrR%2BHGteoHm6ba5juNZ%2BaA%3D%3D):
 
 
 ```lean4
