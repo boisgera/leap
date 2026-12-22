@@ -684,7 +684,7 @@ hp_or_q_and_r : p ∨ q ∧ r
 ---
 
 In both cases we could do some pattern matching on the `Or` terms with `match`
-but in this context we can also use the (very similar) `cases` tactic. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3eAB3DR0LTxCAHxMtGDj4QQA%2BeEi7DEkQ3PysC0dnNyxS8srqkPComLjbe0bkrHTM7Ok87UKrYrKKjCrR%2BHGteoHm6ba5juNZ%2BaA%3D%3D)
+but in this context we can also use the (similar) `cases` tactic. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3eAB3DR0LTxCAHxMtGDj4QQA%2BeEi7DEkQ3PysC0dnNyxS8srqkPComLjbe0bkrHTM7Ok87UKrYrKKjCrR%2BHGteoHm6ba5juNZ%2BaA%3D%3D)
 
 -/
 
@@ -705,64 +705,48 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 ### ⚠️ `cases` is not `match`
 
-The alternatives of `cases … with` look like patterns, but they are not:
-they are the *names* of the subgoals (`inl`, `inr`), followed by names
-for the new assumptions.
-
----
-
-|                            | `match` | `cases … with`        |
-|----------------------------|---------|-----------------------|
-| `Or.inl hp`, `.inl hp`    | ✅      | ❌                    |
-| `inl hp`                   | ❌      | ✅                    |
-| `inr ⟨hq, hr⟩` (nested)    | ✅      | ❌                    |
-| `0`, `m + 1` (for `Nat`)   | ✅      | ❌ (`zero`, `succ m`) |
+The alternatives of `cases … with` look like `match` patterns,
+but they are not as general. Each one is
+  - a bare constructor name (`inl`, not `Or.inl`),
+  - followed by plain names for its arguments.
 
 ---
 
 ### What `cases` does better
 
 Both `match` and `cases` substitute the scrutinee in the goal and
-in the assumptions that depend on it, but `cases` also removes it
-from the context and tags the new subgoals.
+in the assumptions that depend on it, but `cases` also
 
-An example outside of propositional logic
-(here goals rarely depend on the proofs that we analyze).
+  - removes it from the context and
+  - tags the new subgoals (with the constructor name).
 
 ---
 
--/
+### A full proof with `cases`
 
-example (n : Nat) (h : n ≠ 0) : n ≥ 1 := by
-  match n with
-  | 0 => contradiction
-  | m + 1 => simp
+Using `cases … with` everywhere, including on the proofs of `∧`,
+whose only constructor is `intro`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7vAA7ho6Fp7wAD4mWjBB8IIAfPCgYF468IAX5ADyGJopQQA08CVlqVaAl%2BTxSdpYFo7ObliZ8d5%2BAZbt4VjRsT2JyWYDll1ZOXmFNS0DVYtarRiN0samREG29oNuwfYe0r3%2BgVb7oR3WxxEjcWfjO%2BZXIejvJ%2BkZYz4Xew%2BURiT2eL3KVh%2B2XA81WdSgY2aaym3TBZ3%2B%2FS%2BDxBY2kSPhULm%2BThQVx4PWhJhxNKSwKbSqFg2EiAA%3D%3D%3D)
 
-example (n : Nat) (h : n ≠ 0) : n ≥ 1 := by
-  cases n with
-  | zero => contradiction
-  | succ m => simp
-
-/-!
 ---
-
-In the second case, `match` leaves the (now meaningless) `n` around:
-
-```lean4
-n m : Nat
-h : m + 1 ≠ 0
-⊢ m + 1 ≥ 1
-```
-
-while `cases` gives:
-
-```lean4
-case succ
-m : Nat
-h : m + 1 ≠ 0
-⊢ m + 1 ≥ 1
-```
 -/
+
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  · intro hp_or_q_and_r
+    cases hp_or_q_and_r with
+    | inl hp => exact ⟨Or.inl hp, Or.inl hp⟩
+    | inr hq_and_r =>
+      cases hq_and_r with
+      | intro hq hr => exact ⟨Or.inr hq, Or.inr hr⟩
+  · intro hp_or_q_and_p_or_r
+    cases hp_or_q_and_p_or_r with
+    | intro hp_or_q hp_or_r =>
+      cases hp_or_q with
+      | inl hp => exact Or.inl hp
+      | inr hq =>
+        cases hp_or_r with
+        | inl hp => exact Or.inl hp
+        | inr hr => exact Or.inr ⟨hq, hr⟩
 
 /-!
 ---
@@ -786,7 +770,7 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 /-!
 ---
 
-But then Lean picks the names of the new assumptions itself:
+Lean picks the names of the new assumptions itself:
 
 ```lean4
 case mp.left.inl
@@ -856,6 +840,40 @@ hq_and_r : q ∧ r
 /-!
 ---
 
+### A full proof with `cases` and `rename_i`
+
+Using `cases` without `with` everywhere, and naming the new assumptions
+with `rename_i` (with several names for the two proofs in a `∧`). [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7p5GmMBakMDWGkGR0qBgXjrwgBfkAPIYmlowQQA08Ln5hVaAl%2BSRxhgxcQmWjs5uHtLt8D7%2BgRbN4W0d0bEQ8Ym9lgMdqelZZdpYvSVzWgsY1dLGpkRBtvZ9bsH2k51%2BATsh%2B9aHER11w6Pne4837V1nVrsONUMNY1DJ8GmGWWFX%2BHVq9RGjV6ALePWuxw2PyhfwBKXAMxBSUGUTuvwmaMBGOBeXmWUWE2qQA%3D)
+
+---
+-/
+
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  · intro hp_or_q_and_r
+    cases hp_or_q_and_r
+    · rename_i hp
+      exact ⟨Or.inl hp, Or.inl hp⟩
+    · rename_i hq_and_r
+      cases hq_and_r
+      rename_i hq hr
+      exact ⟨Or.inr hq, Or.inr hr⟩
+  · intro hp_or_q_and_p_or_r
+    cases hp_or_q_and_p_or_r
+    rename_i hp_or_q hp_or_r
+    cases hp_or_q
+    · rename_i hp
+      exact Or.inl hp
+    · rename_i hq
+      cases hp_or_r
+      · rename_i hp
+        exact Or.inl hp
+      · rename_i hr
+        exact Or.inr ⟨hq, hr⟩
+
+/-!
+---
+
 ### `rcases`
 
 The `rcases` tactic ("recursive cases") performs the case analysis
@@ -885,7 +903,7 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 /-!
 ---
 
-The subgoals are (no `.left` or `.right` needed anymore):
+The subgoals are:
 
 ```lean4
 case mp.left.inl
