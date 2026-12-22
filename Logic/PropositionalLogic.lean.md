@@ -673,7 +673,7 @@ hp_or_q_and_r : p ∨ q ∧ r
 ---
 
 In both cases we could do some pattern matching on the `Or` terms with `match`
-but in this context we can also use the (very similar) `cases` tactic [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3eAB3DR0LTxCAHxMtGDj4QQA%2BeEi7DEkQ3PysC0dnNyxS8srqkPComLjbe0bkrHTM7Ok87UKrYrKKjCrR%2BHGteoHm6ba5juNZ%2BaA%3D%3D):
+but in this context we can also use the (very similar) `cases` tactic. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3eAB3DR0LTxCAHxMtGDj4QQA%2BeEi7DEkQ3PysC0dnNyxS8srqkPComLjbe0bkrHTM7Ok87UKrYrKKjCrR%2BHGteoHm6ba5juNZ%2BaA%3D%3D)
 
 
 ```lean4
@@ -692,6 +692,93 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 ---
 
+### `cases` without `with`
+
+We can also simply write `cases hp_or_q_and_r`, without the `with` clause.
+Lean still creates one subgoal per constructor of `Or`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3TxDjSLsMSRC0%2BAyMLNT0zOyjPJKJIA%3D%3D%3D)
+
+```lean4
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  · intro hp_or_q_and_r
+    apply And.intro
+    · cases hp_or_q_and_r
+      · sorry
+      · sorry
+    · sorry
+  · sorry
+```
+
+---
+
+But then Lean picks the names of the new assumptions itself:
+
+```lean4
+case mp.left.inl
+p q r : Prop
+h✝ : p
+⊢ p ∨ q
+```
+
+```lean4
+case mp.left.inr
+p q r : Prop
+h✝ : q ∧ r
+⊢ p ∨ q
+```
+
+---
+
+The `✝` marks an *inaccessible* name: it shows up in the infoview,
+but you cannot refer to it in your proof.
+
+(The `case` tags record where each subgoal comes from:
+`mp` from `Iff.intro`, `left` from `And.intro`, `inl` and `inr` from `cases`.)
+
+---
+
+### `rename_i`
+
+The `rename_i` tactic names the inaccessible assumptions of the
+current goal. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3TxDjDGAtSGBrDTjUkPhIuwxJQtDMTOzcy0dnNw9ykOKMUtTjFraKzskgA)
+
+---
+
+
+```lean4
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  · intro hp_or_q_and_r
+    apply And.intro
+    · cases hp_or_q_and_r
+      · rename_i hp
+        sorry
+      · rename_i hq_and_r
+        sorry
+    · sorry
+  · sorry
+```
+
+---
+
+Now the assumptions can be used:
+
+```lean4
+case mp.left.inl
+p q r : Prop
+hp : p
+⊢ p ∨ q
+```
+
+```lean4
+case mp.left.inr
+p q r : Prop
+hq_and_r : q ∧ r
+⊢ p ∨ q
+```
+
+---
+
 Consider the first 4 subproofs:
 
 ```lean4
@@ -702,7 +789,7 @@ hp : p
 
 ```lean4
 p q r : Prop
-hp_and_q : q ∧ r
+hq_and_r : q ∧ r
 ⊢ p ∨ q
 ```
 
@@ -716,7 +803,7 @@ hp : p
 
 ```lean4
 p q r : Prop
-hp_and_q : q ∧ r
+hq_and_r : q ∧ r
 ⊢ p ∨ r
 ```
 
