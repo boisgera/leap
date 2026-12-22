@@ -1078,14 +1078,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 <!-- _class: title -->
 
-TODO:
-
-  - [ ] explosion
-  - [ ] negation
-  - [ ] some theorems with not
-  - [ ] what limits us, non-constructive axioms, em
-
 ---
+
+### `False`
 
 
 ```lean4
