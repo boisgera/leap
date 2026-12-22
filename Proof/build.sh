@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the slides (Rewrite, BooleanLogic): X.lean -> X.lean.md -> X.lean.html
+# Build the slides (BooleanLogic): X.lean -> X.lean.md -> X.lean.html
 # (run `npm install` once beforehand)
 set -euo pipefail
 cd "$(dirname "$0")"
