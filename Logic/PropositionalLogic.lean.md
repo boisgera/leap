@@ -10,7 +10,13 @@ Propositional Logic
 In Lean, propositions behave very similarly to types.
 
 A term of a given proposition (sometimes called a witness) represents
-a proof of the proposition.
+a proof of the proposition:
+
+
+  - `p : Prop`,
+  - `h : p`
+
+means that `h` is a proof of `p`.
 
 ## `True` and `False`
 
@@ -31,7 +37,7 @@ inductive True : Prop where
 
 ---
 
-It's exceedingly easy to prove the proposition, with the proof `True.intro`.
+To prove the proposition `True`, use `True.intro`.
 
 
 ```lean4
@@ -39,7 +45,7 @@ It's exceedingly easy to prove the proposition, with the proof `True.intro`.
 -- True.intro : True
 ```
 
-Lean even has a theorem named after this result: it's `trivial`:
+Lean even has a theorem named after this result:
 
 ```lean4
 #print trivial
@@ -67,14 +73,18 @@ inductive False : Prop
 
 ```lean4
 #print False
-/-
-inductive False : Prop
-number of parameters: 0
-constructors:
--/
+-- inductive False : Prop
+-- number of parameters: 0
+-- constructors:
 ```
 
-It has no constructor! So good luck to you to prove that `False` holds!
+It has no constructor!
+
+---
+### Consistency
+
+If you manage to build a term of type `False` without additional hypotheses
+or axioms, you have proven that Lean's logic is *inconsistent*.
 
 ## `And` and `Or`
 
@@ -92,10 +102,26 @@ The conjunction operator `∧` is the notation for `And`:
 ```
 
 ---
+Let's  prove that the proposition `True ∧ True` holds,
+something that we denote:
 
-Now we can start proving our own theorems. For example, we can prove
-that `True ∧ True` (that is `And True True`) holds. To do that we
-have to provide a term of type `And True True`.
+```lean
+⊢ True ∧ True
+```
+
+We have to provide a term of type `And True True`.
+
+---
+
+
+### 🧩 Exercise ([▶️ Playground](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLwBQ88AztFAJ5A))
+
+
+```lean4
+theorem true_and_true : True ∧ True :=
+  sorry
+```
+
 
 ---
 
@@ -104,16 +130,15 @@ named `intro`; to make a term in `And a b`, we have to provide a term of type
 `a` and a term of type `b`. Here, since `a = b = True`, we can
 use `True.intro`:
 
-
-```lean4
+```lean
 theorem true_and_true : True ∧ True :=
   And.intro True.intro True.intro
 ```
 
 ---
 
-If we don't feel like giving a name to a theorem, we can use the keyword
-`example` instead:
+If we don't want to give a name to a theorem, we can use the keyword
+`example` instead of `theorem`:
 
 ```lean4
 example : True ∧ True :=
@@ -122,26 +147,39 @@ example : True ∧ True :=
 
 ---
 
-We can have a more general version of this theorem, applied not merely to
-`True` but to any proposition `p` that has a proof:
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAdgEwPoGcwBsBm6EB2%2B8A3gA7wBc8AClBBQL7wAUIVtFAlDfFUDkRAJoBeAFDx4maFACe48WAAeiWBRxh%2BAFSgBXLcN0GxSNFlwEiF0jKjygA)
+
+Prove a more general version of this theorem, valid for any proposition `p`:
 
 ```lean4
 theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p :=
-  And.intro hp hp
+  sorry
 ```
 
-We can rederive our earlier result as a special case:
+Then rederive our earlier result as a special case:
 
 ```lean4
+example : True ∧ True := and_self_of_self sorry
+```
+
+
+---
+
+### 🔓
+
+```lean
+theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p :=
+  And.intro hp hp
+
 example : True ∧ True := and_self_of_self True.intro
 ```
 
 ---
 
-Note that anything that produces a term of type `Prop` is de facto a
+Anything that produces a term of type `Prop` is de facto a
 theorem. Despite being given a constructor without the keyword
 `theorem` or `example`, `And.intro` or `True.intro` are theorems:
-given assumptions (optionally), they produce the proofs of propositions.
+given assumptions (optionally), they produce proofs of propositions.
 
 ---
 
@@ -168,14 +206,35 @@ There are exactly two possible ways to prove `a ∨ b`:
 
 ---
 
-For example:
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAVATgVwYCiJWYYgLzwDOA9mmgJ4BQoksBeW8uAYmDCQceZbfWhwk8DlxzMepCtTrghTMd1ajOyotP40gA)
+
+Prove these propositions with `Or.inl`, `Or.inr` and `True.intro`.
+Careful: one of them cannot be proven! Which one, and why?
 
 ```lean4
+example : True ∨ True := sorry
+example : True ∨ False := sorry
+example : False ∨ True := sorry
+example : False ∨ False := sorry
+```
+
+
+---
+
+### 🔓
+
+```lean
 example : True ∨ True :=
-  Or.inl True.intro -- here Or.inr True.intro would also work.
+  Or.inl True.intro -- Or.inr True.intro also works
+
+example : True ∨ False :=
+  Or.inl True.intro
 
 example : False ∨ True :=
   Or.inr True.intro
+
+-- example : False ∨ False :=
+--   sorry -- impossible: neither side has a proof!
 ```
 
 ## Implication
@@ -185,14 +244,33 @@ in function type is used, with actually the same meaning.
 
 ---
 
-Think about it for a moment: with this notation a proof `p → q` is a function
+### 🧠 Think about it ...
+
+With this "function semantics" a proof `p → q` is a function
 from `p` to `q`, that is a function that given any proof of `p` can produce a
 proof of `q`. This is exactly the meaning that we want!
 
 ---
 
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAM45ZYCeAUE6JLAsvAI5HZ6F0pcoAoiHpRp1GLNtDhIUvdPwJEUY3mV5iUqKrXrMgA)
+
+Prove these implications by writing functions.
+For the last one, use `match` to handle both cases of `p ∨ q`.
 
 ```lean4
+example {p : Prop} : p → p := sorry
+
+example {p q : Prop} : p → p ∨ q := sorry
+
+example {p q : Prop} : p ∨ q → q ∨ p := sorry
+```
+
+
+---
+
+### 🔓
+
+```lean
 example {p : Prop} : p → p := fun hp => hp -- the identity is a proof!
 
 example {p q : Prop} : p → p ∨ q := fun hp => Or.inl hp
