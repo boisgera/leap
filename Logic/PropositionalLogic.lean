@@ -119,7 +119,7 @@ We have to provide a term of type `And True True`.
 ---
 
 
-### 🧩 Exercise ([▶️ Playground](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLwBQ88AztFAJ5A))
+### 🧩 Exercise ([▶️ Playground](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLwBQ88AztFAJ5A%3D%3D%3D))
 
 ```lean
 theorem true_and_true : True ∧ True :=
@@ -150,7 +150,7 @@ example : True ∧ True :=
 /-!
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAdgEwPoGcwBsBm6EB2%2B8A3gA7wBc8AClBBQL7wAUIVtFAlDfFUDkRAJoBeAFDx4maFACe48WAAeiWBRxh%2BAFSgBXLcN0GxSNFlwEiF0jKjygA)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAdgEwPoGcwBsBm6EB2%2B8A3gA7wBc8AClBBQL7wAUIVtFAlDfFUDkRAJoBeAFDx4maFACe48WAAeiWBRxh%2BAFSgBXLcN0GxSNFlwEiF0jKjygA%3D%3D%3D)
 
 Prove a more general version of this theorem, valid for any proposition `p`:
 
@@ -210,7 +210,7 @@ There are exactly two possible ways to prove `a ∨ b`:
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAVATgVwYCiJWYYgLzwDOA9mmgJ4BQoksBeW8uAYmDCQceZbfWhwk8DlxzMepCtTrghTMd1ajOyotP40gA)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAVATgVwYCiJWYYgLzwDOA9mmgJ4BQoksBeW8uAYmDCQceZbfWhwk8DlxzMepCtTrghTMd1ajOyotP40gA%3D%3D)
 
 Prove these propositions with `Or.inl`, `Or.inr` and `True.intro`.
 Careful: one of them cannot be proven! Which one, and why?
@@ -255,9 +255,9 @@ proof of `q`. This is exactly the meaning that we want!
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvAFDzwDOOWWAnlVaJLAsvAI5HY8hdKXKAKIj6Ua9RizYdocJCn7pBBIign8y-CSlTVaDJqyA)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvAFDzwDOOWWAnlVaJLAsvAI5HY8hdKXKAKIj6Ua9RizYdocJCn7pBBIign8y%2FCSlTVaDJqyA)
 
-Prove these implications by writing functions.
+Prove these implications.
 
 ```lean
 example {p : Prop} : p → p :=
@@ -283,18 +283,17 @@ example {p q : Prop} : p → p ∨ q :=
   fun hp => Or.inl hp
 
 example {p q : Prop} : p ∨ q → q ∨ p :=
-  fun p_or_q =>
-    match p_or_q with
+  fun hp_or_q =>
+    match hp_or_q with
     | Or.inl hp => Or.inr hp
     | Or.inr hq => Or.inl hq
 
 /-!
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqDkRGvIEmEZ8gFERUYC8AUPPAM7664CerVqEiwEyJjgLFSFKrQAUKWqgCUmNh268BQA)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqDkRGvIEmEZ8gFERUYC8AUPPAM7664CerVqEiwEyJjgLFSFKrQAUKWqgCUmNh268BQA%3D)
 
-Prove these implications. Hint: given `h : p ∧ q`,
-`h.left : p` and `h.right : q`.
+Prove these implications.
 
 ```lean
 example {p q : Prop} : p ∧ q → p ∨ q :=
@@ -310,13 +309,13 @@ example {p q : Prop} : p ∧ q → (p → q) :=
 -/
 
 example {p q : Prop} : p ∧ q → p ∨ q :=
-  fun p_and_q =>
-    Or.inl p_and_q.left -- or Or.inr p_and_q.right
+  fun hp_and_q =>
+    Or.inl hp_and_q.left -- or Or.inr p_and_q.right
 
 example {p q : Prop} : p ∧ q → (p → q) :=
-  fun p_and_q =>
+  fun hp_and_q =>
     fun _ =>
-      p_and_q.right
+      hp_and_q.right
 
 /-!
 ---
@@ -327,15 +326,17 @@ since it forgets the value of your term and remembers only its existence.)
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7XwAUJg5ERnyBJhBQEo%2B7Ev3L8oQqgF4AUPHgBnaFACes2aEgwE2WGiiYc%2BIiXKUa9Rixodh4wcLvcHk6nIXKoa2UA)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7UBQ8H8AFCYOREZ8QEmEFAJRDuJYeWFQxVALzt4AZ2hQAnq1ahIMBNlhoomHPiIlylGvUYsqSjj3HTR4p%2FxezqijqqgbWIA%3D%3D%3D)
 
-Prove these two theorems, using `have` for intermediate proofs if you like.
+Prove these two theorems, using `have` for intermediate proofs if that helps.
 
 ```lean
-theorem exportation {p q r : Prop} : (p ∧ q → r) → (p → q → r) :=
+theorem exportation {p q r : Prop} :
+    (p ∧ q → r) → (p → q → r) :=
   sorry
 
-theorem importation {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
+theorem importation {p q r : Prop} :
+    (p → q → r) → (p ∧ q → r) :=
   sorry
 ```
 
@@ -344,13 +345,18 @@ theorem importation {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
 ### 🔓
 -/
 
-theorem exportation {p q r : Prop} : (p ∧ q → r) → (p → q → r) :=
-  fun f =>
+theorem exportation {p q r : Prop} :
+    (p ∧ q → r) → (p → q → r) :=
+  fun hr_of_hp_and_hq =>
     fun hp hq =>
       have hp_and_hq := And.intro hp hq
-      f hp_and_hq
+      hr_of_hp_and_hq hp_and_hq
+/-!
+---
+-/
 
-theorem importation {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
+theorem importation {p q r : Prop} :
+    (p → q → r) → (p ∧ q → r) :=
   fun hr_of_hq_of_hp =>
     fun hp_and_hq =>
       have hp := And.left hp_and_hq
@@ -373,7 +379,7 @@ example {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
 /-!
 ---
 
-But since `And` is a structure, with a single constructor,
+Since `And` is a structure, with a single constructor,
 a term of this type can be built from the constructor arguments,
 or here decomposed into these arguments,
 using the anonymous constructor `⟨⟩` notation.
@@ -404,8 +410,27 @@ Equivalence is denoted by the `↔` operator and corresponds to the following
 /-!
 ---
 
-To prove `p ↔ q` you need to provide a proof of `p → q` (the *modus ponens*)
-and a proof of `q → p` (the reverse modus ponens).
+To prove `p ↔ q` you need to provide to `Iff.intro`:
+
+  - a proof of `p → q` (the *modus ponens*) and
+
+  - a proof of `q → p` (the reverse modus ponens).
+
+---
+
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7UBQ8H8AFCYOREZ8QEmEFAJRDuJYeWFQxVALzt4AMwCuBEFAD6EZVpAotGPABN95eQD4lHNRpIgL1zpxAYAbmHgGjp89Xl4AEFTADpsPGAGbwdSG1dtXX1DYzNHGN80uNZQSBgEbFg0KEwcfCISckoaekYWKniecWlRcSb%2BFtkApTtvRL1HHQGSK3jen1T%2FUZcON08YgOCwgBswZWAMycd42Y8vdIUlk1CobABzEA2Jv22ZvqHzB4MF7dZkDCLVioFqugZmagSZriLqAFMIgR0QXJFBwAM7QKAAT1YQA%3D%3D)
+
+Prove this equivalence, using `importation` and `exportation`
+(the playground already has their proofs).
+
+```lean
+example {p q r : Prop} : (p → q → r) ↔ (p ∧ q → r) :=
+  sorry
+```
+
+---
+
+### 🔓
 -/
 
 example {p q r : Prop} : (p → q → r) ↔ (p ∧ q → r) :=
@@ -414,7 +439,18 @@ example {p q r : Prop} : (p → q → r) ↔ (p ∧ q → r) :=
 /-!
 ---
 
-You can also prove
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC8AKHjwAzoQwYAnsKA%3D)
+
+Prove that `∨` distributes over `∧`.
+
+```lean
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
+  sorry
+```
+
+---
+
+### 🔓
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
