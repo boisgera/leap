@@ -1,4 +1,8 @@
 
+```lean4
+import Mathlib.Data.Set.Basic
+```
+
 <!-- frontmatter: frontmatter.yaml -->
 
 
@@ -14,7 +18,7 @@ it maps every `x : α` to a proposition about `x`.
 def IsPositive (n : Nat) : Prop := n > 0
 
 #check IsPositive
--- IsPositive (n : Nat) : Prop
+-- IsPositive (n : ℕ) : Prop
 
 #check IsPositive 3
 -- IsPositive 3 : Prop
@@ -32,7 +36,7 @@ Type `\forall` (or `\all`) to get `∀` and `\exists` (or `\ex`) to get `∃`.
 
 ```lean4
 #check ∀ n : Nat, n + 0 = n
--- ∀ (n : Nat), n + 0 = n : Prop
+-- ∀ (n : ℕ), n + 0 = n : Prop
 ```
 
 ## Universal quantifier `∀`
@@ -241,4 +245,117 @@ example {α : Type} {p : α → Prop} :
       hnot_all fun x =>
         Classical.byContradiction fun hnot_px =>
           hnot_ex ⟨x, hnot_px⟩
+```
+
+## Sets
+
+In Mathlib, a set of elements of type `α` has type `Set α`.
+It is a thin wrapper around a predicate on `α`
+(in older versions of Mathlib, it was simply `α → Prop`):
+
+```lean4
+#print Set
+-- structure Set.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   Set.Mem : α → Prop
+-- constructor:
+--   Set.ofPred.{u} {α : Type u} (Mem : α → Prop) : Set α
+```
+
+---
+
+The set-builder notation `{x | p x}` is `Set.ofPred p`,
+and `x ∈ s` (type `\in`) is `s.Mem x`:
+
+```lean4
+def Pos : Set Nat := {n | n > 0}
+
+example : 3 ∈ Pos :=
+  Nat.succ_pos 2
+
+example : (3 ∈ Pos) = (3 > 0) :=
+  rfl
+```
+
+---
+
+### Sets ≃ predicates
+
+Sets and predicates carry the same information: going from one to the
+other and back gives what we started with, by definition:
+
+```lean4
+example {α : Type} (p : α → Prop) :
+    (fun x => x ∈ {y | p y}) = p := rfl
+
+example {α : Type} (s : Set α) :
+    {x | x ∈ s} = s := rfl
+```
+
+---
+
+### Set notation is logic in disguise
+
+| Set        | Definition                |
+|------------|---------------------------|
+| `s ∩ t`    | `{x \| x ∈ s ∧ x ∈ t}`    |
+| `s ∪ t`    | `{x \| x ∈ s ∨ x ∈ t}`    |
+| `sᶜ`       | `{x \| x ∉ s}`            |
+| `s ⊆ t`    | `∀ x, x ∈ s → x ∈ t`      |
+| `Set.univ` | `{x \| True}`             |
+| `∅`        | `{x \| False}`            |
+
+---
+
+Lean agrees, by definition
+(type `\cap`, `\cup`, `\compl`, `\subseteq` and `\empty`):
+
+```lean4
+example {α : Type} (s t : Set α) : s ∩ t = {x | x ∈ s ∧ x ∈ t} := rfl
+example {α : Type} (s t : Set α) : s ∪ t = {x | x ∈ s ∨ x ∈ t} := rfl
+example {α : Type} (s : Set α) : sᶜ = {x | x ∉ s} := rfl
+example {α : Type} (s t : Set α) : (s ⊆ t) = ∀ x, x ∈ s → x ∈ t := rfl
+example {α : Type} : (Set.univ : Set α) = {_x | True} := rfl
+example {α : Type} : (∅ : Set α) = {_x | False} := rfl
+```
+
+---
+
+Two sets are equal when they have the same elements
+(*extensionality*):
+
+```lean4
+#check Set.ext
+-- Set.ext {α : Type u} {a b : Set α}
+--   (h : ∀ (x : α), x ∈ a ↔ x ∈ b) : a = b
+```
+
+---
+
+### 🧩 Intersection [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQOCmAHkuOvnAN6CNwHAFxwAqAnmPgL5wAUAznPPQGV88KgEo6OOFLi9AlER84gMKIZdALwzoUJniIkwZSjXrNWHHgsHC4YidJXz46%2BPN6113TdqA%3D)
+
+Prove these two results about intersections.
+
+```lean
+example {α : Type} (s t : Set α) :
+    s ∩ t ⊆ s := sorry
+
+example {α : Type} (s t : Set α) :
+    s ∩ t = t ∩ s := sorry
+```
+
+---
+
+### 🔓
+
+```lean4
+example {α : Type} (s t : Set α) :
+    s ∩ t ⊆ s :=
+  fun _ hx => hx.left
+
+example {α : Type} (s t : Set α) :
+    s ∩ t = t ∩ s :=
+  Set.ext fun _ =>
+    ⟨fun ⟨hs, ht⟩ => ⟨ht, hs⟩, fun ⟨ht, hs⟩ => ⟨hs, ht⟩⟩
 ```
