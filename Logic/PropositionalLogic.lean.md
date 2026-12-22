@@ -1174,7 +1174,7 @@ example {p : Prop} : ¬(p ∧ ¬p) :=
 
 ### 🧩 `absurd` [▶️](https://live.lean-lang.org/#codez=CYUwZgBAtgng%2BgQwEYGcCuAnYEDeCIBcEAChgPYAOAvrkoRAMpkYAuEAbjQBQAWggQT0EASgi9AQQT0ANcPp0CAXgBQECCmYYYioA%3D%3D%3D)
 
-Given its signature, what does the `absurd` function do?
+What does the `absurd` function do?
 
 ```lean4
 #check absurd
@@ -1192,7 +1192,7 @@ def my_absurd {a : Prop} {b : Sort v} (h₁ : a) (h₂ : ¬a) : b :=
 
 ### 🔓
 
-From a proof of `a` and a proof of `¬a` (a contradiction),
+From a proof of `a` and a proof of `¬a` (a latent contradiction),
 `absurd` produces a term of any type or proposition `b`:
 the principle of explosion again!
 
@@ -1246,12 +1246,29 @@ But it does not provide a proof of `p`.
 
 ---
 
-We need an extra axiom from classical logic, the *law of excluded middle*: every proposition is either true or false.
+We need to assert the *law of excluded middle* as a new axiom: every proposition is either true or false.
 
 ```lean4
 #check Classical.em
 -- Classical.em (p : Prop) : p ∨ ¬p
+```
 
+---
+
+### 🧩 Double negation elimination (continued) [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADXEqBJhPCqgLwBQ88AzjllgJ51A)
+
+Now prove it, using `Classical.em`.
+
+```lean
+example {p : Prop} : ¬¬p → p :=
+  sorry
+```
+
+---
+
+### 🔓
+
+```lean4
 example {p : Prop} : ¬¬p → p :=
   match (Classical.em p) with
   | Or.inl hp => fun _ => hp
