@@ -121,12 +121,10 @@ We have to provide a term of type `And True True`.
 
 ### 🧩 Exercise ([▶️ Playground](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLwBQ88AztFAJ5A))
 
--/
-
+```lean
 theorem true_and_true : True ∧ True :=
   sorry
-
-/-!
+```
 
 ---
 
@@ -134,12 +132,12 @@ We don't have much of a choice here since `And` has a single constructor
 named `intro`; to make a term in `And a b`, we have to provide a term of type
 `a` and a term of type `b`. Here, since `a = b = True`, we can
 use `True.intro`:
+-/
 
-```lean
 theorem true_and_true : True ∧ True :=
   And.intro True.intro True.intro
-```
 
+/-!
 ---
 
 If we don't want to give a name to a theorem, we can use the keyword
@@ -155,30 +153,29 @@ example : True ∧ True :=
 ### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAdgEwPoGcwBsBm6EB2%2B8A3gA7wBc8AClBBQL7wAUIVtFAlDfFUDkRAJoBeAFDx4maFACe48WAAeiWBRxh%2BAFSgBXLcN0GxSNFlwEiF0jKjygA)
 
 Prove a more general version of this theorem, valid for any proposition `p`:
--/
 
+```lean
 theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p :=
   sorry
+```
 
-/-!
 Then rederive our earlier result as a special case:
--/
 
+```lean
 example : True ∧ True := and_self_of_self sorry
-
-/-!
+```
 
 ---
 
 ### 🔓
+-/
 
-```lean
 theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p :=
   And.intro hp hp
 
 example : True ∧ True := and_self_of_self True.intro
-```
 
+/-!
 ---
 
 Anything that produces a term of type `Prop` is de facto a
@@ -217,20 +214,19 @@ There are exactly two possible ways to prove `a ∨ b`:
 
 Prove these propositions with `Or.inl`, `Or.inr` and `True.intro`.
 Careful: one of them cannot be proven! Which one, and why?
--/
 
+```lean
 example : True ∨ True := sorry
 example : True ∨ False := sorry
 example : False ∨ True := sorry
 example : False ∨ False := sorry
-
-/-!
+```
 
 ---
 
 ### 🔓
+-/
 
-```lean
 example : True ∨ True :=
   Or.inl True.intro -- Or.inr True.intro also works
 
@@ -242,8 +238,6 @@ example : False ∨ True :=
 
 -- example : False ∨ False :=
 --   sorry -- impossible: neither side has a proof!
-```
--/
 
 /-!
 ## Implication
@@ -264,21 +258,20 @@ proof of `q`. This is exactly the meaning that we want!
 ### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAM45ZYCeAUE6JLAsvAI5HZ6F0pcoAoiHpRp1GLNtDhIUvdPwJEUY3mV5iUqKrXrMgA)
 
 Prove these implications by writing functions.
--/
 
+```lean
 example {p : Prop} : p → p := sorry
 
 example {p q : Prop} : p → p ∨ q := sorry
 
 example {p q : Prop} : p ∨ q → q ∨ p := sorry
-
-/-!
+```
 
 ---
 
 ### 🔓
+-/
 
-```lean
 example {p : Prop} : p → p := fun hp => hp -- the identity is a proof!
 
 example {p q : Prop} : p → p ∨ q := fun hp => Or.inl hp
@@ -288,8 +281,6 @@ example {p q : Prop} : p ∨ q → q ∨ p :=
     match p_or_q with
     | Or.inl hp => Or.inr hp
     | Or.inr hq => Or.inl hq
-```
--/
 
 /-!
 ---

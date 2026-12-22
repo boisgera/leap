@@ -116,12 +116,10 @@ We have to provide a term of type `And True True`.
 
 ### 🧩 Exercise ([▶️ Playground](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLwBQ88AztFAJ5A))
 
-
-```lean4
+```lean
 theorem true_and_true : True ∧ True :=
   sorry
 ```
-
 
 ---
 
@@ -130,7 +128,7 @@ named `intro`; to make a term in `And a b`, we have to provide a term of type
 `a` and a term of type `b`. Here, since `a = b = True`, we can
 use `True.intro`:
 
-```lean
+```lean4
 theorem true_and_true : True ∧ True :=
   And.intro True.intro True.intro
 ```
@@ -151,23 +149,22 @@ example : True ∧ True :=
 
 Prove a more general version of this theorem, valid for any proposition `p`:
 
-```lean4
+```lean
 theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p :=
   sorry
 ```
 
 Then rederive our earlier result as a special case:
 
-```lean4
+```lean
 example : True ∧ True := and_self_of_self sorry
 ```
-
 
 ---
 
 ### 🔓
 
-```lean
+```lean4
 theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p :=
   And.intro hp hp
 
@@ -211,19 +208,18 @@ There are exactly two possible ways to prove `a ∨ b`:
 Prove these propositions with `Or.inl`, `Or.inr` and `True.intro`.
 Careful: one of them cannot be proven! Which one, and why?
 
-```lean4
+```lean
 example : True ∨ True := sorry
 example : True ∨ False := sorry
 example : False ∨ True := sorry
 example : False ∨ False := sorry
 ```
 
-
 ---
 
 ### 🔓
 
-```lean
+```lean4
 example : True ∨ True :=
   Or.inl True.intro -- Or.inr True.intro also works
 
@@ -255,9 +251,8 @@ proof of `q`. This is exactly the meaning that we want!
 ### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAM45ZYCeAUE6JLAsvAI5HZ6F0pcoAoiHpRp1GLNtDhIUvdPwJEUY3mV5iUqKrXrMgA)
 
 Prove these implications by writing functions.
-For the last one, use `match` to handle both cases of `p ∨ q`.
 
-```lean4
+```lean
 example {p : Prop} : p → p := sorry
 
 example {p q : Prop} : p → p ∨ q := sorry
@@ -265,12 +260,11 @@ example {p q : Prop} : p → p ∨ q := sorry
 example {p q : Prop} : p ∨ q → q ∨ p := sorry
 ```
 
-
 ---
 
 ### 🔓
 
-```lean
+```lean4
 example {p : Prop} : p → p := fun hp => hp -- the identity is a proof!
 
 example {p q : Prop} : p → p ∨ q := fun hp => Or.inl hp
