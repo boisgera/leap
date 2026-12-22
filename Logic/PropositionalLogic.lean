@@ -1185,6 +1185,37 @@ example {p : Prop} : ¬(p ∧ ¬p) :=
 
 /-!
 ---
+
+### 🧩 `absurd` [▶️](https://live.lean-lang.org/#codez=CYUwZgBAtgng%2BgQwEYGcCuAnYEDeCIBcEAChgPYAOAvrkoRAMpkYAuEAbjQBQAWggQT0EASgi9AQQT0ANcPp0CAXgBQECCmYYYioA%3D%3D%3D)
+
+Given its signature, what does the `absurd` function do?
+-/
+
+#check absurd
+-- absurd.{v} {a : Prop} {b : Sort v} (h₁ : a) (h₂ : ¬a) : b
+
+/-!
+Provide your own implementation of it:
+
+```lean
+def my_absurd {a : Prop} {b : Sort v} (h₁ : a) (h₂ : ¬a) : b :=
+  sorry
+```
+
+---
+
+### 🔓
+
+From a proof of `a` and a proof of `¬a` (a contradiction),
+`absurd` produces a term of any type or proposition `b`:
+the principle of explosion again!
+-/
+
+def my_absurd {a : Prop} {b : Sort v} (h₁ : a) (h₂ : ¬a) : b :=
+  False.elim (h₂ h₁)
+
+/-!
+---
 ### 🧩 Double negation introduction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLwBQ88AzjllgJ51A)
 
 Prove that every proposition implies its double negation.
@@ -1224,12 +1255,12 @@ Trick question: this cannot be proven with the principles of
 (constructive) logic that we have used so far!
 
 A proof of `¬¬p` only tells us that `p` cannot be refuted;
-it does not provide a proof of `p`.
+it proves that a proof of `¬p` is absurd.
+But it does not provide a proof of `p`.
 
 ---
 
-We need an extra axiom from classical logic, for example
-the *law of excluded middle*: every proposition is either true or false.
+We need an extra axiom from classical logic, the *law of excluded middle*: every proposition is either true or false.
 -/
 
 #check Classical.em
