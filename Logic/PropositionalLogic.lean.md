@@ -458,7 +458,8 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
       | Or.inr hq_and_r =>
         And.intro (Or.inr hq_and_r.left) (Or.inr hq_and_r.right)
     fun hp_or_q_and_p_or_r =>
-      have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+      have hp_or_q := hp_or_q_and_p_or_r.left
+      have hp_or_r := hp_or_q_and_p_or_r.right
       match hp_or_q with
       | Or.inl hp => Or.inl hp
       | Or.inr hq =>
@@ -494,8 +495,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
 
 ## Tactics
 
-But it's probably becoming slightly painful at this stage.
-It's probably the good moment to introduce tactics, enabled with the
+Proofs are becoming slightly painful at this stage.
+
+It's probably a good moment to introduce *tactics*, enabled with the
 `by` keyword. We can make a very partial sketch of our proof like that:
 
 ```lean4
@@ -967,17 +969,17 @@ theorem modus_ponens (hp : p) (hpq : p → q) : q :=
 ---
 
 ```lean4
-theorem modus_tollens (hpq : p → q) (hq : ¬q) : ¬p :=
-  fun hp => hq (hpq hp)
+theorem modus_tollens (hpq : p → q) (hnot_q : ¬q) : ¬p :=
+  fun hp => hnot_q (hpq hp)
 
-theorem modus_tollens₁ (hpq : p → q) (hq : ¬q) : ¬p :=
-  fun hp => hp |> hpq |> hq
+theorem modus_tollens₁ (hpq : p → q) (hnot_q : ¬q) : ¬p :=
+  fun hp => hp |> hpq |> hnot_q
 
-theorem modus_tollens₂ (hpq : p → q) (hq : ¬q) : ¬p :=
-  hq ∘ hpq
+theorem modus_tollens₂ (hpq : p → q) (hnot_q : ¬q) : ¬p :=
+  hnot_q ∘ hpq
 
-theorem modus_tollens₃ (hpq : p → q) (hq : ¬q) : ¬p :=
-  (· |> hpq |> hq)
+theorem modus_tollens₃ (hpq : p → q) (hnot_q : ¬q) : ¬p :=
+  (· |> hpq |> hnot_q)
 ```
 
 ---
