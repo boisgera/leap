@@ -920,10 +920,10 @@ hq_and_r : q ∧ r
 
 ---
 
-### Full case analysis with `cases` and `rename_i`
+### Full proof with `cases` and `rename_i`
 
 Using `cases` without `with` and `rename_i` on the proofs of `∨`, and `have`
-with the anonymous constructor on the proofs of `∧`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7p5GmMBakMDWGkGR0r52GJLS0sYYMXEJlo7Obh6ZmRZgAG4IgBfkFqgANJYYgJfkOMJ1YcXJ8KkY6QbGpkRBtvaF4cH2JWWVNVajDo3zIS1tIyHjbpMRpT7%2Bgctjkdm5EPGJVt29%2FaUnsWf5dd17AetT3Xd5F1DdKWkZpSiOXu5yavx6%2FwkQA%3D)
+with the anonymous constructor on the proofs of `∧`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7p5GmMBakMDWGkGR0qBgXjrwgBfkAPIYmlowQQA08Ln5hVaAl%2BSRxhgxcQmWjs5uHtLtlmAAbgiZFqglFhiVOML9Ya3J8KnpWWXaWP0l81qLwwbGpkRBtvbN4cH2be0W3b1Wuw6Dh%2B4jQjsh%2B243x95%2BAQ97NdGxEPGJVimMwyKwqUG%2BdV%2B%2FyaUx8%2FkCFxCr3atXqf0agI6HWBpTy2jBU1RUIxyOx4FmKywfQGlnWQA%3D%3D%3D)
 
 ---
 
@@ -933,21 +933,21 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   · intro hp_or_q_and_r
     cases hp_or_q_and_r
     · rename_i hp
-      sorry
+      exact ⟨Or.inl hp, Or.inl hp⟩
     · rename_i hq_and_r
       have ⟨hq, hr⟩ := hq_and_r
-      sorry
+      exact ⟨Or.inr hq, Or.inr hr⟩
   · intro hp_or_q_and_p_or_r
     have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
     cases hp_or_q
     · rename_i hp
-      sorry
+      exact Or.inl hp
     · rename_i hq
       cases hp_or_r
       · rename_i hp
-        sorry
+        exact Or.inl hp
       · rename_i hr
-        sorry
+        exact Or.inr ⟨hq, hr⟩
 ```
 
 ---
@@ -1000,9 +1000,9 @@ hr : r
 
 ---
 
-### Full case analysis with `rcases`
+### Full proof with `rcases`
 
-A single `rcases` per assumption replaces the nested `cases` and `have`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6RgDGYAM7AfpY2dg5Oru7wAO4aOhbB8AA%2B8IAX5BaoADSWGICX5J5G8H52GJLS0sZFGCUGxqZEwbb2js5uIfYeZZi%2BAUFWjWEt1m2RMXGpVkmWmcEA5JMWufkVxaVly1Wr5YUrS9sbEkA%3D%3D%3D)
+A single `rcases` per assumption replaces the nested `cases` and `have`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6RgDGYAM7AfpY2dg5Oru7wAO4aOhbB8AA%2B8IAX5BaoADSWGICX5J5G8KBg3jqpAPIYmlowwVkVVTVWedLSxkUl5ZXaWOl1XVo9uQbGpkTBtvaOzm4h9h4tmL4BQVYTYdPWs5ExcalWSZaZwQDkBxZDC23gHfXajVD5V8Wlt9XBj4XXL%2F33xx%2Ft3yqWDSR3OeSAA%3D)
 
 Note that the second direction now has 4 subgoals instead of 3:
 `rcases` splits both proofs of `∨`, even when `hp` alone would be enough.
@@ -1014,21 +1014,48 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
   · intro hp_or_q_and_r
     rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
-    · sorry
-    · sorry
+    · exact ⟨Or.inl hp, Or.inl hp⟩
+    · exact ⟨Or.inr hq, Or.inr hr⟩
   · intro hp_or_q_and_p_or_r
     rcases hp_or_q_and_p_or_r with ⟨hp | hq, hp' | hr⟩
-    · sorry
-    · sorry
-    · sorry
-    · sorry
+    · exact Or.inl hp
+    · exact Or.inl hp
+    · exact Or.inl hp'
+    · exact Or.inr ⟨hq, hr⟩
 ```
 
 ---
 
-The recursive intro `rintro` can be very useful to replace an `intro`
-immediately followed by some pattern matching. With that and a small amount
-of explicit terms using anonymous constructors,
+### `rintro` = `intro` + `rcases`
+
+`rintro pat` introduces an assumption and destructures it right away:
+it is `intro h` followed by `rcases h with pat`.
+
+---
+
+For example, in our proof with `rcases`,
+
+```lean
+intro hp_or_q_and_r
+rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
+```
+
+becomes
+
+```lean
+rintro (hp | ⟨hq, hr⟩)
+```
+
+---
+
+Note the parentheses: `rintro` can introduce several assumptions at once
+(`rintro pat₁ pat₂ …`), so a pattern with a top-level `|` must be
+parenthesized.
+
+---
+
+With `rintro`, `constructor` instead of `apply Iff.intro`, and `.inl` as a
+shortcut for `Or.inl` (Lean infers the namespace from the expected type),
 we end up with a rather short proof:
 
 ---
