@@ -1260,6 +1260,9 @@ But it does not provide a proof of `p`.
 
 ---
 
+### Law of excluded middle
+
+
 We need to assert the *law of excluded middle* as a new axiom: every proposition is either true or false.
 -/
 
@@ -1292,7 +1295,7 @@ example {p : Prop} : ¬¬p → p :=
         false.elim
 
 /-!
----
+## Appendix - Negation
 -/
 
 example : 0 ≠ 1 := -- same as ¬ (0 = 1), same as 0 = 1 → False
@@ -1548,7 +1551,7 @@ theorem composition_of_disjunction (hpqr: (p → q) ∨ (p → r)) : p → (q �
   | Or.inr hpr => fun hp => Or.inr (hpr hp)
 
 /-!
-## De Morgan's laws
+## Appendix - De Morgan's laws
 -/
 
 #check Iff
