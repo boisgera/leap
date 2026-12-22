@@ -1164,10 +1164,9 @@ Thus a proof of `¬p` is a proof that a proof of `p` would be absurd
 
 
 ---
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADUAUKg5EQlQCUaAvAFDzwDOOWWAno0A)
+### 🧩 Law of non-contradiction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADUAUKg5EQlQCUaAvAFDzwDOOWWAno0A)
 
-Prove the *law of non-contradiction*: a proposition and its negation
-cannot both hold.
+Prove that a proposition and its negation cannot both hold.
 
 ```lean
 example {p : Prop} : ¬(p ∧ ¬p) :=
@@ -1186,7 +1185,7 @@ example {p : Prop} : ¬(p ∧ ¬p) :=
 
 /-!
 ---
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLwBQ88AzjllgJ51A)
+### 🧩 Double negation introduction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLwBQ88AzjllgJ51A)
 
 Prove that every proposition implies its double negation.
 
