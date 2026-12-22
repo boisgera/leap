@@ -7,18 +7,19 @@ Propositional Logic
 
 ## Propositions as types
 
-In Lean, propositions behave very similarly to types.
+In Lean, propositions are very similar to types.
 
-A term of a given proposition (sometimes called a witness) represents
-a proof of the proposition:
+To begin with, they may have *terms*.
 
+A term of a proposition is a proof of the proposition;
 
+if Lean's type checker validates
   - `p : Prop`,
-  - `h : p`
+  - `h : p`,
 
-means that `h` is a proof of `p`.
+you have proven that proposition `p` holds.
 
-## `True` and `False`
+## `True`
 
 The `True` proposition is defined as:
 
@@ -62,7 +63,8 @@ So if instead of the low-level proof you want to use the theorem, be my guest!
 -- trivial : True
 ```
 
----
+
+## `False`
 
 The `False` proposition is even simpler:
 
@@ -86,7 +88,7 @@ It has no constructor!
 If you manage to build a term of type `False` without additional hypotheses
 or axioms, you have proven that Lean's logic is *inconsistent*.
 
-## `And` and `Or`
+## `And`
 
 The conjunction operator `∧` is the notation for `And`:
 
@@ -178,7 +180,7 @@ theorem. Despite being given a constructor without the keyword
 `theorem` or `example`, `And.intro` or `True.intro` are theorems:
 given assumptions (optionally), they produce proofs of propositions.
 
----
+## `Or`
 
 The disjunction operator `∨` represents the `Or` type:
 
@@ -303,7 +305,7 @@ example {p q : Prop} : p ∧ q → (p → q) :=
 ```lean4
 example {p q : Prop} : p ∧ q → p ∨ q :=
   fun hp_and_q =>
-    Or.inl hp_and_q.left -- or Or.inr p_and_q.right
+    Or.inl hp_and_q.left -- or Or.inr hp_and_q.right
 
 example {p q : Prop} : p ∧ q → (p → q) :=
   fun hp_and_q =>
@@ -340,10 +342,10 @@ theorem importation {p q r : Prop} :
 ```lean4
 theorem exportation {p q r : Prop} :
     (p ∧ q → r) → (p → q → r) :=
-  fun hr_of_hp_and_hq =>
+  fun hr_of_p_and_q =>
     fun hp hq =>
-      have hp_and_hq := And.intro hp hq
-      hr_of_hp_and_hq hp_and_hq
+      have hp_and_q := And.intro hp hq
+      hr_of_p_and_q hp_and_q
 ```
 
 ---
@@ -351,24 +353,24 @@ theorem exportation {p q r : Prop} :
 ```lean4
 theorem importation {p q r : Prop} :
     (p → q → r) → (p ∧ q → r) :=
-  fun hr_of_hq_of_hp =>
-    fun hp_and_hq =>
-      have hp := And.left hp_and_hq
-      have hq := And.right hp_and_hq
-      hr_of_hq_of_hp hp hq
+  fun hr_of_p_of_q =>
+    fun hp_and_q =>
+      have hp := And.left hp_and_q
+      have hq := And.right hp_and_q
+      hr_of_p_of_q hp hq
 ```
 
 ---
 
-Note that since we need all fields of the term `hp_and_hq` in
+Note that since we need all fields of the term `hp_and_q` in
 `importation` we could have done some pattern matching instead:
 
 ```lean4
 example {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
-  fun hr_of_hq_of_hp =>
-    fun hp_and_hq =>
-      match hp_and_hq with
-      | And.intro hp hq => hr_of_hq_of_hp hp hq
+  fun hr_of_p_of_q =>
+    fun hp_and_q =>
+      match hp_and_q with
+      | And.intro hp hq => hr_of_p_of_q hp hq
 ```
 
 ---
@@ -380,10 +382,10 @@ using the anonymous constructor `⟨⟩` notation.
 
 ```lean4
 example {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
-  fun hr_of_hq_of_hp =>
-    fun hp_and_hq =>
-      have ⟨hp, hq⟩ := hp_and_hq
-      hr_of_hq_of_hp hp hq
+  fun hr_of_p_of_q =>
+    fun hp_and_q =>
+      have ⟨hp, hq⟩ := hp_and_q
+      hr_of_p_of_q hp hq
 ```
 
 ## Equivalence
@@ -408,11 +410,11 @@ To prove `p ↔ q` you need to provide to `Iff.intro`:
 
   - a proof of `p → q` (the *modus ponens*) and
 
-  - a proof of `q → p` (the reverse modus ponens).
+  - a proof of `q → p` (the *reverse modus ponens*).
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7UBQ8H8AFCYOREZ8QEmEFAJRDuJYeWFQxVALzt4AMwCuBEFAD6EZVpAotGPABN95eQD4lHNRpIgL1zpxAYAbmHgGjp89Xl4AEFTADpsPGAGbwdSG1dtXX1DYzNHGN80uNZQSBgEbFg0KEwcfCISckoaekYWKniecWlRcSb%2BFtkApTtvRL1HHQGSK3jen1T%2FUZcON08YgOCwgBswZWAMycd42Y8vdIUlk1CobABzEA2Jv22ZvqHzB4MF7dZkDCLVioFqugZmagSZriLqAFMIgR0QXJFBwAM7QKAAT1YQA%3D%3D)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7UBQ8H8AFCYOREZ8QEmEFAJRDuJYeWFQxVALzt4AMwCuBEFAD6EZVpRaMeACZby8gHxKOajSRDmrnTiAwA3MPBAGjp8gvgAQRMAOmw8YAYve1JrF21dfUMTM2jkv1ZWUEgYBGxYNChMHHwiEnJKGnpGFio4nnFpUXEG%2FibZakUbdS8EvQNExzjbNN9UyziOVw9ozqDQgBswZWBRlNjnKfdPBzng4xCobABzEFXvdLNJ3p1%2B29TvL1jWZAwCpbKBSroGZmoJRriDqAFMIAW0gXIuvAAM7QKAAT1YQA%3D)
 
 Prove this equivalence, using `importation` and `exportation`
 (the playground already has their proofs).
@@ -449,18 +451,18 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
   Iff.intro
-    fun hp_or_hq_and_hr =>
-      match hp_or_hq_and_hr with
+    fun hp_or_q_and_r =>
+      match hp_or_q_and_r with
       | Or.inl hp =>
         And.intro (Or.inl hp) (Or.inl hp)
       | Or.inr hq_and_r =>
         And.intro (Or.inr hq_and_r.left) (Or.inr hq_and_r.right)
-    fun hp_or_hq_and_hp_or_hr =>
-      have ⟨hp_or_hq, hp_or_hr⟩ := hp_or_hq_and_hp_or_hr
-      match hp_or_hq with
+    fun hp_or_q_and_p_or_r =>
+      have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+      match hp_or_q with
       | Or.inl hp => Or.inl hp
       | Or.inr hq =>
-        match hp_or_hr with
+        match hp_or_r with
         | Or.inl hp => Or.inl hp
         | Or.inr hr => Or.inr (And.intro hq hr)
 ```
@@ -476,16 +478,16 @@ we have the slightly terser:
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
   Iff.intro
-    fun hp_or_hq_and_hr =>
-      match hp_or_hq_and_hr with
+    fun hp_or_q_and_r =>
+      match hp_or_q_and_r with
       | Or.inl hp => ⟨Or.inl hp, Or.inl hp⟩
       | Or.inr hq_and_r => ⟨Or.inr hq_and_r.left, Or.inr hq_and_r.right⟩
-    fun hp_or_hq_and_hp_or_hr =>
-      have ⟨hp_or_hq, hp_or_hr⟩ := hp_or_hq_and_hp_or_hr
-      match hp_or_hq with
+    fun hp_or_q_and_p_or_r =>
+      have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+      match hp_or_q with
       | Or.inl hp => Or.inl hp
       | Or.inr hq =>
-        match hp_or_hr with
+        match hp_or_r with
         | Or.inl hp => Or.inl hp
         | Or.inr hr => Or.inr ⟨hq, hr⟩
 ```
@@ -529,16 +531,16 @@ use the tactic `exact` followed by this term:
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   exact Iff.intro
-    fun hp_or_hq_and_hr =>
-      match hp_or_hq_and_hr with
+    fun hp_or_q_and_r =>
+      match hp_or_q_and_r with
       | Or.inl hp => ⟨Or.inl hp, Or.inl hp⟩
       | Or.inr hq_and_r => ⟨Or.inr hq_and_r.left, Or.inr hq_and_r.right⟩
-    fun hp_or_hq_and_hp_or_hr =>
-      have ⟨hp_or_hq, hp_or_hr⟩ := hp_or_hq_and_hp_or_hr
-      match hp_or_hq with
+    fun hp_or_q_and_p_or_r =>
+      have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+      match hp_or_q with
       | Or.inl hp => Or.inl hp
       | Or.inr hq =>
-        match hp_or_hr with
+        match hp_or_r with
         | Or.inl hp => Or.inl hp
         | Or.inr hr => Or.inr ⟨hq, hr⟩
 ```
@@ -605,7 +607,7 @@ followed by the name that we want to give the assumption.
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_hp_or_hq
+  · intro hp_or_q_and_r
     sorry
   · sorry
 ```
@@ -616,7 +618,7 @@ The state of the first subgoal now is:
 
 ```lean4
 p q r : Prop
-hp_or_hp_or_hq : p ∨ q ∧ r
+hp_or_q_and_r : p ∨ q ∧ r
 ⊢ (p ∨ q) ∧ (p ∨ r)
 ```
 
@@ -629,7 +631,7 @@ trick as before:
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_hp_or_hq
+  · intro hp_or_q_and_r
     apply And.intro
     · sorry
     · sorry
@@ -643,7 +645,7 @@ The new subproofs are:
 
 ```lean4
 p q r : Prop
-hp_or_hp_or_hq : p ∨ q ∧ r
+hp_or_q_and_r : p ∨ q ∧ r
 ⊢ p ∨ q
 ```
 
@@ -651,7 +653,7 @@ and
 
 ```lean4
 p q r : Prop
-hp_or_hp_or_hq : p ∨ q ∧ r
+hp_or_q_and_r : p ∨ q ∧ r
 ⊢ p ∨ r
 ```
 
@@ -664,14 +666,14 @@ but in this context we can also use the (very similar) `cases` tactic:
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_hq_and_hr
+  · intro hp_or_q_and_r
     apply And.intro
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp => sorry
-      | inr hq_and_hr => sorry
-    · cases hp_or_hq_and_hr with
+      | inr hq_and_r => sorry
+    · cases hp_or_q_and_r with
       | inl hp => sorry
-      | inr hq_and_hr => sorry
+      | inr hq_and_r => sorry
   · sorry
 ```
 
@@ -687,7 +689,7 @@ hp : p
 
 ```lean4
 p q r : Prop
-hp_and_hq : q ∧ r
+hp_and_q : q ∧ r
 ⊢ p ∨ q
 ```
 
@@ -701,7 +703,7 @@ hp : p
 
 ```lean4
 p q r : Prop
-hp_and_hq : q ∧ r
+hp_and_q : q ∧ r
 ⊢ p ∨ r
 ```
 
@@ -714,17 +716,17 @@ type. That would lead to:
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_hq_and_hr
+  · intro hp_or_q_and_r
     apply And.intro
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp => exact Or.inl hp
-      | inr hq_and_hr =>
-        have hq := hq_and_hr.left
+      | inr hq_and_r =>
+        have hq := hq_and_r.left
         exact Or.inr hq
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp => exact Or.inl hp
-      | inr hq_and_hr =>
-        have hr := hq_and_hr.right
+      | inr hq_and_r =>
+        have hr := hq_and_r.right
         exact Or.inr hr
   · sorry
 ```
@@ -741,23 +743,23 @@ instead of `exact` if we don't want to name the precise assumption.
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_hq_and_hr
+  · intro hp_or_q_and_r
     apply And.intro
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp =>
         apply Or.inl
         assumption
-      | inr hq_and_hr =>
+      | inr hq_and_r =>
         apply Or.inr
-        have hq := hq_and_hr.left
+        have hq := hq_and_r.left
         assumption
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp =>
         apply Or.inl
         assumption
-      | inr hq_and_hr =>
+      | inr hq_and_r =>
         apply Or.inr
-        have hr := hq_and_hr.right
+        have hr := hq_and_r.right
         assumption
   · sorry
 ```
@@ -782,33 +784,33 @@ and perform a similar analysis on the proof of `p ∨ r`.
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_hq_and_hr
+  · intro hp_or_q_and_r
     apply And.intro
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp =>
         apply Or.inl
         assumption
-      | inr hq_and_hr =>
+      | inr hq_and_r =>
         apply Or.inr
-        have hq := hq_and_hr.left
+        have hq := hq_and_r.left
         assumption
-    · cases hp_or_hq_and_hr with
+    · cases hp_or_q_and_r with
       | inl hp =>
         apply Or.inl
         assumption
-      | inr hq_and_hr =>
+      | inr hq_and_r =>
         apply Or.inr
-        have hr := hq_and_hr.right
+        have hr := hq_and_r.right
         assumption
-  · intro hp_or_hq_and_hp_or_hr
-    have ⟨hp_or_hq, hp_or_hr⟩ := hp_or_hq_and_hp_or_hr
-    clear hp_or_hq_and_hp_or_hr
-    cases hp_or_hq with
+  · intro hp_or_q_and_p_or_r
+    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+    clear hp_or_q_and_p_or_r
+    cases hp_or_q with
     | inl hp =>
       apply Or.inl
       assumption
     | inr hq =>
-      cases hp_or_hr with
+      cases hp_or_r with
       | inl hp =>
         apply Or.inl
         assumption
@@ -878,8 +880,8 @@ example : False → 0 = 1 :=
 
 example {p : Prop} : p → ¬¬p :=
   fun hp =>
-    fun not_hp =>
-      not_hp hp
+    fun hnot_p =>
+      hnot_p hp
 ```
 
 ---
@@ -905,10 +907,10 @@ example : 0 ≠ 1 := -- same as ¬ (0 = 1), same as 0 = 1 → False
     nomatch zero_eq_one
 
 theorem de_morgan_2 {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q :=
-  fun not_p_or_q =>
+  fun hnot_p_or_q =>
     And.intro
-      (fun hp => not_p_or_q (Or.inl hp))
-      (fun hq => not_p_or_q (Or.inr hq))
+      (fun hp => hnot_p_or_q (Or.inl hp))
+      (fun hq => hnot_p_or_q (Or.inr hq))
 ```
 
 ---
@@ -917,16 +919,16 @@ Same theorem, proven with tactics:
 
 ```lean4
 theorem de_morgan_2' {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q := by
-  intro not_p_or_q
+  intro hnot_p_or_q
   apply And.intro
   . rw [Not] at *
     intro hp
-    apply not_p_or_q
+    apply hnot_p_or_q
     apply Or.inl
     exact hp
   . rw [Not] at *
     intro hq
-    apply not_p_or_q
+    apply hnot_p_or_q
     apply Or.inr
     exact hq
 ```
@@ -935,20 +937,20 @@ theorem de_morgan_2' {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q := by
 
 ```lean4
 theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q)  := by
-  intro not_p_and_not_q
-  have not_p := not_p_and_not_q.1
-  have not_q := not_p_and_not_q.2
-  have p_or_not_p := Classical.em p
-  cases p_or_not_p with
+  intro hnot_p_and_not_q
+  have hnot_p := hnot_p_and_not_q.1
+  have hnot_q := hnot_p_and_not_q.2
+  have hp_or_not_p := Classical.em p
+  cases hp_or_not_p with
   | inl hp =>
-    have false := not_p hp
+    have false := hnot_p hp
     apply false.elim
-  | inr hnot_p =>
+  | inr hnot_p' =>
     repeat rw [Not] at *
     intro hp_or_q
     cases hp_or_q with
-    | inl hp => exact not_p hp
-    | inr hq => exact not_q hq
+    | inl hp => exact hnot_p hp
+    | inr hq => exact hnot_q hq
 
 #print de_morgan_1
 ```
@@ -1043,8 +1045,8 @@ theorem hypothetical_syllogism₅ (hpqr : (p → q) ∧ (q → r)) : p → r :=
 ---
 
 ```lean4
-def explosion (hq_and_nq : q ∧ ¬q) : p :=
-  have ⟨hq, hnq⟩ := hq_and_nq
+def explosion (hq_and_not_q : q ∧ ¬q) : p :=
+  have ⟨hq, hnq⟩ := hq_and_not_q
   have false : False := hnq hq
   False.elim false
 ```
@@ -1053,8 +1055,8 @@ def explosion (hq_and_nq : q ∧ ¬q) : p :=
 
 ```lean4
 -- "nomatch": See https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#Lean___Parser___Term___nomatch
-def explosion₁ (hq_and_nq : q ∧ ¬q) : p :=
-  have ⟨hq, hnq⟩ := hq_and_nq
+def explosion₁ (hq_and_not_q : q ∧ ¬q) : p :=
+  have ⟨hq, hnq⟩ := hq_and_not_q
   have false : False := hnq hq
   nomatch false
 ```
@@ -1173,17 +1175,17 @@ theorem composition_of_disjunction (hpqr: (p → q) ∨ (p → r)) : p → (q �
 ```lean4
 theorem de_morgan_theorem_1 : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
   Iff.intro
-    (fun not_p_or_q =>
+    (fun hnot_p_or_q =>
       And.intro
-       (fun hp => not_p_or_q (Or.inl hp))
-       (fun hq => not_p_or_q (Or.inr hq))
+       (fun hp => hnot_p_or_q (Or.inl hp))
+       (fun hq => hnot_p_or_q (Or.inr hq))
     )
-    (fun h_not_p_and_not_q =>
-      have ⟨h_not_p, h_not_q⟩ := h_not_p_and_not_q
-      (fun h_p_or_q =>
-        match h_p_or_q with
-        | Or.inl hp => h_not_p hp
-        | Or.inr hq => h_not_q hq
+    (fun hnot_p_and_not_q =>
+      have ⟨hnot_p, hnot_q⟩ := hnot_p_and_not_q
+      (fun hp_or_q =>
+        match hp_or_q with
+        | Or.inl hp => hnot_p hp
+        | Or.inr hq => hnot_q hq
       )
     )
 ```
@@ -1195,14 +1197,14 @@ Let's code golf a little ...
 ```lean4
 theorem de_morgan_theorem_1₁ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
   ⟨
-    fun not_p_or_q => ⟨
-       fun hp => not_p_or_q (Or.inl hp),
-       fun hq => not_p_or_q (Or.inr hq)
+    fun hnot_p_or_q => ⟨
+       fun hp => hnot_p_or_q (Or.inl hp),
+       fun hq => hnot_p_or_q (Or.inr hq)
     ⟩,
-    fun ⟨h_not_p, h_not_q⟩ =>
+    fun ⟨hnot_p, hnot_q⟩ =>
       fun
-      | Or.inl hp => h_not_p hp
-      | Or.inr hq => h_not_q hq
+      | Or.inl hp => hnot_p hp
+      | Or.inr hq => hnot_q hq
   ⟩
 ```
 
@@ -1218,14 +1220,14 @@ argument.
 
 ```lean4
 theorem de_morgan_theorem_1₂ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
-  have h₁ (not_p_or_q : ¬(p ∨ q)) : ¬p ∧ ¬q := ⟨
-    fun hp => not_p_or_q (Or.inl hp),
-    fun hq => not_p_or_q (Or.inr hq)
+  have h₁ (hnot_p_or_q : ¬(p ∨ q)) : ¬p ∧ ¬q := ⟨
+    fun hp => hnot_p_or_q (Or.inl hp),
+    fun hq => hnot_p_or_q (Or.inr hq)
   ⟩
-  have h₂ : ¬p ∧ ¬q → ¬(p ∨ q) := fun ⟨h_not_p, h_not_q⟩ =>
+  have h₂ : ¬p ∧ ¬q → ¬(p ∨ q) := fun ⟨hnot_p, hnot_q⟩ =>
     fun
-    | Or.inl hp => h_not_p hp
-    | Or.inr hq => h_not_q hq
+    | Or.inl hp => hnot_p hp
+    | Or.inr hq => hnot_q hq
   ⟨h₁, h₂⟩
 ```
 
