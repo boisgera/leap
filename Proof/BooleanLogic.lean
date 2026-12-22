@@ -37,7 +37,65 @@ Advanced/interesting:
 
 -/
 
+
 /-!
+## Booleans
+-/
+
+#print Bool
+-- inductive Bool : Type
+-- number of parameters: 0
+-- constructors:
+-- Bool.false : Bool
+-- Bool.true : Bool
+
+/-!
+
+## Boolean operators
+
+The main ones:
+
+-/
+
+#check Bool.not -- !
+-- Bool.not (x : Bool) : Bool
+#check Bool.and -- &&
+-- Bool.and (x y : Bool) : Bool
+#check Bool.or -- ||
+-- Bool.or (x y : Bool) : Bool
+
+/-!
+
+---
+
+
+| `a`     | `b`     | `!a`    | `a && b` | `a \|\| b` |
+|---------|---------|---------|----------|------------|
+| `false` | `false` | `true`  | `false`  | `false`    |
+| `false` | `true`  | `true`  | `false`  | `true`     |
+| `true`  | `false` | `false` | `false`  | `true`     |
+| `true`  | `true`  | `false` | `true`   | `true`     |
+
+---
+
+### Others
+
+- `a ⇨ b`: (Heyting) implication (`\himp`)
+
+- `a ⇔ b`: (Heyting) bi-implication (`\bihimp`)
+
+- `a ^^ b`: exclusive or (`Bool.xor`).
+
+---
+
+| `a`     | `b`     | `a ⇨ b` | `a ⇔ b` | `a ^^ b` |
+|---------|---------|---------|---------|----------|
+| `false` | `false` | `true`  | `true`  | `false`  |
+| `false` | `true`  | `true`  | `false` | `true`   |
+| `true`  | `false` | `false` | `false` | `true`   |
+| `true`  | `true`  | `true`  | `true`  | `false`  |
+
+
 ## Boolean Algebras
 
 The booleans form a boolean algebra: `Bool` has an instance of the
@@ -61,8 +119,10 @@ For any type `α`, the type of sets of elements of `α` is also a boolean algebr
 -/
 
 universe u in
-#check fun (α : Type u) => (inferInstance : BooleanAlgebra (Set α))
--- fun α => inferInstance : (α : Type u) → BooleanAlgebra (Set α)
+#check fun (α : Type u) =>
+  (inferInstance : BooleanAlgebra (Set α))
+-- fun α => inferInstance :
+--   (α : Type u) → BooleanAlgebra (Set α)
 
 
 /-!
@@ -92,15 +152,21 @@ LT.lt : α → α → Prop :=
   fun a b => a ≤ b ∧ ¬b ≤ a
 ```
 
+---
+
 ```lean
-Preorder.le_refl : ∀ (a : α), a ≤ a
-Preorder.le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
-Preorder.lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+Preorder.le_refl :
+  ∀ (a : α), a ≤ a
+Preorder.le_trans :
+  ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+Preorder.lt_iff_le_not_ge :
+  ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
   intros; rfl
 ```
 
 ```lean
-PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
+PartialOrder.le_antisymm :
+  ∀ (a b : α), a ≤ b → b ≤ a → a = b
 ```
 
 ---
@@ -113,30 +179,44 @@ PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
 #eval false ≤ true -- true
 #eval false < true -- true
 
-example : false ≤ false := Preorder.le_refl false
+example : false ≤ false :=
+  Preorder.le_refl false
 
 
 /-!
 ---
 
-### Lattice
+### (Semi-)Lattice
 
 ```lean
 SemilatticeSup.sup : α → α → α
-SemilatticeSup.le_sup_left : ∀ (a b : α), a ≤ SemilatticeSup.sup a b
-SemilatticeSup.le_sup_right : ∀ (a b : α), b ≤ SemilatticeSup.sup a b
-SemilatticeSup.sup_le : ∀ (a b c : α), a ≤ c → b ≤ c → SemilatticeSup.sup a b ≤ c
+SemilatticeSup.le_sup_left :
+  ∀ (a b : α), a ≤ SemilatticeSup.sup a b
+SemilatticeSup.le_sup_right :
+  ∀ (a b : α), b ≤ SemilatticeSup.sup a b
+SemilatticeSup.sup_le :
+  ∀ (a b c : α), a ≤ c → b ≤ c → SemilatticeSup.sup a b ≤ c
 ```
+
+---
+
+### (Semi-)Lattice, continued
 
 ```lean
 SemilatticeInf.inf : α → α → α
-SemilatticeInf.inf_le_left : ∀ (a b : α), Lattice.inf a b ≤ a
-SemilatticeInf.inf_le_right : ∀ (a b : α), Lattice.inf a b ≤ b
-SemilatticeInf.le_inf : ∀ (a b c : α), a ≤ b → a ≤ c → a ≤ Lattice.inf b c
+SemilatticeInf.inf_le_left :
+  ∀ (a b : α), Lattice.inf a b ≤ a
+SemilatticeInf.inf_le_right :
+  ∀ (a b : α), Lattice.inf a b ≤ b
+SemilatticeInf.le_inf :
+  ∀ (a b c : α), a ≤ b → a ≤ c → a ≤ Lattice.inf b c
 ```
 
+---
+
 ```lean
-DistribLattice.le_sup_inf : ∀ (x y z : α), (x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ y ⊓ z
+DistribLattice.le_sup_inf :
+  ∀ (x y z : α), (x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ y ⊓ z
 ```
 
 ---
@@ -178,20 +258,15 @@ Compl.compl : α → α
 ```
 
 ```lean
-SDiff.sdiff : α → α → α :=
-  fun x y => x ⊓ yᶜ
+SDiff.sdiff : α → α → α := fun x y => x ⊓ yᶜ
 ```
 
 ```lean
-HImp.himp : α → α → α :=
-  fun x y => y ⊔ xᶜ
+HImp.himp : α → α → α := fun x y => y ⊔ xᶜ
 ```
 
 ```lean
 Top.top : α
-```
-
-```lean
 Bot.bot : α
 ```
 
