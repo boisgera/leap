@@ -1074,14 +1074,14 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     · exact .inr ⟨hq, hr⟩
 ```
 
-## `False` and negation
+## `False`, negation, absurd
 
 TODO:
 
-  - explosion
-  - negation
-  - some theorems with not
-  - what limits us, non-constructive axioms, em
+  - [ ] explosion
+  - [ ] negation
+  - [ ] some theorems with not
+  - [ ] what limits us, non-constructive axioms, em
 
 ---
 
@@ -1091,23 +1091,70 @@ TODO:
 -- inductive False : Prop
 -- number of parameters: 0
 -- constructors:
-
-example : False → 0 = 1 :=
-  fun f =>
-    False.elim (C := 0 = 1) f
-
-example : False → 0 = 1 :=
-  fun f =>
-    nomatch f
 ```
 
 ---
+### Elimination of `False`:
+
+
+You can make a term of `False` disappear with:
+
+
+```lean4
+#check False.elim
+-- False.elim.{u} {C : Sort u} (h : False) : C
+```
+
+
+Here `C` can be any type or prop! This is the *ex falso quodlibet* principle
+(or *principle of explosion*):
+
+> from falsehood, anything (follows).
+
+---
+
+### Example
+
+
+```lean4
+example : False → 0 = 1 :=
+  False.elim
+```
+
+---
+### Negation
+
+The negation `Not p` or `¬p` of a prop `p` is not a new construct.
+Instead, it's defined as `p → False`:
+
 
 ```lean4
 #print Not
 -- def Not : Prop → Prop :=
 -- fun a => a → False
+```
 
+
+Thus a proof of `¬p` is a proof that a proof of `p` would be absurd
+(would generate an inconsistency).
+
+
+---
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLwBQ88AzjllgJ51A)
+
+Prove that every proposition implies its double negation.
+Hint: `¬¬p` is `(p → False) → False`.
+
+```lean
+example {p : Prop} : p → ¬¬p :=
+  sorry
+```
+
+---
+
+### 🔓
+
+```lean4
 example {p : Prop} : p → ¬¬p :=
   fun hp =>
     fun hnot_p =>
@@ -1185,7 +1232,7 @@ theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q)  := by
 #print de_morgan_1
 ```
 
-## Rules of inference
+## Appendix - Rules of inference
 
 ```lean4
 variable {p q r s: Prop}
