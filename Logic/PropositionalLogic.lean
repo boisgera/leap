@@ -724,8 +724,8 @@ in the assumptions that depend on it, but `cases` also
 
 ### Full case analysis with `cases`
 
-Using `cases … with` everywhere, including on the proofs of `∧`,
-whose only constructor is `intro`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7vAA7ho6Fp7wAD4mWjBB8IIAfPC%2BdhiS0tJJ2lgWjs5uWJnx3n4BlmXhWNGx1YnJZvWWlVk5GHkGxqZEQbb2DW7B9h4F8D7%2BgVajoeXWkxHNcTNFusOLIeh7U%2BkZrXN1hw5RMZszbdqpVsfZufm32yXoVbcFZwtrTddWoVkg8UJlnn1Xt93l0nr1%2BkA%3D%3D%3D)
+Using `cases … with` on the proofs of `∨`, and `have` with the anonymous
+constructor on the proofs of `∧` (a single constructor). [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7vAA7ho6Fp7wAD4mWjBB8IIAfPC%2BdhiS0tJJ2lgWjs5uWJnx0hZgAG4IgBfkpQA0lhiAl%2BQ4wqVhFdXZuflGyWZBtvZl4cH2HgWW9U1WEw5tyyGd3eMhU24z7vE%2B%2FoHrk1ExcfNFKWmZgxh58dcl6FXz3n4B27PnsQPXqSs6SyOQewyuyRKlRBQwkQA%3D%3D%3D)
 
 ---
 -/
@@ -736,17 +736,16 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     cases hp_or_q_and_r with
     | inl hp => sorry
     | inr hq_and_r =>
-      cases hq_and_r with
-      | intro hq hr => sorry
+      have ⟨hq, hr⟩ := hq_and_r
+      sorry
   · intro hp_or_q_and_p_or_r
-    cases hp_or_q_and_p_or_r with
-    | intro hp_or_q hp_or_r =>
-      cases hp_or_q with
+    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+    cases hp_or_q with
+    | inl hp => sorry
+    | inr hq =>
+      cases hp_or_r with
       | inl hp => sorry
-      | inr hq =>
-        cases hp_or_r with
-        | inl hp => sorry
-        | inr hr => sorry
+      | inr hr => sorry
 
 /-!
 ---
@@ -842,8 +841,8 @@ hq_and_r : q ∧ r
 
 ### Full case analysis with `cases` and `rename_i`
 
-Using `cases` without `with` everywhere, and naming the new assumptions
-with `rename_i` (with several names for the two proofs in a `∧`). [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7p5GmMBakMDWGkGR0r52GJLS0sYYMXEJlo7Obh6ZmT7%2BgRaF4SWl0bEQ8YlVlrWlqRjpBsamREG29tVuwfZt8OUB%2FSFD1iMRpTkNTVODK%2FNlfpNWAw6R2bmN%2BVbJ8B1dpftLR6gnE5VzY1n1ec1QJylpGXWXL63vp58JEA)
+Using `cases` without `with` and `rename_i` on the proofs of `∨`, and `have`
+with the anonymous constructor on the proofs of `∧`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7p5GmMBakMDWGkGR0r52GJLS0sYYMXEJlo7Obh6ZmRZgAG4IgBfkFqgANJYYgJfkOMJ1YcXJ8KkY6QbGpkRBtvaF4cH2JWWVNVajDo3zIS1tIyHjbpMRpT7%2Bgctjkdm5EPGJVt29%2FaUnsWf5dd17AetT3Xd5F1DdKWkZpSiOXu5yavx6%2FwkQA%3D)
 
 ---
 -/
@@ -855,12 +854,10 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     · rename_i hp
       sorry
     · rename_i hq_and_r
-      cases hq_and_r
-      rename_i hq hr
+      have ⟨hq, hr⟩ := hq_and_r
       sorry
   · intro hp_or_q_and_p_or_r
-    cases hp_or_q_and_p_or_r
-    rename_i hp_or_q hp_or_r
+    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
     cases hp_or_q
     · rename_i hp
       sorry
