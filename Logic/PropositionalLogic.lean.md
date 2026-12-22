@@ -284,6 +284,23 @@ example {p q : Prop} : p ∨ q → q ∨ p :=
 
 ---
 
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqDkRGvIEmEZ8gFERUYC8AUPPAM7664CerVqEiwEyJjgLFSFKrQAUKWqgCUmNh268BQA)
+
+Prove these implications. Hint: given `h : p ∧ q`,
+`h.left : p` and `h.right : q`.
+
+```lean
+example {p q : Prop} : p ∧ q → p ∨ q :=
+  sorry
+
+example {p q : Prop} : p ∧ q → (p → q) :=
+  sorry
+```
+
+---
+
+### 🔓
+
 ```lean4
 example {p q : Prop} : p ∧ q → p ∨ q :=
   fun p_and_q =>
@@ -303,6 +320,21 @@ since it forgets the value of your term and remembers only its existence.)
 
 ---
 
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7XwAUJg5ERnyBJhBQEo%2B7Ev3L8oQqgF4AUPHgBnaFACes2aEgwE2WGiiYc%2BIiXKUa9Rixodh4wcLvcHk6nIXKoa2UA)
+
+Prove these two theorems, using `have` for intermediate proofs if you like.
+
+```lean
+theorem exportation {p q r : Prop} : (p ∧ q → r) → (p → q → r) :=
+  sorry
+
+theorem importation {p q r : Prop} : (p → q → r) → (p ∧ q → r) :=
+  sorry
+```
+
+---
+
+### 🔓
 
 ```lean4
 theorem exportation {p q r : Prop} : (p ∧ q → r) → (p → q → r) :=
