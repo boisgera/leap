@@ -530,8 +530,9 @@ p q r : Prop
 
 ---
 
-Our assumption is that `p`, `q` and `r` are (any) propositions and we need
-to prove `p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)`.
+  - **assumptions:** `p`, `q` and `r` are (any) propositions,
+
+  - **goal:** `p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)`.
 
 -/
 
@@ -550,7 +551,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     fun hp_or_q_and_r =>
       match hp_or_q_and_r with
       | Or.inl hp => ⟨Or.inl hp, Or.inl hp⟩
-      | Or.inr hq_and_r => ⟨Or.inr hq_and_r.left, Or.inr hq_and_r.right⟩
+      | Or.inr hq_and_r =>
+        have ⟨hq, hr⟩ := hq_and_r
+        ⟨Or.inr hq, Or.inr hr⟩
     fun hp_or_q_and_p_or_r =>
       have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
       match hp_or_q with
@@ -571,15 +574,14 @@ of the `by` keyword, much like `return` is the inverse of `do`.
 /-!
 ---
 
-Now since our final goal has the structure `a ↔ b`,
-we know that there is a unique way to conclude the proof once we have
-found proofs of `a → b` and `b → a`: apply the theorem `Iff.intro` to these
-proofs!
+Now, since our final goal has the structure `a ↔ b`,
+we know that there it is sufficient to have proofs of `a → b` and `b → a`,
+since we can then apply the theorem `Iff.intro` to these proofs.
 
 ---
 
-Since we know that it's how we are going to conclude, we ask Lean to reduce
-the current proof to the proof of two subgoals.
+We may ask Lean to reduce the current proof to the proof
+of the two subgoals with the `apply` tactic [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8AM6EMGSdONmLkoA%3D%3D):
 
 -/
 
@@ -610,7 +612,7 @@ p q r : Prop
 ---
 
 Since here `Iff.intro` was actually the unique constructor of a known type,
-we could even have used instead:
+we could even have used the `constructor` tactic instead:
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
@@ -622,8 +624,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 ---
 
 Now in the first subproof the goal is a function.
+
 We can transfer its input argument into our assumptions with `intro`
-followed by the name that we want to give the assumption.
+followed by the name that we want to give the assumption. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGc7GSdOMfDD8JIA%3D%3D%3D)
 -/
 
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
