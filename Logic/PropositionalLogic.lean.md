@@ -470,7 +470,7 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
 
 ---
 
-Using the anonymous constructor notation to destructure but also to build,
+Using the anonymous constructor notation `⟨ ⟩` to assemble and destructure,
 we have the slightly terser:
 
 ---
@@ -482,7 +482,9 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
     fun hp_or_q_and_r =>
       match hp_or_q_and_r with
       | Or.inl hp => ⟨Or.inl hp, Or.inl hp⟩
-      | Or.inr hq_and_r => ⟨Or.inr hq_and_r.left, Or.inr hq_and_r.right⟩
+      | Or.inr hq_and_r =>
+        have ⟨hq, hr⟩ := hq_and_r
+        ⟨Or.inr hq, Or.inr hr⟩
     fun hp_or_q_and_p_or_r =>
       have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
       match hp_or_q with
@@ -495,10 +497,16 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
 
 ## Tactics
 
-Proofs are becoming slightly painful at this stage.
+Proofs are becoming a bit complex at this stage.
 
-It's probably a good moment to introduce *tactics*, enabled with the
-`by` keyword. We can make a very partial sketch of our proof like that:
+It's probably a good moment to introduce *tactics*.
+
+They are enabled with the `by` keyword.
+
+---
+
+Consider the proof sketch [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4AZ0IYMkoA%3D)
+
 
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
@@ -507,7 +515,7 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 ---
 
-If you position your cursor just before the `sorry`, you will get the state
+Position your cursor just before the `sorry`, and you will get the state
 of the proof in the infoview, with the list of assumptions and the goal.
 Here, we see
 
