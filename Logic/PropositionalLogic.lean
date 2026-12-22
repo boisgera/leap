@@ -703,6 +703,70 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 /-!
 ---
 
+### ⚠️ `cases` is not `match`
+
+The alternatives of `cases … with` look like patterns, but they are not:
+they are the *names* of the subgoals (`inl`, `inr`), followed by names
+for the new assumptions.
+
+---
+
+|                            | `match` | `cases … with`        |
+|----------------------------|---------|-----------------------|
+| `Or.inl hp`, `.inl hp`    | ✅      | ❌                    |
+| `inl hp`                   | ❌      | ✅                    |
+| `inr ⟨hq, hr⟩` (nested)    | ✅      | ❌                    |
+| `0`, `m + 1` (for `Nat`)   | ✅      | ❌ (`zero`, `succ m`) |
+
+---
+
+### What `cases` does better
+
+Both `match` and `cases` substitute the scrutinee in the goal and
+in the assumptions that depend on it, but `cases` also removes it
+from the context and tags the new subgoals.
+
+An example outside of propositional logic
+(here goals rarely depend on the proofs that we analyze).
+
+---
+
+-/
+
+example (n : Nat) (h : n ≠ 0) : n ≥ 1 := by
+  match n with
+  | 0 => contradiction
+  | m + 1 => simp
+
+example (n : Nat) (h : n ≠ 0) : n ≥ 1 := by
+  cases n with
+  | zero => contradiction
+  | succ m => simp
+
+/-!
+---
+
+In the second case, `match` leaves the (now meaningless) `n` around:
+
+```lean4
+n m : Nat
+h : m + 1 ≠ 0
+⊢ m + 1 ≥ 1
+```
+
+while `cases` gives:
+
+```lean4
+case succ
+m : Nat
+h : m + 1 ≠ 0
+⊢ m + 1 ≥ 1
+```
+-/
+
+/-!
+---
+
 ### `cases` without `with`
 
 We can also simply write `cases hp_or_q_and_r`, without the `with` clause.
@@ -785,6 +849,56 @@ hp : p
 case mp.left.inr
 p q r : Prop
 hq_and_r : q ∧ r
+⊢ p ∨ q
+```
+-/
+
+/-!
+---
+
+### `rcases`
+
+The `rcases` tactic ("recursive cases") performs the case analysis
+*and* destructures the new assumptions in a single step,
+according to a pattern:
+
+  - `|` separates the alternatives, one per constructor of `Or`,
+
+  - `⟨hq, hr⟩` destructures the proof of `q ∧ r`
+    (anonymous constructor notation).
+
+---
+
+With the pattern `hp | ⟨hq, hr⟩`, we get [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwwAYzAAZ2Aoyxs7BydXd3gAdw0dC3j4AB94QAvyC1QAGksMQEvyTxDjKLsMSRCa%2BDqMBura%2BsajFq6JIA%3D%3D%3D)
+-/
+
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  · intro hp_or_q_and_r
+    apply And.intro
+    · rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
+      · sorry
+      · sorry
+    · sorry
+  · sorry
+
+/-!
+---
+
+The subgoals are (no `.left` or `.right` needed anymore):
+
+```lean4
+case mp.left.inl
+p q r : Prop
+hp : p
+⊢ p ∨ q
+```
+
+```lean4
+case mp.left.inr
+p q r : Prop
+hq : q
+hr : r
 ⊢ p ∨ q
 ```
 -/
