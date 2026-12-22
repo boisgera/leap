@@ -1193,6 +1193,30 @@ example {p : Prop} : p → ¬¬p :=
 
 ---
 
+### 🧩 Double negation elimination [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADXEqBJhPCqgLwBQ88AzjllgJ51A)
+
+Prove the converse: every proposition is implied by its double negation.
+
+```lean
+example {p : Prop} : ¬¬p → p :=
+  sorry
+```
+
+---
+
+### 🔓
+
+Trick question: this cannot be proven with the principles of
+(constructive) logic that we have used so far!
+
+A proof of `¬¬p` only tells us that `p` cannot be refuted;
+it does not provide a proof of `p`.
+
+---
+
+We need an extra axiom from classical logic, for example
+the *law of excluded middle*: every proposition is either true or false.
+
 ```lean4
 #check Classical.em
 -- Classical.em (p : Prop) : p ∨ ¬p
