@@ -739,32 +739,69 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 ---
 
-Consider the first 4 subproofs:
+Consider the 5 subproofs with `sorry`.
+
+---
+
+Subproof 1 of 5:
 
 ```lean4
+case mp.inl
 p q r : Prop
 hp : p
-⊢ p ∨ q
-```
-
-```lean4
-p q r : Prop
-hq_and_r : q ∧ r
-⊢ p ∨ q
+⊢ (p ∨ q) ∧ (p ∨ r)
 ```
 
 ---
 
-```lean4
-p q r : Prop
-hp : p
-⊢ p ∨ r
-```
+Subproof 2 of 5:
 
 ```lean4
+case mp.inr
 p q r : Prop
 hq_and_r : q ∧ r
-⊢ p ∨ r
+hq : q
+hr : r
+⊢ (p ∨ q) ∧ (p ∨ r)
+```
+
+---
+
+Subproof 3 of 5:
+
+```lean4
+case mpr.inl
+p q r : Prop
+hp_or_q_and_p_or_r : (p ∨ q) ∧ (p ∨ r)
+hp_or_r : p ∨ r
+hp : p
+⊢ p ∨ q ∧ r
+```
+
+---
+
+Subproof 4 of 5:
+
+```lean4
+case mpr.inr.inl
+p q r : Prop
+hp_or_q_and_p_or_r : (p ∨ q) ∧ (p ∨ r)
+hq : q
+hp : p
+⊢ p ∨ q ∧ r
+```
+
+---
+
+Subproof 5 of 5:
+
+```lean4
+case mpr.inr.inr
+p q r : Prop
+hp_or_q_and_p_or_r : (p ∨ q) ∧ (p ∨ r)
+hq : q
+hr : r
+⊢ p ∨ q ∧ r
 ```
 
 ---
@@ -772,23 +809,26 @@ hq_and_r : q ∧ r
 In each case it's now pretty easy to build an explicit term of the required
 type. That would lead to:
 
+---
+
 
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
   · intro hp_or_q_and_r
-    apply And.intro
-    · cases hp_or_q_and_r with
+    cases hp_or_q_and_r with
+    | inl hp => exact ⟨Or.inl hp, Or.inl hp⟩
+    | inr hq_and_r =>
+      have ⟨hq, hr⟩ := hq_and_r
+      exact ⟨Or.inr hq, Or.inr hr⟩
+  · intro hp_or_q_and_p_or_r
+    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
+    cases hp_or_q with
+    | inl hp => exact Or.inl hp
+    | inr hq =>
+      cases hp_or_r with
       | inl hp => exact Or.inl hp
-      | inr hq_and_r =>
-        have hq := hq_and_r.left
-        exact Or.inr hq
-    · cases hp_or_q_and_r with
-      | inl hp => exact Or.inl hp
-      | inr hq_and_r =>
-        have hr := hq_and_r.right
-        exact Or.inr hr
-  · sorry
+      | inr hr => exact Or.inr ⟨hq, hr⟩
 ```
 
 ---
@@ -804,39 +844,40 @@ instead of `exact` if we don't want to name the precise assumption.
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
   · intro hp_or_q_and_r
-    apply And.intro
-    · cases hp_or_q_and_r with
-      | inl hp =>
-        apply Or.inl
+    cases hp_or_q_and_r with
+    | inl hp =>
+      constructor
+      · apply Or.inl
         assumption
-      | inr hq_and_r =>
-        apply Or.inr
-        have hq := hq_and_r.left
+      · apply Or.inl
         assumption
-    · cases hp_or_q_and_r with
-      | inl hp =>
-        apply Or.inl
+    | inr hq_and_r =>
+      have ⟨hq, hr⟩ := hq_and_r
+      constructor
+      · apply Or.inr
         assumption
-      | inr hq_and_r =>
-        apply Or.inr
-        have hr := hq_and_r.right
+      · apply Or.inr
         assumption
   · sorry
 ```
 
 ---
 
-The proof of the final subgoal is also interesting since its conclusion is
+The second direction is also interesting since its conclusion is
 an `Or`, but we don't know beforehand if the term is going to be introduced
 by the left or the right constructor, so we can't apply for example `Or.inl`
 from the get go.
 
 ---
 
-We need to consider the two possible constructors
-that can lead to a proof of `p ∨ q` for example. If we have a proof of
-`p` it's easy to conclude, otherwise we note that we have a proof of `q`
-and perform a similar analysis on the proof of `p ∨ r`.
+That's why our case analysis considers the two possible constructors
+of the proof of `p ∨ q`. If we have a proof of `p` it's easy to conclude,
+otherwise we have a proof of `q` and perform a similar analysis on the proof
+of `p ∨ r`.
+
+---
+
+With `assumption`, the second direction becomes:
 
 ---
 
@@ -844,27 +885,9 @@ and perform a similar analysis on the proof of `p ∨ r`.
 ```lean4
 example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
   apply Iff.intro
-  · intro hp_or_q_and_r
-    apply And.intro
-    · cases hp_or_q_and_r with
-      | inl hp =>
-        apply Or.inl
-        assumption
-      | inr hq_and_r =>
-        apply Or.inr
-        have hq := hq_and_r.left
-        assumption
-    · cases hp_or_q_and_r with
-      | inl hp =>
-        apply Or.inl
-        assumption
-      | inr hq_and_r =>
-        apply Or.inr
-        have hr := hq_and_r.right
-        assumption
+  · sorry
   · intro hp_or_q_and_p_or_r
     have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
-    clear hp_or_q_and_p_or_r
     cases hp_or_q with
     | inl hp =>
       apply Or.inl
