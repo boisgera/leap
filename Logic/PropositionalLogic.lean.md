@@ -906,6 +906,32 @@ hr : r
 
 ---
 
+### Full case analysis with `rcases`
+
+A single `rcases` per assumption replaces the nested `cases` and `have`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6RgDGYAM7AfpY2dg5Oru7wAO4aOhbB8AA%2B8IAX5BaoADSWGICX5J5G8H52GJLS0sZFGCUGxqZEwbb2js5uIfYeZZi%2BAUFWjWEt1m2RMXGpVkmWmcEA5JMWufkVxaVly1Wr5YUrS9sbEkA%3D%3D%3D)
+
+Note that the second direction now has 4 subgoals instead of 3:
+`rcases` splits both proofs of `∨`, even when `hp` alone would be enough.
+
+---
+
+```lean4
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  · intro hp_or_q_and_r
+    rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
+    · sorry
+    · sorry
+  · intro hp_or_q_and_p_or_r
+    rcases hp_or_q_and_p_or_r with ⟨hp | hq, hp' | hr⟩
+    · sorry
+    · sorry
+    · sorry
+    · sorry
+```
+
+---
+
 Consider the first 4 subproofs:
 
 ```lean4
