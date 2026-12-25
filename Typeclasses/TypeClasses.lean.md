@@ -1102,9 +1102,9 @@ propositional equality.
 
 ## `Hashable`
 
-To use terms of a type as keys of a hash map (~ Python dictionaries),
-the type needs `BEq` and `Hashable`: a map from its terms to 64-bit
-unsigned integers.
+To use terms as keys of a hash map (~ Python dictionaries),
+their type needs (`BEq` and) `Hashable` instances:
+a map from its terms to 64-bit unsigned integers.
 
 ```lean4
 #print Hashable
