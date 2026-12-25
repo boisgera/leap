@@ -401,7 +401,7 @@ end Sandbox
 
 <!-- _class: title -->
 
-⏱️ ~1 h 45 min
+⏱️ ~2 h
 
 ---
 
@@ -1563,6 +1563,128 @@ instance : Ord Number :=
   Std.FactoryInstances.instOrdOfDecidableLE
 ```
 
+## Coercions
+
+⏱️ ~15 min. Learning outcomes:
+
+  - define coercions between types with `Coe` instances,
+  - spot where Lean inserts coercions,
+  - tell coercions from numeric literals (`OfNat`).
+
+---
+
+A coercion is a conversion that Lean inserts automatically when a term
+of type `α` is given where a term of type `β` is expected:
+
+```lean4
+#print Coe
+-- class Coe.{u, v} (α : semiOutParam (Sort u)) (β : Sort v) :
+--   Sort (max (max 1 u) v)
+-- number of parameters: 2
+-- fields:
+--   Coe.coe : α → β
+-- constructor:
+--   Coe.mk.{u, v} {α : semiOutParam (Sort u)} {β : Sort v}
+--     (coe : α → β) : Coe α β
+```
+
+---
+
+### From `Number` to `Nat`
+
+`many` means "2 or more": we map it to the smallest such number.
+
+```lean4
+def Number.toNat (n : Number) : Nat :=
+  match n with
+  | zero => 0
+  | one => 1
+  | many => 2
+```
+
+---
+
+```lean4
+instance : Coe Number Nat := {
+  coe := Number.toNat
+}
+```
+
+---
+
+Now a `Number` can be used wherever a `Nat` is expected:
+
+```lean4
+def double (n : Nat) : Nat := 2 * n
+
+#eval double Number.many
+-- 4
+```
+
+---
+
+Lean has inserted the coercion for us:
+
+```lean4
+#check double Number.many
+-- double Number.many.toNat : ℕ
+
+#eval (Number.many : Nat) + 1
+-- 3
+```
+
+---
+
+### From `Nat` to `Number`
+
+```lean4
+def Number.ofNat (n : Nat) : Number :=
+  match n with
+  | 0 => zero
+  | 1 => one
+  | _ => many
+
+instance : Coe Nat Number := {
+  coe := Number.ofNat
+}
+
+def five : Nat := 5
+
+#eval (five : Number)
+-- Number.many
+```
+
+---
+
+The round trip loses information:
+
+```lean4
+#eval ((five : Number) : Nat)
+-- 2
+```
+
+---
+
+Coercions do not apply to numeric literals, which rely on `OfNat`:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  OfNat Number 5
+-/
+#guard_msgs (substring := true) in
+#eval (5 : Number)
+```
+
+---
+
+But a literal of type `Nat` can be coerced:
+
+```lean4
+#eval ((5 : Nat) : Number)
+-- Number.many
+```
+
 <!--
 TODO (next sections):
 
@@ -1575,5 +1697,5 @@ TODO (next sections):
     (actually module + other type classes!),
     sigma-field (aka measurable space), topological space.
 
-## Coe, CoeFun
+## CoeFun
 -->
