@@ -1,0 +1,1360 @@
+
+```lean4
+import Mathlib
+import Std
+```
+
+<!-- frontmatter: frontmatter.yaml -->
+
+
+Type Classes
+================================================================================
+
+## Unbounded and Bounded Polymorphism
+
+<!-- _class: title -->
+
+<!--
+⏱️ ~20 min: parametric polymorphism, i.e. reuse of code (type defs,
+function defs, etc.) that is fully generic wrt an (explicit or implicit)
+type. Example with `List` and `List.length`.
+-->
+
+---
+
+### A list of natural numbers
+
+Let's implement from scratch an inductive type for lists of natural
+numbers, and the associated `length` method:
+
+```lean4
+namespace Sandbox
+
+inductive ListNat where
+  | nil
+  | cons (n : Nat) (ns : ListNat)
+```
+
+---
+
+and its `length`:
+
+```lean4
+def ListNat.length (ns : ListNat) : Nat :=
+  match ns with
+  | nil => 0
+  | cons _ ns => ns.length + 1
+```
+
+---
+
+### A list of anything
+
+Nothing in this code is specific to `Nat`: the same definitions work
+for any type `α`:
+
+```lean4
+inductive List.{u} (α : Type u) where
+  | nil
+  | cons (n : α) (ns : List α)
+```
+
+---
+
+Instead of a type like `ListNat`, `List` is now a function that associates
+a type to any type (of any universe): a type *parametrized* by another type.
+
+```lean4
+#check List
+-- Sandbox.List.{u} (α : Type u) : Type u
+```
+
+---
+
+`length` is now parametrized by the type `α` too: it (implicitly) associates
+to a type `α` a function of type `List α → Nat`.
+
+```lean4
+def List.length.{u} {α : Type u} (as : List α) : Nat :=
+  match as with
+  | nil => 0
+  | cons _ as => as.length + 1
+
+#check List.length
+-- Sandbox.List.length.{u} {α : Type u} (as : List α) : Nat
+```
+
+---
+
+`List Nat` is a drop-in replacement for `ListNat`:
+
+```lean4
+def zero_singleton : List Nat := List.cons 0 List.nil
+
+#eval zero_singleton.length -- 1
+```
+
+but we also have:
+
+```lean4
+def abc_chars : List Char :=
+  List.cons 'A' (List.cons 'B' (List.cons 'C' List.nil))
+
+#eval abc_chars.length -- 3
+```
+
+---
+
+The same definitions of `List` and `List.length` work for literally
+any type `α`: this is *unbounded* (or *parametric*) polymorphism.
+
+```lean4
+end Sandbox
+```
+
+---
+
+### `IO.println`
+
+<!--
+⏱️ ~10 min: bounded / ad hoc polymorphism, i.e. functions with arguments
+that may be of different types, but not every type is allowed.
+The implementations may also be custom for each type (no code reuse).
+Example: `IO.println`.
+-->
+
+Like `List.length`, `IO.println` works with terms of different types,
+for example strings and natural numbers:
+
+```lean4
+#eval IO.println "Hello world!"
+-- Hello world!
+
+#eval IO.println 42
+-- 42
+```
+
+---
+
+But `IO.println` does not work for *every* type:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  ToString (ℕ → ℕ)
+-/
+#guard_msgs (substring := true) in
+#eval IO.println fun (n : Nat) => n + 1
+```
+
+This is *bounded* (or *constrained*) polymorphism.
+
+Since the implementation of `println` is likely to be different
+for every supported type, we also talk about *ad hoc* polymorphism.
+
+## Ad Hoc Polymorphism, With and Without Type Classes
+
+<!-- _class: title -->
+
+<!--
+⏱️ ~30 min: several `IO.println` reimplementations, first without
+genericity, then with genericity but an explicit companion structure,
+then with type classes.
+-->
+
+---
+
+### Strings only
+
+First, a version of `println` that accepts only strings:
+
+```lean4
+namespace Sandbox
+
+namespace V0
+
+def println (s : String) : IO Unit := do
+  let stdout ← IO.getStdout
+  stdout.putStr s!"{s}\n"
+
+#eval println "Hello!"
+-- Hello!
+
+end V0
+```
+
+---
+
+### An explicit companion structure
+
+A structure parametrized by a type `α`, which holds a function that
+represents terms of type `α` as strings:
+
+```lean4
+namespace V1
+
+structure ToString.{u} (α : Type u) where
+  toString : α → String
+
+def println {α} (instToString : ToString α) (a : α) : IO Unit := do
+  let stdout ← IO.getStdout
+  let s := instToString.toString a
+  stdout.putStr s!"{s}\n"
+```
+
+---
+
+For example, to represent (the beginning of) sequences of natural numbers:
+
+```lean4
+def instToStringNatSeq : ToString (Nat → Nat) := {
+  toString := fun f => s!"{f 0}, {f 1}, {f 2}, ..."
+}
+
+#eval println instToStringNatSeq (fun n => n + 1)
+-- 1, 2, 3, ...
+
+end V1
+```
+
+---
+
+### Type classes
+
+With `class` instead of `structure`, we may declare an instance with
+the `instance` keyword instead of `def`:
+
+```lean4
+namespace V2
+
+class ToString.{u} (α : Type u) where
+  toString : α → String
+
+instance instToStringNatSeq : ToString (Nat → Nat) := {
+  toString := fun f => s!"{f 0}, {f 1}, {f 2}, ..."
+}
+```
+
+---
+
+The instance becomes an *instance-implicit* parameter of `println`.
+It is automatically searched for at compile-time
+(and an error is raised if there is no such instance):
+
+```lean4
+def println {α} [instToString : ToString α] (a : α) : IO Unit := do
+  let stdout ← IO.getStdout
+  let s := instToString.toString a
+  stdout.putStr s!"{s}\n"
+
+#eval println fun n => n + 1 -- no need to specify the instance
+-- 1, 2, 3, ...
+```
+
+---
+
+`@println` makes all implicit parameters explicit, so we can still
+pass the instance by hand (even if that defeats the purpose of type classes!):
+
+```lean4
+#eval @println (Nat → Nat) instToStringNatSeq (fun n => n + 1)
+-- 1, 2, 3, ...
+
+end V2
+```
+
+---
+
+### Anonymous instances
+
+We don't have to name the instance, nor the instance-implicit parameter:
+the type class dispatches `ToString.toString` to the instance.
+
+```lean4
+namespace V3
+
+instance : ToString (Nat → Nat) := {
+  toString := fun f => s!"{f 0}, {f 1}, {f 2}, ..."
+}
+```
+
+---
+
+```lean4
+def println {α} [ToString α] (a : α) : IO Unit := do
+  let stdout ← IO.getStdout
+  let s := ToString.toString a
+  stdout.putStr s!"{s}\n"
+
+#eval println fun n => n + 1
+-- 1, 2, 3, ...
+```
+
+---
+
+If you need the instance itself, use `inferInstance`:
+
+```lean4
+#check inferInstance
+-- inferInstance.{u} {α : Sort u} [i : α] : α
+
+def println' {α} [ToString α] (a : α) : IO Unit := do
+  let stdout ← IO.getStdout
+  let instToString : ToString α := inferInstance
+  let s := instToString.toString a
+  stdout.putStr s!"{s}\n"
+
+#eval println' fun n => n + 1
+-- 1, 2, 3, ...
+
+end V3
+
+end Sandbox
+```
+
+## Common Type Classes
+
+<!-- _class: title -->
+
+---
+
+### A running example
+
+A type with three values: zero, one or many.
+
+```lean4
+inductive Number where
+  | zero
+  | one
+  | many
+```
+
+## `ToString`
+
+```lean4
+#print ToString
+-- class ToString.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   ToString.toString : α → String
+-- constructor:
+--   ToString.mk.{u} {α : Type u} (toString : α → String) : ToString α
+```
+
+---
+
+```lean4
+def Number.toString (n : Number) : String :=
+  match n with
+  | zero => "0"
+  | one => "1"
+  | many => "⊤"
+
+instance : ToString Number := {
+  toString := Number.toString
+}
+
+#eval Number.one
+-- 1
+```
+
+---
+
+Instances can be derived from other instances:
+
+```lean4
+#eval [Number.zero, Number.one, Number.many]
+-- [0, 1, ⊤]
+```
+
+---
+
+... but only when the required instances are available:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  ToString (List α)
+-/
+#guard_msgs (substring := true) in
+@[instance_reducible]
+def cant_do (α : Type u) : ToString (List α) :=
+  inferInstance
+
+@[instance_reducible]
+def automatic (α : Type u) [ToString α] : ToString (List α) :=
+  inferInstance
+```
+
+## `Repr`
+
+<!--
+Role(s), analysis of the signature, all associated definitions
+(`Std.Format`, `reprPrec`, `repr`, `Std.Format.pretty`).
+Define for `Number`, then for `OptionNat` to show the need to manage
+precedence; demo of features (user side) with lists and `pretty`.
+-->
+
+`Repr` also represents terms as strings, but only indirectly:
+
+  - it should produce a valid Lean expression,
+    usable as a sub-expression,
+
+  - with support for "smart formatting" (pretty-printing).
+
+---
+
+A `Repr` instance turns terms into a `Std.Format`: pieces of strings,
+indentation, newlines, etc., interpreted in context by a pretty printer.
+
+It also gets a *precedence*: how "tightly" the context binds to the term
+when it is used in a sub-expression.
+
+---
+
+### Comparison with Python
+
+`ToString` plays the role of Python's `__str__` magic method.
+
+`Repr` is closer to the pretty-printing system of the `pprint` library
+than to `repr`, hence its complexity.
+
+(A standard `__pprint__` magic method is [proposed](https://peps.python.org/pep-0813/)
+but not accepted / implemented as of today.)
+
+---
+
+```lean4
+#print Repr
+-- class Repr.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   Repr.reprPrec : α → Nat → Std.Format
+-- constructor:
+--   Repr.mk.{u} {α : Type u} (reprPrec : α → Nat → Std.Format) : Repr α
+```
+
+---
+
+```lean4
+#print Std.Format
+-- inductive Std.Format : Type
+-- number of parameters: 0
+-- constructors:
+-- Std.Format.nil : Std.Format
+-- Std.Format.line : Std.Format
+-- Std.Format.align : Bool → Std.Format
+-- Std.Format.text : String → Std.Format
+-- Std.Format.nest : Int → Std.Format → Std.Format
+-- Std.Format.append : Std.Format → Std.Format → Std.Format
+-- Std.Format.group : Std.Format → optParam Std.Format.FlattenBehavior
+--   Std.Format.FlattenBehavior.allOrNone → Std.Format
+-- Std.Format.tag : Nat → Std.Format → Std.Format
+```
+
+---
+
+```lean4
+#print reprPrec
+-- def Repr.reprPrec.{u} : {α : Type u} → [self : Repr α] → α → Nat → Std.Format :=
+-- fun α [self : Repr α] => self.1
+
+#print repr
+-- @[reducible] def repr.{u_1} : {α : Type u_1} → [Repr α] → α → Std.Format :=
+-- fun {α} [Repr α] a => reprPrec a 0
+
+#check Std.Format.pretty
+-- Std.Format.pretty (f : Std.Format) (width : Nat := Std.Format.defWidth)
+--   (indent column : Nat := 0) : String
+```
+
+---
+
+### `Repr Number`
+
+```lean4
+def Number.reprPrec (n : Number) (_prec : Nat) : Std.Format :=
+  match n with
+  | zero => Std.Format.text "Number.zero" -- or "Number.zero" (coercion)
+  | one => Std.Format.text "Number.one"
+  | many => Std.Format.text "Number.many"
+
+instance : Repr Number := {
+  reprPrec := Number.reprPrec
+}
+```
+
+---
+
+`#eval` favors `Repr` instances over `ToString` instances:
+
+```lean4
+#eval Number.one
+-- Number.one
+
+#eval [Number.zero, Number.one, Number.many]
+-- [Number.zero, Number.one, Number.many]
+```
+
+---
+
+### Precedence
+
+A naive `Repr` instance, which ignores the precedence:
+
+```lean4
+namespace V0
+
+inductive OptionNat where
+  | none
+  | some (n : Nat)
+
+def OptionNat.reprPrec (n? : OptionNat) (_prec : Nat) : Std.Format :=
+  match n? with
+  | none => Std.Format.text "OptionNat.none"
+  | some n => Std.Format.text s!"OptionNat.some {n}"
+```
+
+---
+
+```lean4
+instance : Repr OptionNat := {
+  reprPrec := OptionNat.reprPrec
+}
+```
+
+---
+
+```lean4
+#eval OptionNat.some 42
+-- OptionNat.some 42
+
+#eval Option.some (OptionNat.some 42)
+-- some OptionNat.some 42
+```
+
+---
+
+Argh... this is not a valid Lean expression:
+
+```lean4
+/--
+error: Function expected at
+  some OptionNat.some
+but this term has type
+  Option (ℕ → OptionNat)
+-/
+#guard_msgs (substring := true) in
+#eval some OptionNat.some 42
+
+end V0
+```
+
+---
+
+Add parentheses when the context binds tightly:
+
+```lean4
+namespace V1
+
+inductive OptionNat where
+  | none
+  | some (n : Nat)
+
+def OptionNat.reprPrec (n? : OptionNat) (prec : Nat) : Std.Format :=
+  match n? with
+  | none => Std.Format.text "OptionNat.none"
+  | some n =>
+    let s := s!"OptionNat.some {n}"
+    let s := if prec < max_prec then s else s!"({s})"
+    Std.Format.text s
+
+instance : Repr OptionNat := {
+  reprPrec := OptionNat.reprPrec
+}
+```
+
+---
+
+```lean4
+#eval OptionNat.some 42
+-- OptionNat.some 42
+
+#eval Option.some (OptionNat.some 42)
+-- some (OptionNat.some 42)
+
+end V1
+```
+
+---
+
+### Pretty-printing
+
+By default, `#eval` wraps lines after 120 characters
+(and truncates long outputs):
+
+```lean4
+#eval List.range 100
+-- [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+--   32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, ⋯]
+```
+
+---
+
+The width is a parameter of `Std.Format.pretty`:
+
+```lean4
+#eval IO.println (Std.Format.pretty (repr (List.range 100)) (width := 80))
+-- [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+--  22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+--  42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61,
+--  62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81,
+--  82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99]
+```
+
+---
+
+```lean4
+#eval IO.println (Std.Format.pretty (repr (List.range 100)) (width := 40))
+-- [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+--  12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+--  22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+--  32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+--  42, 43, 44, 45, 46, 47, 48, 49, 50, 51,
+--  52, 53, 54, 55, 56, 57, 58, 59, 60, 61,
+--  62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+--  72, 73, 74, 75, 76, 77, 78, 79, 80, 81,
+--  82, 83, 84, 85, 86, 87, 88, 89, 90, 91,
+--  92, 93, 94, 95, 96, 97, 98, 99]
+```
+
+---
+
+### How lists are represented
+
+```lean4
+#synth Repr (List Nat)
+-- instReprListOfReprAtom
+
+#print instReprListOfReprAtom
+-- @[instance_reducible] def instReprListOfReprAtom.{u_1} :
+--   {α : Type u_1} → [Repr α] → [ReprAtom α] → Repr (List α) :=
+-- fun {α} [Repr α] [ReprAtom α] => { reprPrec := List.repr' }
+
+#print List.repr'
+-- protected def List.repr'.{u_1} :
+--   {α : Type u_1} → [Repr α] → [ReprAtom α] → List α → Nat → Std.Format :=
+-- fun {α} [Repr α] [ReprAtom α] a n =>
+--   have x := { format := repr };
+--   match a, n with
+--   | [], x => Std.Format.text "[]"
+--   | as, x_1 => Std.Format.bracketFill "["
+--       (Std.Format.joinSep as (Std.Format.text "," ++ Std.Format.line)) "]"
+```
+
+## Equality
+
+In Lean, `a = b` means `Eq a b`: *propositional equality*.
+
+```lean4
+#check Eq
+-- Eq.{u_1} {α : Sort u_1} : α → α → Prop
+```
+
+It is automatically defined for every inductive type and its semantics
+cannot be changed: two terms are equal if they have the same constructor
+and equal constructor arguments.
+
+---
+
+(Asking whether `a = b` makes no sense if `a` and `b` have different types.)
+
+---
+
+For `Number` specifically:
+
+```lean4
+#check Eq (α := Number)
+-- Eq : Number → Number → Prop
+```
+
+and we can use this proposition in proofs:
+
+```lean4
+theorem one_eq_one : Number.one = Number.one :=
+  Eq.refl Number.one
+```
+
+---
+
+### Boolean equality
+
+For programming, we have *boolean equality* `a == b` instead:
+
+  - its value is computed, as a `Bool`,
+
+  - we can define it as we wish, with an instance of `BEq`.
+
+---
+
+```lean4
+#print BEq
+-- class BEq.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   BEq.beq : α → α → Bool
+-- constructor:
+--   BEq.mk.{u} {α : Type u} (beq : α → α → Bool) : BEq α
+```
+
+---
+
+We can adapt boolean equality to our application context:
+
+```lean4
+inductive FuzzyBool where
+  | false
+  | true
+  | maybe (p : Float)
+
+def FuzzyBool.beq (b1 b2 : FuzzyBool) : Bool :=
+  match b1, b2 with
+  | false, false => Bool.true
+  | false, true => Bool.false
+  | false, maybe p => p == 0.0
+  | true, false => Bool.false
+  | true, true => Bool.true
+  | true, maybe p => p == 1.0
+  | maybe p, false => p == 0.0
+  | maybe p, true => p == 1.0
+  | maybe p, maybe q => p == q
+```
+
+---
+
+```lean4
+instance : BEq FuzzyBool := {
+  beq := FuzzyBool.beq
+}
+
+#eval FuzzyBool.false == FuzzyBool.maybe 0.0
+-- true
+
+#eval FuzzyBool.maybe 0.2 == FuzzyBool.maybe 0.5
+-- false
+```
+
+---
+
+For `Number`, propositional equality works fine;
+we only want to automate the equality test:
+
+```lean4
+def Number.beq (m n : Number) : Bool :=
+  match m, n with
+  | zero, zero => true
+  | one, one => true
+  | many, many => true
+  | _, _ => false
+
+namespace Sandbox
+
+-- This instance is only available in `Sandbox`
+scoped instance : BEq Number := {
+  beq := Number.beq
+}
+
+#eval Number.one == Number.one
+-- true
+
+end Sandbox
+```
+
+---
+
+### Decidable equality
+
+This `==` is compatible with `=`: the truth of `a = b` could be checked
+algorithmically by computing `a == b`. These propositions are *decidable*.
+
+---
+
+But Lean doesn't know that (yet):
+
+```lean4
+/--
+error: failed to synthesize
+  Decidable (Number.one = Number.one)
+-/
+#guard_msgs (substring := true) in
+#eval Number.one = Number.one
+```
+
+---
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  Decidable (Number.one = Number.one)
+-/
+#guard_msgs (substring := true) in
+#eval decide (Number.one = Number.one)
+```
+
+---
+
+We need an instance of `Decidable (a = b)`:
+
+```lean4
+#print Decidable
+-- class Decidable (p : Prop) : Type
+-- number of parameters: 1
+-- fields:
+--   Decidable.decide : Bool
+--   Decidable.reflects_decide : (decide p).Reflects p
+-- constructor:
+--   Decidable.intro {p : Prop} (decide : Bool)
+--     (reflects_decide : decide.Reflects p) : Decidable p
+
+#print Bool.Reflects
+-- @[reducible] def Bool.Reflects : Bool → Prop → Prop :=
+-- fun x x_1 =>
+--   match x, x_1 with
+--   | false, p => ¬p
+--   | true, p => p
+```
+
+---
+
+To declare an instance for `m = n`, we need to:
+
+  - declare how to compute `decide (m = n)`, then
+
+  - when this computation yields `true`, prove `m = n`;
+    when it yields `false`, prove `m ≠ n`.
+
+---
+
+The template:
+
+```lean4
+instance (m n : Number) : Decidable (m = n) := {
+  -- `decide (m = n)` is computed as `Number.beq m n`
+  decide := Number.beq m n
+  -- proof that this choice is compatible with `=`
+  reflects_decide := by
+    match Number.beq m n with
+      | true => sorry -- need a proof of m = n
+      | false => sorry -- need a proof of m ≠ n
+}
+```
+
+---
+
+### A manual proof
+
+```lean4
+instance (m n : Number) : Decidable (m = n) := {
+  decide := (m == n)
+  reflects_decide := by
+    match h : m == n with
+      | true =>
+        simp [BEq.beq, Number.beq] at h
+        split at h
+        · simp [Bool.Reflects]
+        · simp [Bool.Reflects]
+        · simp [Bool.Reflects]
+        · simp at h
+      | false =>
+        simp [Bool.Reflects]
+        simp [BEq.beq, Number.beq] at h
+        split at h
+        · simp at h
+        · simp at h
+        · simp at h
+        · rename_i h1 h2 h3
+          intro m_eq_n
+          cases m with
+          | zero =>
+            rw [m_eq_n] at h1
+            specialize h1 (Eq.refl n) (Eq.refl n)
+            assumption
+          | one =>
+            rw [m_eq_n] at h2
+            specialize h2 (Eq.refl n) (Eq.refl n)
+            assumption
+          | many =>
+            rw [m_eq_n] at h3
+            specialize h3 (Eq.refl n) (Eq.refl n)
+            assumption
+}
+```
+
+---
+
+### An AI-assisted proof
+
+```lean4
+instance (m n : Number) : Decidable (m = n) := {
+  decide := Number.beq m n
+  reflects_decide := by
+    match h : Number.beq m n with
+      | true => -- need a proof of m = n
+        show m = n
+        cases m <;> cases n <;> first | rfl | contradiction
+      | false => -- need a proof of m ≠ n
+        show m ≠ n
+        intro m_eq_n
+        subst m_eq_n -- now h : Number.beq m m = false
+        cases m <;> contradiction
+}
+```
+
+---
+
+and now, it works:
+
+```lean4
+#eval Number.one = Number.one
+-- true
+
+#eval decide (Number.one = Number.one)
+-- true
+```
+
+---
+
+### `DecidableEq`, `LawfulBEq`
+
+We have an instance of `Decidable (a = b)` for every pair `(a, b)`
+of `Number`s, hence `DecidableEq`:
+
+```lean4
+#synth DecidableEq Number
+-- instDecidableEqNumber
+```
+
+---
+
+This automatically gives us an instance of `BEq`, and of `LawfulBEq`:
+this boolean equality is consistent with propositional equality.
+
+```lean4
+#synth BEq Number
+-- instBEqOfDecidableEq
+
+#synth LawfulBEq Number
+-- instLawfulBEq
+
+#print LawfulBEq
+-- class LawfulBEq.{u} (α : Type u) [BEq α] : Prop
+-- ...
+-- fields:
+--   ReflBEq.rfl : ∀ {a : α}, (a == a) = true
+--   LawfulBEq.eq_of_beq : ∀ {a b : α}, (a == b) = true → a = b
+-- ...
+```
+
+## `Hashable`
+
+To use terms of a type as keys of a hash map (~ Python dictionaries),
+the type needs `BEq` and `Hashable`: a map from its terms to 64-bit
+unsigned integers.
+
+```lean4
+#print Hashable
+-- class Hashable.{u} (α : Sort u) : Sort (max 1 u)
+-- number of parameters: 1
+-- fields:
+--   Hashable.hash : α → UInt64
+-- constructor:
+--   Hashable.mk.{u} {α : Sort u} (hash : α → UInt64) : Hashable α
+```
+
+---
+
+```lean4
+def Number.hash (n : Number) : UInt64 :=
+  match n with
+  | zero => 0
+  | one => 1
+  | many => 2
+
+instance : Hashable Number := {
+  hash := Number.hash
+}
+
+#eval hash Number.one
+-- 1
+
+#eval Std.HashMap.ofList [
+  (Number.zero, "zero"), (Number.one, "one"), (Number.many, "many")
+]
+-- Std.HashMap.ofList [(Number.zero, "zero"), (Number.one, "one"), (Number.many, "many")]
+```
+
+## `Inhabited` and `Nonempty`
+
+```lean4
+#print Inhabited
+-- class Inhabited.{u} (α : Sort u) : Sort (max 1 u)
+-- number of parameters: 1
+-- fields:
+--   Inhabited.default : α
+-- constructor:
+--   Inhabited.mk.{u} {α : Sort u} (default : α) : Inhabited α
+
+#eval (default : Nat) -- 0
+
+def Number.default : Number := Number.zero
+
+instance : Inhabited Number := {
+  default := Number.default
+}
+```
+
+---
+
+Every inhabited type is nonempty:
+
+```lean4
+#synth Nonempty Number
+-- instNonemptyOfInhabited
+
+#print Nonempty
+-- inductive Nonempty.{u} : Sort u → Prop
+-- number of parameters: 1
+-- constructors:
+-- Nonempty.intro : ∀ {α : Sort u} (val : α), Nonempty α
+```
+
+---
+
+The converse holds only classically:
+
+```lean4
+#print Classical.choice
+-- axiom Classical.choice.{u} : {α : Sort u} → Nonempty α → α
+
+-- Warning: the instance provided is non-computable!
+#check Classical.inhabited_of_nonempty
+-- Classical.inhabited_of_nonempty.{u} {α : Sort u}
+--   (h : Nonempty α) : Inhabited α
+```
+
+## `OfNat`
+
+Support for (some) natural number literals:
+
+```lean4
+#print OfNat
+-- class OfNat.{u} (α : Type u) : Nat → Type u
+-- number of parameters: 2
+-- fields:
+--   OfNat.ofNat : α
+-- constructor:
+--   OfNat.mk.{u} {α : Type u} {x✝ : Nat} (ofNat : α) : OfNat α x✝
+```
+
+---
+
+```lean4
+instance : OfNat Number 0 := {
+  ofNat := Number.zero
+}
+
+instance : OfNat Number 1 := {
+  ofNat := Number.one
+}
+
+#eval (0 : Number) -- Number.zero
+```
+
+---
+
+Only the literals with an instance are supported:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  OfNat Number 2
+numerals are polymorphic in Lean, but the numeral `2` cannot be used in a context where the expected type is
+  Number
+due to the absence of the instance above
+-/
+#guard_msgs (substring := true) in
+#eval (2 : Number)
+```
+
+## Inequalities
+
+Programming with inequalities relies mostly on the `Ord` type class,
+which provides a `compare` function: `compare a b` tells whether `a`
+is smaller than, equal to or greater than `b`.
+
+```lean4
+#print Ord
+-- class Ord.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   Ord.compare : α → α → Ordering
+-- constructor:
+--   Ord.mk.{u} {α : Type u} (compare : α → α → Ordering) : Ord α
+```
+
+---
+
+```lean4
+#print Ordering
+-- inductive Ordering : Type
+-- number of parameters: 0
+-- constructors:
+-- Ordering.lt : Ordering
+-- Ordering.eq : Ordering
+-- Ordering.gt : Ordering
+```
+
+---
+
+### Sorting
+
+Generic sorting algorithms work on `List α` for any `α` with an `Ord`
+instance. For example, insertion sort:
+
+```lean4
+def insertSorted.{u} {α : Type u} [Ord α] (a : α) (as : List α) : List α :=
+  match as with
+  | [] => [a]
+  | a' :: as =>
+    match compare a a' with
+    | .lt | .eq => a :: a' :: as
+    | .gt => a' :: insertSorted a as
+
+#eval insertSorted 5 [0, 2, 4, 6, 8]
+-- [0, 2, 4, 5, 6, 8]
+```
+
+---
+
+```lean4
+def insertionSort.{u} {α : Type u} [Ord α] (as : List α) : List α :=
+  match as with
+  | [] => []
+  | a :: as => insertSorted a (insertionSort as)
+```
+
+---
+
+Application to `Number`:
+
+```lean4
+def Number.compare (m n : Number) : Ordering :=
+  match m, n with
+  | zero, zero => .eq
+  | zero, one => .lt
+  | zero, many => .lt
+  | one, zero => .gt
+  | one, one => .eq
+  | one, many => .lt
+  | many, zero => .gt
+  | many, one => .gt
+  | many, many => .eq
+
+instance : Ord Number := {
+  compare := Number.compare
+}
+
+#eval insertionSort [Number.many, Number.zero, Number.one]
+-- [Number.zero, Number.one, Number.many]
+```
+
+---
+
+### `LE` and `LT`
+
+Inequalities as propositions rely on `LE` and `LT` instead:
+`a ≤ b` means `LE.le a b` and `a < b` means `LT.lt a b`.
+
+```lean4
+#print LE
+-- class LE.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   LE.le : α → α → Prop
+-- constructor:
+--   LE.mk.{u} {α : Type u} (le : α → α → Prop) : LE α
+```
+
+---
+
+```lean4
+#print LT
+-- class LT.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   LT.lt : α → α → Prop
+-- constructor:
+--   LT.mk.{u} {α : Type u} (lt : α → α → Prop) : LT α
+```
+
+---
+
+No semantics is attached to `LT` and `LE`. The type class which states
+that `<` and `≤` have the usual relationship is `Std.LawfulOrderLT`:
+
+```lean4
+#print Std.LawfulOrderLT
+-- class Std.LawfulOrderLT.{u} (α : Type u) [LT α] [LE α] : Prop
+-- number of parameters: 3
+-- fields:
+--   Std.LawfulOrderLT.lt_iff : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a
+-- constructor:
+--   Std.LawfulOrderLT.mk.{u} {α : Type u} [LT α] [LE α]
+--     (lt_iff : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a) :
+--     Std.LawfulOrderLT α
+```
+
+---
+
+Given an instance of `LE`, it's easy to derive an instance of `LT`
+which is lawful by construction:
+
+```lean4
+def Number.le (m n : Number) : Prop :=
+  match m, n with
+  | zero, zero => True
+  | zero, one => True
+  | zero, many => True
+  | one, zero => False
+  | one, one => True
+  | one, many => True
+  | many, zero => False
+  | many, one => False
+  | many, many => True
+
+instance : LE Number := {
+  le := Number.le
+}
+```
+
+---
+
+```lean4
+def Number.lt (m n : Number) : Prop :=
+  m ≤ n ∧ ¬n ≤ m
+
+instance : LT Number := {
+  lt := Number.lt
+}
+
+instance : Std.LawfulOrderLT Number := {
+  lt_iff : ∀ (a b : Number), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+    simp [LT.lt, Number.lt]
+}
+```
+
+---
+
+### Order type classes
+
+More (optional) semantics may be attached to `<` and `≤`,
+for example with the `Preorder` and `LinearOrder` type classes.
+
+---
+
+```lean4
+#print Preorder
+-- class Preorder.{u_2} (α : Type u_2) : Type u_2
+-- number of parameters: 1
+-- parents:
+--   Preorder.toLE : LE α
+--   Preorder.toLT : LT α
+-- fields:
+--   LE.le : α → α → Prop
+--   LT.lt : α → α → Prop :=
+--     fun a b => a ≤ b ∧ ¬b ≤ a
+--   Preorder.le_refl : ∀ (a : α), a ≤ a
+--   Preorder.le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+--   Preorder.lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+--     intros; rfl
+-- ...
+```
+
+---
+
+```lean4
+#print LinearOrder
+-- class LinearOrder.{u_2} (α : Type u_2) : Type u_2
+-- number of parameters: 1
+-- parents:
+--   LinearOrder.toPartialOrder : PartialOrder α
+--   LinearOrder.toMin : Min α
+--   LinearOrder.toMax : Max α
+--   LinearOrder.toOrd : Ord α
+-- fields:
+--   ...
+--   PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
+--   ...
+--   LinearOrder.le_total : ∀ (a b : α), a ≤ b ∨ b ≤ a
+--   LinearOrder.toDecidableLE : DecidableLE α
+--   ...
+-- field notation resolution order:
+--   LinearOrder, PartialOrder, Min, Max, Ord, Preorder, LE, LT
+```
+
+---
+
+### Decidable inequalities
+
+`LE.le` and `LT.lt` are propositions: as usual, we may make them
+decidable, to use `≤` and `<` where a boolean is expected.
+
+The template:
+
+```lean4
+instance (m n : Number) : Decidable (m ≤ n) := {
+  decide := match compare m n with | .lt | .eq => true | .gt => false
+  reflects_decide := sorry
+}
+```
+
+---
+
+```lean4
+instance (m n : Number) : Decidable (m ≤ n) := {
+  decide := match compare m n with | .lt | .eq => true | .gt => false
+  reflects_decide := by
+    cases m <;> cases n <;> first
+      | exact trivial -- m ≤ n reduces to True
+      | exact id -- m ≤ n reduces to False: ¬(m ≤ n) is False → False
+}
+
+#eval do
+  if Number.zero ≤ Number.one then
+    IO.println "0 ≤ 1"
+-- 0 ≤ 1
+```
+
+---
+
+Conversely, an `Ord` instance can be generated from a decidable `LE`:
+
+```lean4
+instance : Ord Number :=
+  Std.FactoryInstances.instOrdOfDecidableLE
+```
+
+<!--
+TODO (next sections):
+
+## Monads, ForIn
+  - Make an instance of `Monad List` (vectorization), use it.
+  - Make an infinite "iterator" over numbers?
+
+## +, *, · etc.
+  - Math objects? field (and simpler before?), vector space
+    (actually module + other type classes!),
+    sigma-field (aka measurable space), topological space.
+
+## Coe, CoeFun
+-->
