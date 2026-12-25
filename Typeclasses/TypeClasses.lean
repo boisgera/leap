@@ -12,21 +12,26 @@ Type Classes
 /-!
 ## Unbounded and Bounded Polymorphism
 
-<!-- _class: title -->
 
-<!--
-⏱️ ~20 min: parametric polymorphism, i.e. reuse of code (type defs,
-function defs, etc.) that is fully generic wrt an (explicit or implicit)
-type. Example with `List` and `List.length`.
--->
+⏱️ ~20 min
+
+ - parametric polymorphism, for code reuse (type and function defs),
+  fully generic w.r.t. an (explicit or implicit) type.
+  Examples: `List` and `List.length`.
 
 ---
 
 ### A list of natural numbers
 
-Let's implement from scratch an inductive type for lists of natural
-numbers, and the associated `length` method:
+
+Let's implement from scratch
+
+  - a type `ListNat` of lists of natural numbers,
+  - the associated `length` method:
+
+---
 -/
+
 
 namespace Sandbox
 
@@ -36,8 +41,6 @@ inductive ListNat where
 
 /-!
 ---
-
-and its `length`:
 -/
 
 def ListNat.length (ns : ListNat) : Nat :=
@@ -51,7 +54,7 @@ def ListNat.length (ns : ListNat) : Nat :=
 ### A list of anything
 
 Nothing in this code is specific to `Nat`: the same definitions work
-for any type `α`:
+for any type `α` (in any universe `u`):
 -/
 
 inductive List.{u} (α : Type u) where
@@ -62,7 +65,8 @@ inductive List.{u} (α : Type u) where
 ---
 
 Instead of a type like `ListNat`, `List` is now a function that associates
-a type to any type (of any universe): a type *parametrized* by another type.
+a type to any type: \
+it is a type *parametrized* by another type.
 -/
 
 #check List
@@ -94,7 +98,7 @@ def zero_singleton : List Nat := List.cons 0 List.nil
 #eval zero_singleton.length -- 1
 
 /-!
-but we also have:
+but can also be used with other types:
 -/
 
 def abc_chars : List Char :=
@@ -104,6 +108,9 @@ def abc_chars : List Char :=
 
 /-!
 ---
+
+*Polymorphism* (or *genericity*): a single definition (of a type,
+a function, etc.) that works with terms of several types.
 
 The same definitions of `List` and `List.length` work for literally
 any type `α`: this is *unbounded* (or *parametric*) polymorphism.
@@ -147,6 +154,8 @@ error: failed to synthesize instance of type class
 #eval IO.println fun (n : Nat) => n + 1
 
 /-!
+---
+
 This is *bounded* (or *constrained*) polymorphism.
 
 Since the implementation of `println` is likely to be different
@@ -154,15 +163,14 @@ for every supported type, we also talk about *ad hoc* polymorphism.
 -/
 
 /-!
-## Ad Hoc Polymorphism, With and Without Type Classes
+Ad Hoc Polymorphism
+--------------------------------------------------------------------------------
 
-<!-- _class: title -->
+⏱️ ~20 min: several `IO.println` reimplementations
 
-<!--
-⏱️ ~30 min: several `IO.println` reimplementations, first without
-genericity, then with genericity but an explicit companion structure,
-then with type classes.
--->
+- first without genericity, then
+- with gen. but an explicit companion structure, then
+- with type classes.
 
 ---
 
