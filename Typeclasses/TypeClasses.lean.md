@@ -1988,38 +1988,52 @@ Addition on `Number` is associative and commutative, with neutral
 element `0`: `Number` is an `AddCommMonoid`.
 
 ```lean4
+#print AddCommMonoid
+-- class AddCommMonoid.{u_2} (M : Type u_2) : Type u_2
+--   ...
+--   AddSemigroup.add_assoc : ∀ (a b c : M), a + b + c = a + (b + c)
+--   AddZeroClass.zero_add : ∀ (a : M), 0 + a = a
+--   AddZeroClass.add_zero : ∀ (a : M), a + 0 = a
+--   NSMul.nsmul : ℕ → M → M
+--   AddCommMagma.add_comm : ∀ (a b : M), a + b = b + a
+--   ...
+```
+
+---
+
+```lean4
 instance : AddCommMonoid Number := {
   add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
   zero_add := by intro a; cases a <;> rfl
   add_zero := by intro a; cases a <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
   nsmul := nsmulRec -- n • a = a + ... + a (n times)
+  add_comm := by intro a b; cases a <;> cases b <;> rfl
 }
 ```
 
 ---
 
-We get all the theorems about commutative monoids for free:
+We get all the theorems about commutative monoids for free. For example,
+the generic theorem
 
 ```lean4
-#check (add_comm : ∀ (a b : Number), a + b = b + a)
--- add_comm : ∀ (a b : Number), a + b = b + a
+#check nsmul_add -- `n • a` is `a + ... + a`, `n` times
+-- nsmul_add.{u_4} {M : Type u_4} [AddCommMonoid M] (a b : M) (n : ℕ) :
+--   n • (a + b) = n • a + n • b
 ```
 
-and the tactics which rely on them:
+can be specialized to numbers:
 
 ```lean4
-example (a b c : Number) : a + (b + c) = c + (b + a) := by
-  abel
+#check nsmul_add (M := Number)
+-- nsmul_add : ∀ (a b : Number) (n : ℕ), n • (a + b) = n • a + n • b
 ```
-
-**Exercise.** Is `Number` (with `+`, `*`, `0` and `1`) a `CommSemiring`?
 
 ---
 
 ### Mathlib's hierarchy
 
-Many mathematical structures are type classes, for example:
+Many mathematical structures are type classes:
 
 ```lean4
 #check Field
@@ -2049,10 +2063,13 @@ Many mathematical structures are type classes, for example:
 
 ---
 
-`Monad m` is a type class for type constructors `m : Type → Type`.
-Its main fields are `pure` and `bind`:
+`Monad` is a type class for type constructor `Type u → Type v`,
+whose main fields are `pure` and `bind`:
 
 ```lean4
+#check Monad
+-- Monad.{u, v} (m : Type u → Type v) : Type (max (u + 1) v)
+
 #check @Pure.pure
 -- @pure : {f : Type u_1 → Type u_2} → [self : Pure f] →
 --   {α : Type u_1} → α → f α
@@ -2062,9 +2079,6 @@ Its main fields are `pure` and `bind`:
 --   {α β : Type u_1} → m α → (α → m β) → m β
 ```
 
-`do` notation is built on top of them:
-`let x ← a; b` is `bind a (fun x => b)`.
-
 ---
 
 ### `List` is a monad
@@ -2073,16 +2087,30 @@ Mathlib already declares that `List` is a monad, but let's do it ourselves
 (in a namespace, with a higher priority):
 
   - `pure a` is the list `[a]`,
-  - `bind as f` applies `f` to every element of `as` and concatenates the results.
+  - `bind as f` applies `f` to every element of `as` and concatenates the results
+  ("all the combinations").
 
 ---
 
 ```lean4
 namespace MyList
 
+def listBind {α β : Type u}
+    (as : List α) (f : α → List β) : List β :=
+  match as with
+  | [] => []
+  | a :: as => f a ++ listBind as f
+
+#eval listBind [1, 2, 3] (fun x => [x, 10 * x])
+-- [1, 10, 2, 20, 3, 30]
+```
+
+---
+
+```lean4
 scoped instance (priority := high) : Monad List := {
   pure := fun a => [a]
-  bind := fun as f => as.flatMap f
+  bind := listBind
 }
 ```
 
