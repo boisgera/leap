@@ -165,8 +165,8 @@ Ad Hoc Polymorphism
 
 ⏱️ ~20 min: several `IO.println` reimplementations
 
-- first without genericity, then
-- with gen. but an explicit companion structure, then
+- first without genericity,
+- with an explicit companion structure,
 - with type classes.
 
 ---
@@ -178,32 +178,65 @@ First, a version of `println` that accepts only strings:
 ```lean4
 namespace Sandbox
 
-namespace V0
-
-def println (s : String) : IO Unit := do
+def V0.println (s : String) : IO Unit := do
   let stdout ← IO.getStdout
   stdout.putStr s!"{s}\n"
 
-#eval println "Hello!"
+#eval V0.println "Hello!"
 -- Hello!
+```
 
-end V0
+---
+
+But it does not work with natural numbers:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  OfNat String 42
+-/
+#guard_msgs (substring := true) in
+#eval V0.println 42
+```
+
+(Lean tries to interpret the numeral `42` as a `String`, and fails.)
+
+---
+
+With an explicit natural number, the error is more direct:
+
+```lean4
+/--
+error: Application type mismatch: The argument
+  42
+has type
+  ℕ
+-/
+#guard_msgs (substring := true) in
+#eval V0.println (42 : Nat)
 ```
 
 ---
 
 ### An explicit companion structure
 
-A structure parametrized by a type `α`, which holds a function that
-represents terms of type `α` as strings:
+In the `V1` version of `println`, we're going to require as arguments:
+
+  - the term `α` to be printed, but also
+
+  - a explicit conversion function `α → String`.
+
+---
+
+We ask the conversion function to be provided as the unique `toString`
+field of a structure `ToString`:
 
 ```lean4
-namespace V1
-
-structure ToString.{u} (α : Type u) where
+structure V1.ToString.{u} (α : Type u) where
   toString : α → String
 
-def println {α} (instToString : ToString α) (a : α) : IO Unit := do
+def V1.println {α} (instToString : V1.ToString α)
+    (a : α) : IO Unit := do
   let stdout ← IO.getStdout
   let s := instToString.toString a
   stdout.putStr s!"{s}\n"
@@ -211,17 +244,50 @@ def println {α} (instToString : ToString α) (a : α) : IO Unit := do
 
 ---
 
-For example, to represent (the beginning of) sequences of natural numbers:
+For strings, the conversion is trivial: the identity.
 
 ```lean4
-def instToStringNatSeq : ToString (Nat → Nat) := {
+def instToStringString : V1.ToString String := {
+  toString := fun s => s
+}
+```
+
+We pass it explicitly to `println`, along with the string to print:
+
+```lean4
+#eval V1.println instToStringString "Hello!"
+-- Hello!
+```
+
+---
+
+With `Nat.repr` (decimal representation), `println` now works
+with natural numbers too:
+
+```lean4
+#check Nat.repr
+-- Nat.repr (n : ℕ) : String
+
+def instToStringNat : V1.ToString Nat := {
+  toString := Nat.repr
+}
+
+#eval V1.println instToStringNat 42
+-- 42
+```
+
+---
+
+A more interesting example: to represent (the beginning of) sequences
+of natural numbers:
+
+```lean4
+def instToStringNatSeq : V1.ToString (Nat → Nat) := {
   toString := fun f => s!"{f 0}, {f 1}, {f 2}, ..."
 }
 
-#eval println instToStringNatSeq (fun n => n + 1)
+#eval V1.println instToStringNatSeq (fun n => n + 1)
 -- 1, 2, 3, ...
-
-end V1
 ```
 
 ---
