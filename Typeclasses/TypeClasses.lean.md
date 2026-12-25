@@ -24,16 +24,15 @@ a code { color: inherit; }
 
 **Common Type Classes** (3 h 20'):
 
-3. [`ToString`](#tostring) · 10'
-4. [`Repr`](#repr) · 20'
-5. [Equality](#equality) · 35'
-6. [`Inhabited` and `Nonempty`](#inhabited-and-nonempty) · 10'
-7. [Comparison and Inequalities](#comparison-and-inequalities) · 25'
-8. [Coercions](#coercions) · 30'
-9. [Arithmetic](#arithmetic) · 15'
-10. [Algebraic Structures](#algebraic-structures) · 15'
-11. [Monads](#monads) · 20'
-12. [Iteration](#iteration) · 20'
+3. [String Representations](#string-representations) · 30'
+4. [Equality](#equality) · 35'
+5. [Defaults and Existence](#defaults-and-existence) · 10'
+6. [Comparison and Inequalities](#comparison-and-inequalities) · 25'
+7. [Coercions](#coercions) · 30'
+8. [Arithmetic](#arithmetic) · 15'
+9. [Algebraic Structures](#algebraic-structures) · 15'
+10. [Monads](#monads) · 20'
+11. [Iteration](#iteration) · 20'
 
 ⏱️ Total: ~4 h 10 min
 
@@ -449,16 +448,21 @@ inductive Number where
   | many
 ```
 
-## `ToString`
+## String Representations
 
-⏱️ ~10 min. Learning outcomes:
+⏱️ ~30 min. Learning outcomes:
 
   - define a `ToString` instance for your own type,
-  - use the instances that Lean derives from yours (e.g. for lists).
+  - use the instances that Lean derives from yours,
+  - explain how `Repr` differs from `ToString`,
+  - implement `reprPrec`, with the precedence handled,
+  - control the width of pretty-printed outputs.
 
 [↩ Contents](#contents)
 
 ---
+
+### `ToString`
 
 ```lean4
 #print ToString
@@ -518,16 +522,6 @@ def can_do (α : Type u) [ToString α] : ToString (List α) :=
   inferInstance
 ```
 
-## `Repr`
-
-⏱️ ~20 min. Learning outcomes:
-
-  - explain how `Repr` differs from `ToString`,
-  - implement `reprPrec`, with the precedence handled,
-  - control the width of pretty-printed outputs.
-
-[↩ Contents](#contents)
-
 ---
 
 TODO: Role(s), analysis of the signature, all associated definitions
@@ -536,6 +530,8 @@ Define for `Number`, then for `OptionNat` to show the need to manage
 precedence; demo of features (user side) with lists and `pretty`.
 
 ---
+
+### `Repr`
 
 `Repr` also represents terms as strings, but indirectly:
 
@@ -1205,7 +1201,7 @@ instance : Hashable Number := {
 -- Std.HashMap.ofList [(Number.zero, "zero"), (Number.one, "one"), (Number.many, "many")]
 ```
 
-## `Inhabited` and `Nonempty`
+## Defaults and Existence
 
 ⏱️ ~10 min. Learning outcomes:
 
