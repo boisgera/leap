@@ -1610,7 +1610,8 @@ def double (n : Nat) : Nat := 2 * n
 
 ---
 
-Lean has inserted the coercion for us:
+Lean has inserted the coercion for us, and unfolded the `Coe` instance
+into a plain call to the conversion function:
 
 ```lean4
 #check double Number.many
@@ -1624,8 +1625,12 @@ Lean has inserted the coercion for us:
 
 ### The `↑` notation
 
-`↑x` (typed `\u` or `\uparrow`) explicitly asks Lean to coerce `x`;
-the target type is deduced from the context:
+`↑x` (typed `\u` or `\uparrow`) means "`x`, coerced to another type".
+
+As *input*, it asks Lean to insert a coercion here. The target type is
+not part of the notation: it comes from the context.
+
+---
 
 ```lean4
 #eval double ↑Number.many
@@ -1634,6 +1639,8 @@ the target type is deduced from the context:
 #eval (↑Number.many : Nat) + 1
 -- 3
 ```
+
+(Often, the arrow is not needed: `(Number.many : Nat)` does the same.)
 
 ---
 
@@ -1653,8 +1660,29 @@ error: failed to synthesize instance of type class
 
 ---
 
-`↑` is also how Lean *displays* coercions, once the conversion function
-has the `coe` attribute:
+It also controls *where* the cast happens.
+
+Truncated subtraction in `Nat`, then cast to `Int`:
+
+```lean4
+#eval (↑((2 : Nat) - 3) : Int)
+-- 0
+```
+
+Cast to `Int`, then subtraction in `Int`:
+
+```lean4
+#eval (↑(2 : Nat) - ↑(3 : Nat) : Int)
+-- -1
+```
+
+---
+
+### `↑` as output
+
+The elaborator unfolds the `Coe` instance: the term contains the conversion
+function itself (`Number.toNat`), not `Coe.coe`. Lean displays it as `↑`
+only if it has the `coe` attribute:
 
 ```lean4
 attribute [coe] Number.toNat
@@ -1664,6 +1692,57 @@ attribute [coe] Number.toNat
 ```
 
 (Instead of `double Number.many.toNat` before.)
+
+---
+
+In practice, tag the conversion function when you define it:
+
+```lean4
+@[coe] def Number.toNat (n : Number) : Nat :=
+  match n with
+  | zero => 0
+  | one => 1
+  | many => 2
+```
+
+The cast tactics (`norm_cast`, `push_cast`, etc.), which move or eliminate
+the arrows in proofs, also rely on this attribute.
+
+---
+
+### Where coercions come from
+
+From instances of `Coe α β` and its relatives (`CoeHead`, `CoeOut`,
+`CoeTail`, `CoeDep`), which Lean can chain, here `Number → Nat → Int`:
+
+```lean4
+#eval (Number.many : Int)
+-- 2
+
+#check (Number.many : Int)
+-- ↑↑Number.many : ℤ
+```
+
+---
+
+Two arrows that look identical may be different functions!
+Hover over them in the infoview, or disable the `↑` display:
+
+```lean4
+set_option pp.coercions false in
+#check (Number.many : Int)
+-- Number.many.toNat.cast : ℤ
+```
+
+---
+
+### Sibling notations
+
+| Notation | Class               | Coerces to                                  |
+|----------|---------------------|---------------------------------------------|
+| `↑x`     | `Coe` and relatives | another type                                |
+| `⇑f`     | `CoeFun`            | a function                                  |
+| `↥S`     | `CoeSort`           | a type (e.g. a set viewed as a subtype)     |
 
 ---
 
