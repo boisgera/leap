@@ -13,35 +13,39 @@ Type Classes
 ## Contents
 
 <style scoped>
-section { font-size: 28px; }
-ol { columns: 2; column-gap: 3em; }
-li { break-inside: avoid; }
+section { font-size: 24px; }
+ol { margin: 0.2em 0; }
+ol:last-of-type { margin-left: 1.5em; }
 a code { color: inherit; }
 </style>
 
-1. [Unbounded and Bounded Polymorphism](#unbounded-and-bounded-polymorphism) · 30'
+1. [Polymorphism](#polymorphism) · 30'
 2. [Ad Hoc Polymorphism](#ad-hoc-polymorphism) · 20'
-3. [Common Type Classes](#common-type-classes)
-4. [`ToString`](#tostring) · 10'
-5. [`Repr`](#repr) · 20'
-6. [Equality](#equality) · 30'
-7. [`Hashable`](#hashable) · 5'
-8. [`Inhabited` and `Nonempty`](#inhabited-and-nonempty) · 10'
-9. [`OfNat`](#ofnat) · 5'
-10. [Comparison and Inequalities](#comparison-and-inequalities) · 25'
-11. [Coercions](#coercions) · 25'
-12. [Arithmetic](#arithmetic) · 15'
-13. [Algebraic Structures](#algebraic-structures) · 15'
-14. [Monads](#monads) · 20'
-15. [Iteration](#iteration) · 20'
 
-## Unbounded and Bounded Polymorphism
+**Common Type Classes** (3 h 20'):
+
+3. [`ToString`](#tostring) · 10'
+4. [`Repr`](#repr) · 20'
+5. [Equality](#equality) · 35'
+6. [`Inhabited` and `Nonempty`](#inhabited-and-nonempty) · 10'
+7. [Comparison and Inequalities](#comparison-and-inequalities) · 25'
+8. [Coercions](#coercions) · 30'
+9. [Arithmetic](#arithmetic) · 15'
+10. [Algebraic Structures](#algebraic-structures) · 15'
+11. [Monads](#monads) · 20'
+12. [Iteration](#iteration) · 20'
+
+⏱️ Total: ~4 h 10 min
+
+## Polymorphism
 
 ⏱️ ~30 min. Learning outcomes:
 
-  - define a parametrized type (`List α`) and a generic function on it (`List.length`),
+  - define a parametrized types and generic functions,
   - explain what *polymorphism* (*genericity*) is,
   - tell *unbounded* (parametric) from *bounded* (ad hoc) polymorphism.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -193,6 +197,8 @@ Ad Hoc Polymorphism
   - declare a type class (`class`) and its instances (`instance`),
   - use instance-implicit parameters `[C α]` (and `@f` to bypass them),
   - get an instance with `inferInstance` or `#synth`.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -428,6 +434,8 @@ end Sandbox
 
 ⏱️ ~3 h 20 min
 
+[↩ Contents](#contents)
+
 ---
 
 ### A running example
@@ -447,6 +455,8 @@ inductive Number where
 
   - define a `ToString` instance for your own type,
   - use the instances that Lean derives from yours (e.g. for lists).
+
+[↩ Contents](#contents)
 
 ---
 
@@ -515,6 +525,8 @@ def can_do (α : Type u) [ToString α] : ToString (List α) :=
   - explain how `Repr` differs from `ToString`,
   - implement `reprPrec`, with the precedence handled,
   - control the width of pretty-printed outputs.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -781,12 +793,15 @@ The width is a parameter of `Std.Format.pretty`:
 
 ## Equality
 
-⏱️ ~30 min. Learning outcomes:
+⏱️ ~35 min. Learning outcomes:
 
-  - tell propositional equality `=` from boolean equality `==`,
+  - tell propositional `=` from boolean `==`,
   - define a `BEq` instance,
   - make `=` decidable with a `Decidable` instance (and its proof),
-  - explain what `DecidableEq` and `LawfulBEq` provide.
+  - explain what `DecidableEq` and `LawfulBEq` provide,
+  - use your own type for hash map keys (`Hashable`).
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1150,14 +1165,9 @@ propositional equality.
 -- ...
 ```
 
-## `Hashable`
-
-⏱️ ~5 min. Learning outcomes:
-
-  - define a `Hashable` instance,
-  - use terms of your own type as hash map keys.
-
 ---
+
+### `Hashable`
 
 To use terms as keys of a hash map (~ Python dictionaries),
 their type needs (`BEq` and) `Hashable` instances:
@@ -1201,6 +1211,8 @@ instance : Hashable Number := {
 
   - provide a default value with an `Inhabited` instance,
   - explain why getting a value out of `Nonempty` requires classical logic.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1261,56 +1273,6 @@ The converse holds only classically:
 --   (h : Nonempty α) : Inhabited α
 ```
 
-## `OfNat`
-
-⏱️ ~5 min. Learning outcomes:
-
-  - support (some) numeric literals for your own type.
-
----
-
-Support for (some) natural number literals:
-
-```lean4
-#print OfNat
--- class OfNat.{u} (α : Type u) : Nat → Type u
--- number of parameters: 2
--- fields:
---   OfNat.ofNat : α
--- constructor:
---   OfNat.mk.{u} {α : Type u} {x✝ : Nat} (ofNat : α) : OfNat α x✝
-```
-
----
-
-```lean4
-instance : OfNat Number 0 := {
-  ofNat := Number.zero
-}
-
-instance : OfNat Number 1 := {
-  ofNat := Number.one
-}
-
-#eval (0 : Number) -- Number.zero
-```
-
----
-
-Only the literals with an instance are supported:
-
-```lean4
-/--
-error: failed to synthesize instance of type class
-  OfNat Number 2
-numerals are polymorphic in Lean, but the numeral `2` cannot be used in a context where the expected type is
-  Number
-due to the absence of the instance above
--/
-#guard_msgs (substring := true) in
-#eval (2 : Number)
-```
-
 ## Comparison and Inequalities
 
 ⏱️ ~25 min. Learning outcomes:
@@ -1319,6 +1281,8 @@ due to the absence of the instance above
   - tell `compare` from the propositions `≤` and `<` (`LE`, `LT`),
   - define lawful `LE` and `LT` instances,
   - make `≤` decidable, to use it in `if` conditions.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1590,12 +1554,14 @@ instance : Ord Number :=
 
 ## Coercions
 
-⏱️ ~25 min. Learning outcomes:
+⏱️ ~30 min. Learning outcomes:
 
   - define coercions between types with `Coe` instances,
   - spot where Lean inserts coercions,
-  - tell coercions from numeric literals (`OfNat`),
+  - support (some) numeric literals for your own type (`OfNat`),
   - make terms callable like functions (`CoeFun`).
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1736,7 +1702,51 @@ The round trip loses information:
 
 ---
 
-Coercions do not apply to numeric literals, which rely on `OfNat`:
+### Numeric literals: `OfNat`
+
+Support for (some) natural number literals:
+
+```lean4
+#print OfNat
+-- class OfNat.{u} (α : Type u) : Nat → Type u
+-- number of parameters: 2
+-- fields:
+--   OfNat.ofNat : α
+-- constructor:
+--   OfNat.mk.{u} {α : Type u} {x✝ : Nat} (ofNat : α) : OfNat α x✝
+```
+
+---
+
+```lean4
+instance : OfNat Number 0 := {
+  ofNat := Number.zero
+}
+
+instance : OfNat Number 1 := {
+  ofNat := Number.one
+}
+
+#eval (0 : Number) -- Number.zero
+```
+
+---
+
+Only the literals with an instance are supported:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  OfNat Number 2
+-/
+#guard_msgs (substring := true) in
+#eval (2 : Number)
+```
+
+---
+
+Even with our `Coe Nat Number` instance, numeric literals do not use
+coercions, only `OfNat`:
 
 ```lean4
 /--
@@ -1797,6 +1807,8 @@ def affine : Affine := { a := 2, b := 1 }
 
   - explain what `a + b`, `a * b`, etc. stand for,
   - define `Add` and `Mul` instances for your own type.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1900,6 +1912,8 @@ Generic functions which only need `+` and `0` now work, for example:
   - reuse Mathlib's generic theorems and tactics for it,
   - find your way in Mathlib's hierarchy of structures.
 
+[↩ Contents](#contents)
+
 ---
 
 ### `Number` is a commutative monoid
@@ -1966,6 +1980,8 @@ Many mathematical structures are type classes, for example:
     (`IO`, `Option`, `List`, etc.),
   - define a `Monad` instance from `pure` and `bind`,
   - use `do` notation with lists.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -2042,6 +2058,8 @@ end MyList
   - explain how `for` loops work (`ForIn`),
   - define (possibly infinite) iterators with `Std.Stream`,
   - compare them with Python iterators.
+
+[↩ Contents](#contents)
 
 ---
 
