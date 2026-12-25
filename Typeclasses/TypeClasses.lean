@@ -1907,11 +1907,82 @@ instance : Mul Number := { mul := Number.mul }
 /-!
 ---
 
-Generic functions which only need `+` and `0` now work, for example:
+Generic functions which only need `+` and `0` now work,
+for example `List.sum`:
 -/
+
+#check @List.sum
+-- @List.sum : {α : Type u_1} → [Add α] → [Zero α] → List α → α
 
 #eval [Number.one, Number.zero, Number.one].sum
 -- Number.many
+
+/-!
+---
+
+### `Zero` and `One`
+
+`List.sum` needs `+`, but also a `0` (the sum of the empty list):
+-/
+
+#eval ([] : List Number).sum
+-- Number.zero
+
+/-!
+---
+
+The `0` of a type is provided by the `Zero` type class
+(and similarly, the `1` by `One`):
+-/
+
+#print Zero
+-- class Zero.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   Zero.zero : α
+-- constructor:
+--   Zero.mk.{u} {α : Type u} (zero : α) : Zero α
+
+/-!
+---
+
+We never declared an instance of `Zero Number`, but Lean finds one:
+-/
+
+#synth Zero Number
+-- Zero.ofOfNat0
+
+#check @Zero.ofOfNat0
+-- @Zero.ofOfNat0 : {α : Type u_1} → [OfNat α 0] → Zero α
+
+/-!
+It is derived from our `OfNat Number 0` instance (see Coercions):
+the `0` is the literal `0`, that is `Number.zero`.
+
+---
+
+Likewise, `One Number` is derived from `OfNat Number 1`;
+`List.prod` needs it:
+-/
+
+#synth One Number
+-- One.ofOfNat1
+
+#check @List.prod
+-- @List.prod : {α : Type u_1} → [Mul α] → [One α] → List α → α
+
+#eval [Number.many, Number.one].prod
+-- Number.many
+
+/-!
+---
+
+Conversely, an instance of `Zero` (resp. `One`) provides the literal `0`
+(resp. `1`):
+-/
+
+#check @Zero.toOfNat0
+-- @Zero.toOfNat0 : {α : Type u_1} → [Zero α] → OfNat α 0
 
 /-!
 ## Algebraic Structures
