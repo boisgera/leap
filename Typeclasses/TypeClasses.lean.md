@@ -401,7 +401,7 @@ end Sandbox
 
 <!-- _class: title -->
 
-⏱️ ~2 h
+⏱️ ~3 h 20 min
 
 ---
 
@@ -1565,11 +1565,12 @@ instance : Ord Number :=
 
 ## Coercions
 
-⏱️ ~15 min. Learning outcomes:
+⏱️ ~25 min. Learning outcomes:
 
   - define coercions between types with `Coe` instances,
   - spot where Lean inserts coercions,
-  - tell coercions from numeric literals (`OfNat`).
+  - tell coercions from numeric literals (`OfNat`),
+  - make terms callable like functions (`CoeFun`).
 
 ---
 
@@ -1635,6 +1636,51 @@ Lean has inserted the coercion for us:
 
 ---
 
+### The `↑` notation
+
+`↑x` (typed `\u` or `\uparrow`) explicitly asks Lean to coerce `x`;
+the target type is deduced from the context:
+
+```lean4
+#eval double ↑Number.many
+-- 4
+
+#eval (↑Number.many : Nat) + 1
+-- 3
+```
+
+---
+
+It helps when Lean does not see that a coercion is needed:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  HAdd Number ℕ
+-/
+#guard_msgs (substring := true) in
+#eval Number.many + 1
+
+#eval ↑Number.many + 1
+-- 3
+```
+
+---
+
+`↑` is also how Lean *displays* coercions, once the conversion function
+has the `coe` attribute:
+
+```lean4
+attribute [coe] Number.toNat
+
+#check double Number.many
+-- double ↑Number.many : ℕ
+```
+
+(Instead of `double Number.many.toNat` before.)
+
+---
+
 ### From `Nat` to `Number`
 
 ```lean4
@@ -1685,17 +1731,420 @@ But a literal of type `Nat` can be coerced:
 -- Number.many
 ```
 
-<!--
-TODO (next sections):
+---
 
-## Monads, ForIn
-  - Make an instance of `Monad List` (vectorization), use it.
-  - Make an infinite "iterator" over numbers?
+### Coercion to functions
 
-## +, *, · etc.
-  - Math objects? field (and simpler before?), vector space
-    (actually module + other type classes!),
-    sigma-field (aka measurable space), topological space.
+With a `CoeFun` instance, terms of a type can be *applied* like functions:
 
-## CoeFun
--->
+```lean4
+#print CoeFun
+-- class CoeFun.{u, v} (α : Sort u) (γ : outParam (α → Sort v)) :
+--   Sort (max (max 1 u) v)
+-- number of parameters: 2
+-- fields:
+--   CoeFun.coe : (f : α) → γ f
+-- ...
+```
+
+---
+
+For example, an affine function `x ↦ a * x + b`, stored as its coefficients:
+
+```lean4
+structure Affine where
+  a : Nat
+  b : Nat
+
+instance : CoeFun Affine (fun _ => Nat → Nat) := {
+  coe := fun f x => f.a * x + f.b
+}
+
+def affine : Affine := { a := 2, b := 1 }
+
+#eval affine 3
+-- 7
+```
+
+## Arithmetic
+
+⏱️ ~15 min. Learning outcomes:
+
+  - explain what `a + b`, `a * b`, etc. stand for,
+  - define `Add` and `Mul` instances for your own type.
+
+---
+
+There is no addition on `Number` yet:
+
+```lean4
+/--
+error: failed to synthesize instance of type class
+  HAdd Number Number
+-/
+#guard_msgs (substring := true) in
+#check Number.one + Number.one
+```
+
+---
+
+`a + b` stands for `HAdd.hAdd a b`, where the types of `a`, `b` and `a + b`
+may differ (*heterogeneous* addition):
+
+```lean4
+#check HAdd
+-- HAdd.{u, v, w} (α : Type u) (β : Type v) (γ : outParam (Type w)) :
+--   Type (max (max u v) w)
+```
+
+---
+
+When they are all the same, an instance of `Add` is enough:
+
+```lean4
+#print Add
+-- class Add.{u} (α : Type u) : Type u
+-- number of parameters: 1
+-- fields:
+--   Add.add : α → α → α
+-- constructor:
+--   Add.mk.{u} {α : Type u} (add : α → α → α) : Add α
+```
+
+---
+
+| Notation | Class (homogeneous) | Class (heterogeneous) |
+|----------|---------------------|-----------------------|
+| `a + b`  | `Add`               | `HAdd`                |
+| `a - b`  | `Sub`               | `HSub`                |
+| `a * b`  | `Mul`               | `HMul`                |
+| `a / b`  | `Div`               | `HDiv`                |
+| `a % b`  | `Mod`               | `HMod`                |
+| `a ^ b`  | `Pow`               | `HPow`                |
+| `-a`     | `Neg`               |                       |
+
+---
+
+### Arithmetic on `Number`
+
+```lean4
+def Number.add (m n : Number) : Number :=
+  match m, n with
+  | zero, n => n
+  | m, zero => m
+  | _, _ => many
+
+def Number.mul (m n : Number) : Number :=
+  match m, n with
+  | zero, _ => zero
+  | _, zero => zero
+  | one, n => n
+  | m, one => m
+  | many, many => many
+```
+
+---
+
+```lean4
+instance : Add Number := { add := Number.add }
+
+instance : Mul Number := { mul := Number.mul }
+
+#eval Number.one + Number.one
+-- Number.many
+
+#eval (1 : Number) * 0
+-- Number.zero
+```
+
+---
+
+Generic functions which only need `+` and `0` now work, for example:
+
+```lean4
+#eval [Number.one, Number.zero, Number.one].sum
+-- Number.many
+```
+
+## Algebraic Structures
+
+⏱️ ~15 min. Learning outcomes:
+
+  - declare that your type is a mathematical structure,
+    with the proofs of its laws,
+  - reuse Mathlib's generic theorems and tactics for it,
+  - find your way in Mathlib's hierarchy of structures.
+
+---
+
+### `Number` is a commutative monoid
+
+Addition on `Number` is associative and commutative, with neutral
+element `0`: `Number` is an `AddCommMonoid`.
+
+```lean4
+instance : Zero Number := { zero := Number.zero }
+
+instance : AddCommMonoid Number := {
+  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
+  zero_add := by intro a; cases a <;> rfl
+  add_zero := by intro a; cases a <;> rfl
+  add_comm := by intro a b; cases a <;> cases b <;> rfl
+  nsmul := nsmulRec -- n • a = a + ... + a (n times)
+}
+```
+
+---
+
+We get all the theorems about commutative monoids for free:
+
+```lean4
+#check (add_comm : ∀ (a b : Number), a + b = b + a)
+-- add_comm : ∀ (a b : Number), a + b = b + a
+```
+
+and the tactics which rely on them:
+
+```lean4
+example (a b c : Number) : a + (b + c) = c + (b + a) := by
+  abel
+```
+
+**Exercise.** Is `Number` (with `+`, `*`, `0` and `1`) a `CommSemiring`?
+
+---
+
+### Mathlib's hierarchy
+
+Many mathematical structures are type classes, for example:
+
+```lean4
+#check Field
+-- Field.{u} (K : Type u) : Type u
+
+#check Module -- vector spaces when `R` is a field
+-- Module.{u, v} (R : Type u) (M : Type v) [Semiring R] [AddCommMonoid M] :
+--   Type (max u v)
+
+#check MeasurableSpace -- σ-algebras
+-- MeasurableSpace.{u_6} (α : Type u_6) : Type u_6
+
+#check TopologicalSpace
+-- TopologicalSpace.{u} (X : Type u) : Type u
+```
+
+## Monads
+
+⏱️ ~20 min. Learning outcomes:
+
+  - explain that `Monad` is a type class for *type constructors*
+    (`IO`, `Option`, `List`, etc.),
+  - define a `Monad` instance from `pure` and `bind`,
+  - use `do` notation with lists.
+
+---
+
+`Monad m` is a type class for type constructors `m : Type → Type`.
+Its main fields are `pure` and `bind`:
+
+```lean4
+#check @Pure.pure
+-- @pure : {f : Type u_1 → Type u_2} → [self : Pure f] →
+--   {α : Type u_1} → α → f α
+
+#check @Bind.bind
+-- @bind : {m : Type u_1 → Type u_2} → [self : Bind m] →
+--   {α β : Type u_1} → m α → (α → m β) → m β
+```
+
+`do` notation is built on top of them:
+`let x ← a; b` is `bind a (fun x => b)`.
+
+---
+
+### `List` is a monad
+
+Mathlib already declares that `List` is a monad, but let's do it ourselves
+(in a namespace, with a higher priority):
+
+  - `pure a` is the list `[a]`,
+  - `bind as f` applies `f` to every element of `as` and concatenates the results.
+
+---
+
+```lean4
+namespace MyList
+
+scoped instance (priority := high) : Monad List := {
+  pure := fun a => [a]
+  bind := fun as f => as.flatMap f
+}
+```
+
+---
+
+`do` notation then computes all the combinations
+(like Python's `[x + y for x in [1, 2, 3] for y in [10, 20]]`):
+
+```lean4
+def sums : List Nat := do
+  let x ← [1, 2, 3]
+  let y ← [10, 20]
+  return x + y
+
+#eval sums
+-- [11, 21, 12, 22, 13, 23]
+```
+
+---
+
+```lean4
+def pairs : List (Nat × Char) := do
+  let n ← [1, 2]
+  let c ← ['a', 'b']
+  return (n, c)
+
+#eval pairs
+-- [(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
+
+end MyList
+```
+
+## Iteration
+
+⏱️ ~20 min. Learning outcomes:
+
+  - explain how `for` loops work (`ForIn`),
+  - define (possibly infinite) iterators with `Std.Stream`,
+  - compare them with Python iterators.
+
+---
+
+### `ForIn`
+
+`for x in xs do ...` relies on an instance of `ForIn`:
+
+```lean4
+#print ForIn
+-- class ForIn.{u, v, u₁, u₂} (m : Type u₁ → Type u₂) (ρ : Type u)
+--     (α : outParam (Type v)) : ...
+-- ...
+-- fields:
+--   ForIn.forIn : {β : Type u₁} → ρ → β → (α → β → m (ForInStep β)) → m β
+-- ...
+```
+
+`forIn xs init f` applies `f` to each element `x` and to the loop state `b`:
+`f x b` yields `.yield b'` to continue, or `.done b'` to break.
+
+---
+
+### `Std.Stream`
+
+Implementing `ForIn` directly is tedious. A stream is simpler: given
+its current state, it produces the next value and the new state
+(or `none` when it is exhausted):
+
+```lean4
+#print Std.Stream
+-- class Std.Stream.{u, v} (stream : Type u) (value : outParam (Type v)) :
+--   Type (max u v)
+-- number of parameters: 2
+-- fields:
+--   Std.Stream.next? : stream → Option (value × stream)
+-- ...
+```
+
+---
+
+The natural numbers, as an infinite stream:
+
+```lean4
+structure Nats where
+  next : Nat
+
+instance : Std.Stream Nats Nat := {
+  next? := fun s => some (s.next, { next := s.next + 1 })
+}
+
+#eval (Std.Stream.next? (Nats.mk 0)).map (·.1)
+-- some 0
+```
+
+---
+
+Every stream automatically gets a `ForIn` instance:
+
+```lean4
+#synth ForIn IO Nats Nat
+-- Std.instForInOfMonadOfStream
+```
+
+---
+
+so we can loop over it (and better `break` at some point!):
+
+```lean4
+#eval do
+  for n in Nats.mk 0 do
+    if n > 3 then break
+    IO.println n
+-- 0
+-- 1
+-- 2
+-- 3
+```
+
+---
+
+Loops also work in pure code, with `Id.run`:
+
+```lean4
+def firstSquares : List Nat := Id.run do
+  let mut squares := []
+  for n in Nats.mk 1 do
+    if n * n > 50 then break
+    squares := squares ++ [n * n]
+  return squares
+
+#eval firstSquares
+-- [1, 4, 9, 16, 25, 36, 49]
+```
+
+---
+
+A finite stream returns `none` when it is exhausted:
+
+```lean4
+structure Countdown where
+  n : Nat
+
+instance : Std.Stream Countdown Nat := {
+  next? := fun c =>
+    match c.n with
+    | 0 => none
+    | k + 1 => some (k + 1, { n := k })
+}
+```
+
+---
+
+```lean4
+#eval Id.run do
+  let mut ks := []
+  for k in Countdown.mk 3 do
+    ks := ks ++ [k]
+  return ks
+-- [3, 2, 1]
+```
+
+---
+
+### 🐍 Comparison with Python
+
+| Python                              | Lean                                  |
+|-------------------------------------|---------------------------------------|
+| `for` loop protocol (`__iter__`)    | `ForIn`                               |
+| `__next__()` returns the next value | `next?` returns `some (value, rest)`  |
+| `raise StopIteration`               | `none`                                |
+| the iterator is mutated             | a new stream state is returned        |
