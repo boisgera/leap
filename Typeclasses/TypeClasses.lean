@@ -1159,13 +1159,24 @@ instance : Hashable Number := {
 -- constructor:
 --   Inhabited.mk.{u} {α : Sort u} (default : α) : Inhabited α
 
+#synth Inhabited Nat
+-- instInhabitedNat
+
 #eval (default : Nat) -- 0
+
+/-!
+---
+-/
+
 
 def Number.default : Number := Number.zero
 
 instance : Inhabited Number := {
   default := Number.default
 }
+
+#eval (default : Number)
+-- Number.zero
 
 /-!
 ---
@@ -1241,11 +1252,19 @@ due to the absence of the instance above
 #eval (2 : Number)
 
 /-!
-## Inequalities
+## Comparison and Inequalities
 
-Programming with inequalities relies mostly on the `Ord` type class,
-which provides a `compare` function: `compare a b` tells whether `a`
-is smaller than, equal to or greater than `b`.
+Programming with order relies mostly on the `Ord` type class,
+which provides a `compare` function.
+
+`compare a b` tells whether
+
+  - `a` is smaller than,
+  - equal to or
+  - greater than `b`.
+
+---
+
 -/
 
 #print Ord
@@ -1371,8 +1390,6 @@ that `<` and `≤` have the usual relationship is `Std.LawfulOrderLT`:
 /-!
 ---
 
-Given an instance of `LE`, it's easy to derive an instance of `LT`
-which is lawful by construction:
 -/
 
 def Number.le (m n : Number) : Prop :=
@@ -1393,6 +1410,10 @@ instance : LE Number := {
 
 /-!
 ---
+
+Given an instance of `LE`, it's easy to derive an instance of `LT`
+which is lawful by construction:
+
 -/
 
 def Number.lt (m n : Number) : Prop :=
