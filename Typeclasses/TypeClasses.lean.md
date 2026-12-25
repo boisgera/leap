@@ -298,12 +298,10 @@ With `class` instead of `structure`, we may declare an instance with
 the `instance` keyword instead of `def`:
 
 ```lean4
-namespace V2
-
-class ToString.{u} (α : Type u) where
+class V2.ToString.{u} (α : Type u) where
   toString : α → String
 
-instance instToStringNatSeq : ToString (Nat → Nat) := {
+instance V2.instToStringNatSeq : V2.ToString (Nat → Nat) := {
   toString := fun f => s!"{f 0}, {f 1}, {f 2}, ..."
 }
 ```
@@ -315,25 +313,24 @@ It is automatically searched for at compile-time
 (and an error is raised if there is no such instance):
 
 ```lean4
-def println {α} [instToString : ToString α] (a : α) : IO Unit := do
+def V2.println {α} [instToString : ToString α]
+    (a : α) : IO Unit := do
   let stdout ← IO.getStdout
   let s := instToString.toString a
   stdout.putStr s!"{s}\n"
 
-#eval println fun n => n + 1 -- no need to specify the instance
+#eval V2.println fun n => n + 1 -- no need to specify the instance!
 -- 1, 2, 3, ...
 ```
 
 ---
 
-`@println` makes all implicit parameters explicit, so we can still
+`@V2.println` makes all implicit parameters explicit, so we can still
 pass the instance by hand (even if that defeats the purpose of type classes!):
 
 ```lean4
-#eval @println (Nat → Nat) instToStringNatSeq (fun n => n + 1)
+#eval @V2.println (Nat → Nat) V2.instToStringNatSeq (fun n => n + 1)
 -- 1, 2, 3, ...
-
-end V2
 ```
 
 ---
@@ -341,12 +338,13 @@ end V2
 ### Anonymous instances
 
 We don't have to name the instance, nor the instance-implicit parameter:
-the type class dispatches `ToString.toString` to the instance.
+the type class dispatches `V3.ToString.toString` to the instance.
 
 ```lean4
-namespace V3
+class V3.ToString.{u} (α : Type u) where
+  toString : α → String
 
-instance : ToString (Nat → Nat) := {
+instance : V3.ToString (Nat → Nat) := {
   toString := fun f => s!"{f 0}, {f 1}, {f 2}, ..."
 }
 ```
@@ -354,12 +352,13 @@ instance : ToString (Nat → Nat) := {
 ---
 
 ```lean4
-def println {α} [ToString α] (a : α) : IO Unit := do
+def V3.println {α} [V3.ToString α]
+    (a : α) : IO Unit := do
   let stdout ← IO.getStdout
-  let s := ToString.toString a
+  let s := V3.ToString.toString a
   stdout.putStr s!"{s}\n"
 
-#eval println fun n => n + 1
+#eval V3.println fun n => n + 1
 -- 1, 2, 3, ...
 ```
 
@@ -371,17 +370,30 @@ If you need the instance itself, use `inferInstance`:
 #check inferInstance
 -- inferInstance.{u} {α : Sort u} [i : α] : α
 
-def println' {α} [ToString α] (a : α) : IO Unit := do
+def V4.println {α} [V3.ToString α]
+    (a : α) : IO Unit := do
   let stdout ← IO.getStdout
-  let instToString : ToString α := inferInstance
+  let instToString : V3.ToString α := inferInstance
   let s := instToString.toString a
   stdout.putStr s!"{s}\n"
 
-#eval println' fun n => n + 1
+#eval V4.println fun n => n + 1
 -- 1, 2, 3, ...
+```
 
-end V3
+---
 
+Outside of code, to ask Lean interactively which instance it finds,
+use the `#synth` command:
+
+```lean4
+#synth V3.ToString (Nat → Nat)
+-- instToStringForallNat
+```
+
+(It also reveals the name that Lean generated for our anonymous instance.)
+
+```lean4
 end Sandbox
 ```
 
@@ -438,6 +450,9 @@ Instances can be derived from other instances:
 ```lean4
 #eval [Number.zero, Number.one, Number.many]
 -- [0, 1, ⊤]
+
+#check (inferInstance : ToString (List Number))
+-- inferInstance : ToString (List Number)
 ```
 
 ---
@@ -455,42 +470,46 @@ def cant_do (α : Type u) : ToString (List α) :=
   inferInstance
 
 @[instance_reducible]
-def automatic (α : Type u) [ToString α] : ToString (List α) :=
+def can_do (α : Type u) [ToString α] : ToString (List α) :=
   inferInstance
 ```
 
 ## `Repr`
 
-<!--
-Role(s), analysis of the signature, all associated definitions
+
+TODO: Role(s), analysis of the signature, all associated definitions
 (`Std.Format`, `reprPrec`, `repr`, `Std.Format.pretty`).
 Define for `Number`, then for `OptionNat` to show the need to manage
 precedence; demo of features (user side) with lists and `pretty`.
--->
 
-`Repr` also represents terms as strings, but only indirectly:
+---
+
+`Repr` also represents terms as strings, but indirectly:
 
   - it should produce a valid Lean expression,
-    usable as a sub-expression,
 
-  - with support for "smart formatting" (pretty-printing).
+  - which should also work as a sub-expression,
 
----
-
-A `Repr` instance turns terms into a `Std.Format`: pieces of strings,
-indentation, newlines, etc., interpreted in context by a pretty printer.
-
-It also gets a *precedence*: how "tightly" the context binds to the term
-when it is used in a sub-expression.
+  - and support for "smart formatting" (pretty-printing).
 
 ---
 
-### Comparison with Python
+- A `Repr α` instance turns terms of type `α` into terms of `Std.Format`:
+  a layouting micro-language with fragments of strings, indentation, newlines, etc.,
+  interpreted as strings by a pretty printer.
 
-`ToString` plays the role of Python's `__str__` magic method.
+- A `Repr α` instance also needs to deal with *precedence*:
+  how "tightly" the context binds to the term
+  when it is used in a sub-expression.
 
-`Repr` is closer to the pretty-printing system of the `pprint` library
-than to `repr`, hence its complexity.
+---
+
+### 🐍 Comparison with Python
+
+- `ToString` plays the role of Python's `__str__` magic method.
+
+- `Repr` is closer to the pretty-printing system of the `pprint` library
+than to `__repr__`, hence its complexity.
 
 (A standard `__pprint__` magic method is [proposed](https://peps.python.org/pep-0813/)
 but not accepted / implemented as of today.)
@@ -576,34 +595,33 @@ instance : Repr Number := {
 A naive `Repr` instance, which ignores the precedence:
 
 ```lean4
-namespace V0
-
-inductive OptionNat where
+inductive V0.OptionNat where
   | none
   | some (n : Nat)
 
-def OptionNat.reprPrec (n? : OptionNat) (_prec : Nat) : Std.Format :=
+def V0.OptionNat.reprPrec
+    (n? : OptionNat) (_prec : Nat) : Std.Format :=
   match n? with
-  | none => Std.Format.text "OptionNat.none"
-  | some n => Std.Format.text s!"OptionNat.some {n}"
+  | none => Std.Format.text "V0.OptionNat.none"
+  | some n => Std.Format.text s!"V0.OptionNat.some {n}"
 ```
 
 ---
 
 ```lean4
-instance : Repr OptionNat := {
-  reprPrec := OptionNat.reprPrec
+instance : Repr V0.OptionNat := {
+  reprPrec := V0.OptionNat.reprPrec
 }
 ```
 
 ---
 
 ```lean4
-#eval OptionNat.some 42
--- OptionNat.some 42
+#eval V0.OptionNat.some 42
+-- V0.OptionNat.some 42
 
-#eval Option.some (OptionNat.some 42)
--- some OptionNat.some 42
+#eval Option.some (V0.OptionNat.some 42)
+-- some V0.OptionNat.some 42
 ```
 
 ---
@@ -613,14 +631,12 @@ Argh... this is not a valid Lean expression:
 ```lean4
 /--
 error: Function expected at
-  some OptionNat.some
+  some V0.OptionNat.some
 but this term has type
-  Option (ℕ → OptionNat)
+  Option (ℕ → V0.OptionNat)
 -/
 #guard_msgs (substring := true) in
-#eval some OptionNat.some 42
-
-end V0
+#eval some V0.OptionNat.some 42
 ```
 
 ---
@@ -628,35 +644,32 @@ end V0
 Add parentheses when the context binds tightly:
 
 ```lean4
-namespace V1
-
-inductive OptionNat where
+inductive V1.OptionNat where
   | none
   | some (n : Nat)
 
-def OptionNat.reprPrec (n? : OptionNat) (prec : Nat) : Std.Format :=
+def V1.OptionNat.reprPrec
+    (n? : V1.OptionNat) (prec : Nat) : Std.Format :=
   match n? with
-  | none => Std.Format.text "OptionNat.none"
+  | none => Std.Format.text "V1.OptionNat.none"
   | some n =>
-    let s := s!"OptionNat.some {n}"
+    let s := s!"V1.OptionNat.some {n}"
     let s := if prec < max_prec then s else s!"({s})"
     Std.Format.text s
 
-instance : Repr OptionNat := {
-  reprPrec := OptionNat.reprPrec
+instance : Repr V1.OptionNat := {
+  reprPrec := V1.OptionNat.reprPrec
 }
 ```
 
 ---
 
 ```lean4
-#eval OptionNat.some 42
--- OptionNat.some 42
+#eval V1.OptionNat.some 42
+-- V1.OptionNat.some 42
 
-#eval Option.some (OptionNat.some 42)
--- some (OptionNat.some 42)
-
-end V1
+#eval Option.some (V1.OptionNat.some 42)
+-- some (V1.OptionNat.some 42)
 ```
 
 ---
@@ -727,18 +740,32 @@ The width is a parameter of `Std.Format.pretty`:
 
 ## Equality
 
-In Lean, `a = b` means `Eq a b`: *propositional equality*.
+For any type `α` and terms `a` and `b` of type `α`, \
+`a = b` stands for *propositional equality* of `a` and `b`.
+
+It's the operator syntax for the proposition `Eq a b`.
+
+---
 
 ```lean4
 #check Eq
 -- Eq.{u_1} {α : Sort u_1} : α → α → Prop
+
+#print Eq
+-- inductive Eq.{u_1} : {α : Sort u_1} → α → α → Prop
+-- number of parameters: 2
+-- constructors:
+-- Eq.refl : ∀ {α : Sort u_1} (a : α), a = a
 ```
 
-It is automatically defined for every inductive type and its semantics
-cannot be changed: two terms are equal if they have the same constructor
-and equal constructor arguments.
-
 ---
+It is automatically defined for every inductive type and its semantics
+cannot be changed: two terms are equal if they have
+
+ - the same constructor and
+ - equal constructor arguments...
+
+...all the way down!
 
 (Asking whether `a = b` makes no sense if `a` and `b` have different types.)
 
@@ -760,13 +787,21 @@ theorem one_eq_one : Number.one = Number.one :=
 
 ---
 
+
+The meaning of `=` is fixed in Lean; it cannot be redefined.
+
+(This is similar to `is` in Python even if both have different meanings)
+
+
+---
+
 ### Boolean equality
 
-For programming, we have *boolean equality* `a == b` instead:
+For programming, we have *boolean equality* `a == b`:
 
   - its value is computed, as a `Bool`,
 
-  - we can define it as we wish, with an instance of `BEq`.
+  - we can define ourselves, with an instance of `BEq`.
 
 ---
 
@@ -782,14 +817,23 @@ For programming, we have *boolean equality* `a == b` instead:
 
 ---
 
-We can adapt boolean equality to our application context:
+Let's adapt boolean equality to the application context.
+
+Consider for example:
 
 ```lean4
 inductive FuzzyBool where
   | false
   | true
   | maybe (p : Float)
+```
 
+
+What is the appropriate meaning of `==` here?
+
+---
+
+```lean4
 def FuzzyBool.beq (b1 b2 : FuzzyBool) : Bool :=
   match b1, b2 with
   | false, false => Bool.true
@@ -819,8 +863,30 @@ instance : BEq FuzzyBool := {
 
 ---
 
+Note that
+
+```
+FuzzyBool.false == FuzzyBool.maybe 0.0
+```
+
+is `true`, but
+
+```
+FuzzyBool.false = FuzzyBool.maybe 0.0
+```
+
+is false: by the rules, the lhs and the rhs are not propositionally equal.
+A proof:
+
+```lean4
+example : ¬(FuzzyBool.false = FuzzyBool.maybe 0.0) :=
+  FuzzyBool.noConfusion
+```
+
+---
+
 For `Number`, propositional equality works fine;
-we only want to automate the equality test:
+we only want to define the boolean equality test:
 
 ```lean4
 def Number.beq (m n : Number) : Bool :=
@@ -847,8 +913,8 @@ end Sandbox
 
 ### Decidable equality
 
-This `==` is compatible with `=`: the truth of `a = b` could be checked
-algorithmically by computing `a == b`. These propositions are *decidable*.
+For fuzzy bools, the truth of `a = b` could be checked by computing `a == b`
+(the meanings are consistent). These propositions `a = b` are *decidable*.
 
 ---
 
@@ -908,7 +974,7 @@ To declare an instance for `m = n`, we need to:
 
 ---
 
-The template:
+Here is a template of the proof:
 
 ```lean4
 instance (m n : Number) : Decidable (m = n) := {
@@ -1009,13 +1075,19 @@ of `Number`s, hence `DecidableEq`:
 
 ---
 
-This automatically gives us an instance of `BEq`, and of `LawfulBEq`:
-this boolean equality is consistent with propositional equality.
+This automatically gives us an instance of `BEq`.
 
 ```lean4
 #synth BEq Number
 -- instBEqOfDecidableEq
+```
 
+---
+It also gives us `LawfulBEq`: this boolean equality is consistent with
+propositional equality.
+
+
+```lean4
 #synth LawfulBEq Number
 -- instLawfulBEq
 
