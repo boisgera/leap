@@ -1552,10 +1552,9 @@ instance : Ord Number :=
 
 ⏱️ ~30 min. Learning outcomes:
 
-  - define coercions between types with `Coe` instances,
+  - define implicit coercions between types,
   - spot where Lean inserts coercions,
-  - support (some) numeric literals for your own type (`OfNat`),
-  - make terms callable like functions (`CoeFun`).
+  - make terms callable like functions.
 
 [↩ Contents](#contents)
 
@@ -1989,8 +1988,6 @@ Addition on `Number` is associative and commutative, with neutral
 element `0`: `Number` is an `AddCommMonoid`.
 
 ```lean4
-instance : Zero Number := { zero := Number.zero }
-
 instance : AddCommMonoid Number := {
   add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
   zero_add := by intro a; cases a <;> rfl
