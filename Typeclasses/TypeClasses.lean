@@ -12,12 +12,13 @@ Type Classes
 /-!
 ## Unbounded and Bounded Polymorphism
 
+⏱️ ~30 min
 
-⏱️ ~20 min
+By the end of this section, you can:
 
- - parametric polymorphism, for code reuse (type and function defs),
-  fully generic w.r.t. an (explicit or implicit) type.
-  Examples: `List` and `List.length`.
+  - define a parametrized type (`List α`) and a generic function on it (`List.length`),
+  - explain what *polymorphism* (*genericity*) is,
+  - tell *unbounded* (parametric) from *bounded* (ad hoc) polymorphism.
 
 ---
 
@@ -166,11 +167,14 @@ for every supported type, we also talk about *ad hoc* polymorphism.
 Ad Hoc Polymorphism
 --------------------------------------------------------------------------------
 
-⏱️ ~20 min: several `IO.println` reimplementations
+⏱️ ~20 min
 
-- first without genericity,
-- with an explicit companion structure,
-- with type classes.
+By the end of this section, you can:
+
+  - make a function generic with an explicit companion structure,
+  - declare a type class (`class`) and its instances (`instance`),
+  - use instance-implicit parameters `[C α]` (and `@f` to bypass them),
+  - get an instance with `inferInstance` or `#synth`.
 
 ---
 
@@ -406,6 +410,8 @@ end Sandbox
 
 <!-- _class: title -->
 
+⏱️ ~1 h 45 min
+
 ---
 
 ### A running example
@@ -420,6 +426,15 @@ inductive Number where
 
 /-!
 ## `ToString`
+
+⏱️ ~10 min
+
+By the end of this section, you can:
+
+  - define a `ToString` instance for your own type,
+  - use the instances that Lean derives from yours (e.g. for lists).
+
+---
 -/
 
 #print ToString
@@ -481,6 +496,15 @@ def can_do (α : Type u) [ToString α] : ToString (List α) :=
 /-!
 ## `Repr`
 
+⏱️ ~20 min
+
+By the end of this section, you can:
+
+  - explain how `Repr` differs from `ToString`,
+  - implement `reprPrec`, with the precedence handled,
+  - control the width of pretty-printed outputs.
+
+---
 
 TODO: Role(s), analysis of the signature, all associated definitions
 (`Std.Format`, `reprPrec`, `repr`, `Std.Format.pretty`).
@@ -745,6 +769,17 @@ The width is a parameter of `Std.Format.pretty`:
 
 /-!
 ## Equality
+
+⏱️ ~30 min
+
+By the end of this section, you can:
+
+  - tell propositional equality `=` from boolean equality `==`,
+  - define a `BEq` instance,
+  - make `=` decidable with a `Decidable` instance (and its proof),
+  - explain what `DecidableEq` and `LawfulBEq` provide.
+
+---
 
 For any type `α` and terms `a` and `b` of type `α`, \
 `a = b` stands for *propositional equality* of `a` and `b`.
@@ -1112,6 +1147,15 @@ propositional equality.
 /-!
 ## `Hashable`
 
+⏱️ ~5 min
+
+By the end of this section, you can:
+
+  - define a `Hashable` instance,
+  - use terms of your own type as hash map keys.
+
+---
+
 To use terms as keys of a hash map (~ Python dictionaries),
 their type needs (`BEq` and) `Hashable` instances:
 a map from its terms to 64-bit unsigned integers.
@@ -1149,6 +1193,15 @@ instance : Hashable Number := {
 
 /-!
 ## `Inhabited` and `Nonempty`
+
+⏱️ ~10 min
+
+By the end of this section, you can:
+
+  - provide a default value with an `Inhabited` instance,
+  - explain why getting a value out of `Nonempty` requires classical logic.
+
+---
 -/
 
 #print Inhabited
@@ -1210,6 +1263,14 @@ The converse holds only classically:
 /-!
 ## `OfNat`
 
+⏱️ ~5 min
+
+By the end of this section, you can:
+
+  - support (some) numeric literals for your own type.
+
+---
+
 Support for (some) natural number literals:
 -/
 
@@ -1253,6 +1314,17 @@ due to the absence of the instance above
 
 /-!
 ## Comparison and Inequalities
+
+⏱️ ~25 min
+
+By the end of this section, you can:
+
+  - define an `Ord` instance and write generic algorithms with it (sorting),
+  - tell `compare` from the propositions `≤` and `<` (`LE`, `LT`),
+  - define lawful `LE` and `LT` instances,
+  - make `≤` decidable, to use it in `if` conditions.
+
+---
 
 Programming with order relies mostly on the `Ord` type class,
 which provides a `compare` function.
