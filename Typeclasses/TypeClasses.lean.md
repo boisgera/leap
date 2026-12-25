@@ -10,6 +10,31 @@ import Std
 Type Classes
 ================================================================================
 
+## Contents
+
+<style scoped>
+section { font-size: 28px; }
+ol { columns: 2; column-gap: 3em; }
+li { break-inside: avoid; }
+a code { color: inherit; }
+</style>
+
+1. [Unbounded and Bounded Polymorphism](#unbounded-and-bounded-polymorphism) · 30'
+2. [Ad Hoc Polymorphism](#ad-hoc-polymorphism) · 20'
+3. [Common Type Classes](#common-type-classes)
+4. [`ToString`](#tostring) · 10'
+5. [`Repr`](#repr) · 20'
+6. [Equality](#equality) · 30'
+7. [`Hashable`](#hashable) · 5'
+8. [`Inhabited` and `Nonempty`](#inhabited-and-nonempty) · 10'
+9. [`OfNat`](#ofnat) · 5'
+10. [Comparison and Inequalities](#comparison-and-inequalities) · 25'
+11. [Coercions](#coercions) · 25'
+12. [Arithmetic](#arithmetic) · 15'
+13. [Algebraic Structures](#algebraic-structures) · 15'
+14. [Monads](#monads) · 20'
+15. [Iteration](#iteration) · 20'
+
 ## Unbounded and Bounded Polymorphism
 
 ⏱️ ~30 min. Learning outcomes:
