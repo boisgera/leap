@@ -12,7 +12,7 @@ Type Classes
 /-!
 ## Unbounded and Bounded Polymorphism
 
-⏱️ ~30 min · By the end of this section, you can:
+⏱️ ~30 min. Learning outcomes:
 
   - define a parametrized type (`List α`) and a generic function on it (`List.length`),
   - explain what *polymorphism* (*genericity*) is,
@@ -165,7 +165,7 @@ for every supported type, we also talk about *ad hoc* polymorphism.
 Ad Hoc Polymorphism
 --------------------------------------------------------------------------------
 
-⏱️ ~20 min · By the end of this section, you can:
+⏱️ ~20 min. Learning outcomes:
 
   - make a function generic with an explicit companion structure,
   - declare a type class (`class`) and its instances (`instance`),
@@ -423,7 +423,7 @@ inductive Number where
 /-!
 ## `ToString`
 
-⏱️ ~10 min · By the end of this section, you can:
+⏱️ ~10 min. Learning outcomes:
 
   - define a `ToString` instance for your own type,
   - use the instances that Lean derives from yours (e.g. for lists).
@@ -490,7 +490,7 @@ def can_do (α : Type u) [ToString α] : ToString (List α) :=
 /-!
 ## `Repr`
 
-⏱️ ~20 min · By the end of this section, you can:
+⏱️ ~20 min. Learning outcomes:
 
   - explain how `Repr` differs from `ToString`,
   - implement `reprPrec`, with the precedence handled,
@@ -762,7 +762,7 @@ The width is a parameter of `Std.Format.pretty`:
 /-!
 ## Equality
 
-⏱️ ~30 min · By the end of this section, you can:
+⏱️ ~30 min. Learning outcomes:
 
   - tell propositional equality `=` from boolean equality `==`,
   - define a `BEq` instance,
@@ -1137,7 +1137,7 @@ propositional equality.
 /-!
 ## `Hashable`
 
-⏱️ ~5 min · By the end of this section, you can:
+⏱️ ~5 min. Learning outcomes:
 
   - define a `Hashable` instance,
   - use terms of your own type as hash map keys.
@@ -1182,7 +1182,7 @@ instance : Hashable Number := {
 /-!
 ## `Inhabited` and `Nonempty`
 
-⏱️ ~10 min · By the end of this section, you can:
+⏱️ ~10 min. Learning outcomes:
 
   - provide a default value with an `Inhabited` instance,
   - explain why getting a value out of `Nonempty` requires classical logic.
@@ -1249,7 +1249,7 @@ The converse holds only classically:
 /-!
 ## `OfNat`
 
-⏱️ ~5 min · By the end of this section, you can:
+⏱️ ~5 min. Learning outcomes:
 
   - support (some) numeric literals for your own type.
 
@@ -1299,7 +1299,7 @@ due to the absence of the instance above
 /-!
 ## Comparison and Inequalities
 
-⏱️ ~25 min · By the end of this section, you can:
+⏱️ ~25 min. Learning outcomes:
 
   - define an `Ord` instance and write generic algorithms with it (sorting),
   - tell `compare` from the propositions `≤` and `<` (`LE`, `LT`),
