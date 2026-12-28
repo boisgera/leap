@@ -19,28 +19,28 @@ ol:last-of-type { margin-left: 1.5em; }
 a code { color: inherit; }
 </style>
 
-1. [Polymorphism](#polymorphism) · 30'
-2. [Ad Hoc Polymorphism](#ad-hoc-polymorphism) · 20'
+1. [Polymorphism](#polymorphism) · 15'
+2. [Ad Hoc Polymorphism](#ad-hoc-polymorphism) · 15'
 
-**Common Type Classes** (3 h 20'):
+**Common Type Classes** (2 h 45'):
 
-3. [String Representations](#string-representations) · 30'
-4. [Equality](#equality) · 35'
-5. [Defaults and Existence](#defaults-and-existence) · 10'
-6. [Comparison and Inequalities](#comparison-and-inequalities) · 25'
+3. [String Representations](#string-representations) · 20'
+4. [Equality](#equality) · 20'
+5. [Defaults and Existence](#defaults-and-existence) · 5'
+6. [Comparison and Inequalities](#comparison-and-inequalities) · 20'
 7. [Coercions](#coercions) · 30'
 8. [Arithmetic](#arithmetic) · 15'
 9. [Algebraic Structures](#algebraic-structures) · 15'
 10. [Monads](#monads) · 20'
 11. [Iteration](#iteration) · 20'
 
-⏱️ Total: ~4 h 10 min
+⏱️ Total: ~3 h 15 min
 -/
 
 /-!
 ## Polymorphism
 
-⏱️ ~30 min. Learning outcomes:
+⏱️ ~15 min. Learning outcomes:
 
   - define a parametrized types and generic functions,
   - explain what *polymorphism* (*genericity*) is,
@@ -152,13 +152,6 @@ end Sandbox
 
 ### `IO.println`
 
-<!--
-⏱️ ~10 min: bounded / ad hoc polymorphism, i.e. functions with arguments
-that may be of different types, but not every type is allowed.
-The implementations may also be custom for each type (no code reuse).
-Example: `IO.println`.
--->
-
 Like `List.length`, `IO.println` works with terms of different types,
 for example strings and natural numbers:
 -/
@@ -195,7 +188,7 @@ for every supported type, we also talk about *ad hoc* polymorphism.
 Ad Hoc Polymorphism
 --------------------------------------------------------------------------------
 
-⏱️ ~20 min. Learning outcomes:
+⏱️ ~15 min. Learning outcomes:
 
   - make a function generic with an explicit companion structure,
   - declare a type class (`class`) and its instances (`instance`),
@@ -438,7 +431,7 @@ end Sandbox
 
 <!-- _class: title -->
 
-⏱️ ~3 h 20 min
+⏱️ ~2 h 45 min
 
 [↩ Contents](#contents)
 
@@ -457,7 +450,7 @@ inductive Number where
 /-!
 ## String Representations
 
-⏱️ ~30 min. Learning outcomes:
+⏱️ ~20 min. Learning outcomes:
 
   - define a `ToString` instance for your own type,
   - use the instances that Lean derives from yours,
@@ -544,8 +537,8 @@ def can_do (α : Type u) [ToString α] : ToString (List α) :=
 ---
 
 - A `Repr α` instance turns terms of type `α` into terms of `Std.Format`:
-  a layouting micro-language with fragments of strings, indentation, newlines, etc.,
-  interpreted as strings by a pretty printer.
+  a language for documents with fragments of strings, indentation, newlines, etc.,
+  interpreted as strings by a pretty printer (layout engine).
 
 - A `Repr α` instance also needs to deal with *precedence*:
   how "tightly" the context binds to the term
@@ -790,11 +783,12 @@ The width is a parameter of `Std.Format.pretty`:
 /-!
 ## Equality
 
-⏱️ ~35 min. Learning outcomes:
+⏱️ ~20 min. Learning outcomes:
 
   - tell propositional `=` from boolean `==`,
   - define a `BEq` instance,
-  - make `=` decidable with a `Decidable` instance (and its proof),
+  - make `=` decidable with a `Decidable` instance
+    (and a template of proof or AI-assisted proof),
   - explain what `DecidableEq` and `LawfulBEq` provide,
   - use your own type for hash map keys (`Hashable`).
 
@@ -1208,7 +1202,7 @@ instance : Hashable Number := {
 /-!
 ## Defaults and Existence
 
-⏱️ ~10 min. Learning outcomes:
+⏱️ ~5 min. Learning outcomes:
 
   - provide a default value with an `Inhabited` instance,
   - explain why getting a value out of `Nonempty` requires classical logic.
@@ -1277,7 +1271,7 @@ The converse holds only classically:
 /-!
 ## Comparison and Inequalities
 
-⏱️ ~25 min. Learning outcomes:
+⏱️ ~20 min. Learning outcomes:
 
   - define an `Ord` instance and write generic algorithms with it (sorting),
   - tell `compare` from the propositions `≤` and `<` (`LE`, `LT`),
@@ -1407,7 +1401,7 @@ Inequalities as propositions rely on `LE` and `LT` instead:
 /-!
 ---
 
-No semantics is attached to `LT` and `LE`. The type class which states
+No semantics is attached to the relative roles of `LT` and `LE`. The type class which states
 that `<` and `≤` have the usual relationship is `Std.LawfulOrderLT`:
 -/
 
@@ -1468,7 +1462,7 @@ instance : Std.LawfulOrderLT Number := {
 ### Order type classes
 
 More (optional) semantics may be attached to `<` and `≤`,
-for example with the `Preorder` and `LinearOrder` type classes.
+for example with the `Preorder`, `PartialOrder` and `LinearOrder` type classes.
 
 ---
 -/
@@ -1493,6 +1487,26 @@ for example with the `Preorder` and `LinearOrder` type classes.
 ---
 -/
 
+#print PartialOrder
+-- class PartialOrder.{u_2} (α : Type u_2) : Type u_2
+-- number of parameters: 1
+-- parents:
+--   PartialOrder.toPreorder : Preorder α
+-- fields:
+--   LE.le : α → α → Prop
+--   LT.lt : α → α → Prop :=
+--     fun a b => a ≤ b ∧ ¬b ≤ a
+--   Preorder.le_refl : ∀ (a : α), a ≤ a
+--   Preorder.le_trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+--   Preorder.lt_iff_le_not_ge : ∀ (a b : α), a < b ↔ a ≤ b ∧ ¬b ≤ a := by
+--     intros; rfl
+--   PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
+--- ...
+
+/-!
+---
+-/
+
 #print LinearOrder
 -- class LinearOrder.{u_2} (α : Type u_2) : Type u_2
 -- number of parameters: 1
@@ -1502,15 +1516,9 @@ for example with the `Preorder` and `LinearOrder` type classes.
 --   LinearOrder.toMax : Max α
 --   LinearOrder.toOrd : Ord α
 -- fields:
---   ...
---   PartialOrder.le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b
---   ...
 --   LinearOrder.le_total : ∀ (a b : α), a ≤ b ∨ b ≤ a
 --   LinearOrder.toDecidableLE : DecidableLE α
 --   ...
--- field notation resolution order:
---   LinearOrder, PartialOrder, Min, Max, Ord, Preorder, LE, LT
-
 /-!
 ---
 
