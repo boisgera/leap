@@ -1564,7 +1564,7 @@ instance : Ord Number :=
 /-!
 ## Coercions
 
-⏱️ ~30 min. Learning outcomes:
+⏱️ ~15 min. Learning outcomes:
 
   - define implicit coercions between types,
   - spot where Lean inserts coercions,
@@ -1893,7 +1893,7 @@ def affine : Affine := { a := 2, b := 1 }
 /-!
 ## Arithmetic
 
-⏱️ ~15 min. Learning outcomes:
+⏱️ ~10 min. Learning outcomes:
 
   - explain what `a + b`, `a * b`, etc. stand for,
   - define `Add` and `Mul` instances for your own type.
@@ -2066,7 +2066,7 @@ Conversely, an instance of `Zero` (resp. `One`) provides the literal `0`
 /-!
 ## Algebraic Structures
 
-⏱️ ~15 min. Learning outcomes:
+⏱️ ~10 min. Learning outcomes:
 
   - declare that your type is a mathematical structure,
     with the proofs of its laws,
@@ -2146,18 +2146,19 @@ Many mathematical structures are type classes:
 /-!
 ## Monads
 
-⏱️ ~20 min. Learning outcomes:
+⏱️ ~15 min. Learning outcomes:
 
-  - explain that `Monad` is a type class for *type constructors*
+  - explain that `Monad` is a type class for *generic types*
     (`IO`, `Option`, `List`, etc.),
   - define a `Monad` instance from `pure` and `bind`,
-  - use `do` notation with lists.
+  - use `do` notation with options and lists.
 
 [↩ Contents](#contents)
 
 ---
 
-`Monad` is a type class for type constructor `Type u → Type v`,
+`Monad` is a type class for generic types
+(functions `Type u → Type v` such as `Option`, `List` or `IO`),
 whose main fields are `pure` and `bind`:
 -/
 
@@ -2175,27 +2176,99 @@ whose main fields are `pure` and `bind`:
 /-!
 ---
 
+### `Option` is a monad
+
+Lean already declares that `Option` is a monad, but let's do it ourselves
+(in a namespace, with a higher priority):
+
+  - `pure a` is `some a`,
+  - `bind a? f` stops if `a?` is `none`, and otherwise passes
+  the value `a` in `some a` to `f`.
+
+---
+-/
+
+namespace MyOption
+
+def optionBind {α β : Type u}
+    (a? : Option α) (f : α → Option β) : Option β :=
+  match a? with
+  | none => none
+  | some a => f a
+
+scoped instance (priority := high) : Monad Option := {
+  pure := fun a => some a
+  bind := optionBind
+}
+
+/-!
+---
+
+A computation that may fail:
+-/
+
+def div? (m n : Nat) : Option Nat :=
+  if n == 0 then none else some (m / n)
+
+#eval div? 12 4
+-- some 3
+
+#eval div? 12 0
+-- none
+
+/-!
+---
+
+`do` notation then chains computations that may fail,
+and stops at the first failure:
+-/
+
+def calc? (a b c : Nat) : Option Nat := do
+  let x ← div? a b
+  let y ← div? x c
+  return x + y
+
+#eval calc? 12 2 3
+-- some 8
+
+/-!
+---
+
+A division by zero, at any step, makes the whole computation fail:
+-/
+
+#eval calc? 12 0 3
+-- none
+
+#eval calc? 12 2 0
+-- none
+
+end MyOption
+
+/-!
+---
+
 ### `List` is a monad
 
 Mathlib already declares that `List` is a monad, but let's do it ourselves
 (in a namespace, with a higher priority):
 
   - `pure a` is the list `[a]`,
-  - `bind as f` applies `f` to every element of `as` and concatenates the results
-  ("all the combinations").
+  - `bind as f` applies `f` to every element of `as` and concatenates the results.
+
 
 ---
 -/
 
 namespace MyList
 
-def listBind {α β : Type u}
+def flatMap {α β : Type u}
     (as : List α) (f : α → List β) : List β :=
   match as with
   | [] => []
-  | a :: as => f a ++ listBind as f
+  | a :: as => f a ++ flatMap as f
 
-#eval listBind [1, 2, 3] (fun x => [x, 10 * x])
+#eval flatMap [1, 2, 3] (fun x => [x, 10 * x])
 -- [1, 10, 2, 20, 3, 30]
 
 /-!
@@ -2204,7 +2277,7 @@ def listBind {α β : Type u}
 
 scoped instance (priority := high) : Monad List := {
   pure := fun a => [a]
-  bind := listBind
+  bind := flatMap
 }
 
 /-!
@@ -2259,8 +2332,20 @@ end MyList
 --     (α : outParam (Type v)) : ...
 -- ...
 -- fields:
---   ForIn.forIn : {β : Type u₁} → ρ → β → (α → β → m (ForInStep β)) → m β
+--   ForIn.forIn : {β : Type u₁} →
+--     ρ → β → (α → β → m (ForInStep β)) → m β
 -- ...
+
+/-!
+---
+-/
+
+#print ForInStep
+-- inductive ForInStep.{u} : Type u → Type u
+-- number of parameters: 1
+-- constructors:
+-- ForInStep.done : {α : Type u} → α → ForInStep α
+-- ForInStep.yield : {α : Type u} → α → ForInStep α
 
 /-!
 `forIn xs init f` applies `f` to each element `x` and to the loop state `b`:
