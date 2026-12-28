@@ -22,19 +22,20 @@ a code { color: inherit; }
 1. [Polymorphism](#polymorphism) · 15'
 2. [Ad Hoc Polymorphism](#ad-hoc-polymorphism) · 15'
 
-**Common Type Classes** (2 h 45'):
+**Common Type Classes** (2 h 30'):
 
 3. [String Representations](#string-representations) · 20'
 4. [Equality](#equality) · 20'
 5. [Defaults and Existence](#defaults-and-existence) · 5'
 6. [Comparison and Inequalities](#comparison-and-inequalities) · 20'
-7. [Coercions](#coercions) · 30'
-8. [Arithmetic](#arithmetic) · 15'
-9. [Algebraic Structures](#algebraic-structures) · 15'
-10. [Monads](#monads) · 20'
-11. [Iteration](#iteration) · 20'
+7. [Deriving Instances](#deriving-instances) · 15'
+8. [Coercions](#coercions) · 15'
+9. [Arithmetic](#arithmetic) · 10'
+10. [Algebraic Structures](#algebraic-structures) · 10'
+11. [Monads](#monads) · 15'
+12. [Iteration](#iteration) · 20'
 
-⏱️ Total: ~3 h 15 min
+⏱️ Total: ~3 h
 
 ## Polymorphism
 
@@ -424,7 +425,7 @@ end Sandbox
 
 <!-- _class: title -->
 
-⏱️ ~2 h 45 min
+⏱️ ~2 h 30 min
 
 [↩ Contents](#contents)
 
@@ -1550,6 +1551,225 @@ instance : Ord Number :=
   Std.FactoryInstances.instOrdOfDecidableLE
 ```
 
+## Deriving Instances
+
+⏱️ ~15 min. Learning outcomes:
+
+  - let Lean generate instances with `deriving`,
+  - know which type classes can be derived, and how the derived instances behave,
+  - recognize when deriving fails or is not what you want.
+
+[↩ Contents](#contents)
+
+---
+
+Writing `Repr`, `BEq`, `Hashable` or `Ord` instances by hand is
+tedious and follows always the same pattern. Lean can write them for you:
+
+```lean4
+namespace Deriving
+
+inductive Shape where
+  | circle (r : Nat)
+  | rect (w h : Nat)
+  deriving Repr, BEq, Hashable, Ord, Inhabited
+```
+
+---
+
+```lean4
+#eval Shape.rect 2 3
+-- Deriving.Shape.rect 2 3
+
+#eval Shape.circle 1 == Shape.circle 1
+-- true
+
+#eval compare (Shape.circle 5) (Shape.rect 1 1)
+-- Ordering.lt
+
+#eval (default : Shape)
+-- Deriving.Shape.circle 0
+```
+
+---
+
+It works with structures too:
+
+```lean4
+structure Point where
+  x : Int
+  y : Int
+  deriving Repr, BEq, Ord
+
+#eval ({ x := 1, y := 2 } : Point)
+-- { x := 1, y := 2 }
+
+#eval compare (Point.mk 1 5) (Point.mk 2 0)
+-- Ordering.lt
+```
+
+---
+
+An instance can also be derived after the type is declared,
+even in another file:
+
+```lean4
+inductive Suit where
+  | clubs | diamonds | hearts | spades
+
+deriving instance Repr, DecidableEq for Suit
+
+#eval Suit.hearts
+-- Deriving.Suit.hearts
+
+#eval decide (Suit.hearts = Suit.spades)
+-- false
+```
+
+---
+
+### Which type classes?
+
+<style scoped>
+section { font-size: 24px; }
+</style>
+
+| Type class    | Derived behavior                                    |
+|---------------|-----------------------------------------------------|
+| `Repr`        | constructor name, then the fields' `repr`           |
+| `BEq`         | same constructor, fields pairwise `==`              |
+| `DecidableEq` | same, but decides `=`                               |
+| `Hashable`    | mixes the constructor and the fields' hashes        |
+| `Ord`         | constructors in declaration order, then fields      |
+| `Inhabited`   | first constructor with inhabited fields             |
+| `Nonempty`    | same, as a proposition                              |
+
+---
+
+A few others: `ReflBEq`, `LawfulBEq`, `TypeName`,
+`Lean.ToJson`, `Lean.FromJson` in Lean;
+`Countable`, `Encodable` in Mathlib.
+
+But most type classes have no deriving handler:
+
+```lean4
+/--
+error: No deriving handlers have been implemented for class `ToString`
+-/
+#guard_msgs in
+inductive Coin where
+  | heads | tails
+  deriving ToString
+```
+
+---
+
+### Under the hood
+
+<style scoped>
+section { font-size: 24px; }
+</style>
+
+`deriving` generates ordinary code; for `Ord Shape`, roughly:
+
+```lean
+def ord : Shape → Shape → Ordering
+  | .circle a, .circle b => compare a b
+  | .circle _, _ => .lt
+  | _, .circle _ => .gt
+  | .rect a₁ a₂, .rect b₁ b₂ =>
+    (compare a₁ b₁).then (compare a₂ b₂)
+
+instance : Ord Shape := ⟨ord⟩
+```
+
+<!-- See the generated code with `set_option trace.Elab.Deriving.ord true in`. -->
+
+---
+
+### Generic types
+
+For a generic type, the derived instance requires an instance
+for the type parameter:
+
+```lean4
+inductive Tree (α : Type) where
+  | leaf
+  | node (l : Tree α) (v : α) (r : Tree α)
+  deriving Repr
+
+#check @instReprTree
+-- @instReprTree : {α : Type} → [Repr α] → Repr (Tree α)
+
+#eval Tree.node .leaf 3 .leaf
+-- Deriving.Tree.node (Deriving.Tree.leaf) 3 (Deriving.Tree.leaf)
+```
+
+---
+
+### Limitations
+
+Deriving needs instances for the types of all the fields;
+for example, functions can't be compared:
+
+```lean4
+/-- error: failed to synthesize instance of type class
+  BEq (ℕ → ℕ) -/
+#guard_msgs (substring := true) in
+structure Counter where
+  step : Nat → Nat
+  deriving BEq
+```
+
+---
+
+The derived instance is *structural*, which is not always what you mean.
+For example, fractions:
+
+```lean4
+structure Frac where
+  num : Int
+  den : Nat
+  deriving BEq
+
+#eval Frac.mk 1 2 == Frac.mk 2 4
+-- false
+```
+
+Same for `Ord`: it follows the order of the constructors.
+
+---
+
+A derived `BEq` is not known to be lawful:
+
+```lean4
+/-- error: failed to synthesize -/
+#guard_msgs (substring := true) in
+#synth LawfulBEq Frac
+```
+
+Fix: also derive `ReflBEq, LawfulBEq`, or derive `DecidableEq` instead.
+
+```lean4
+end Deriving
+```
+
+---
+
+### 🐍 Comparison with Python
+
+Python's `@dataclass` generates special methods in a similar way:
+
+<style scoped>
+section { font-size: 24px; }
+</style>
+
+| Python                                    | Lean                  |
+|-------------------------------------------|-----------------------|
+| `@dataclass`: `__repr__`, `__eq__`        | `deriving Repr, BEq`  |
+| `@dataclass(order=True)`: `__lt__`, …     | `deriving Ord`        |
+| `@dataclass(frozen=True)`: `__hash__`     | `deriving Hashable`   |
+
 ## Coercions
 
 ⏱️ ~15 min. Learning outcomes:
@@ -2367,9 +2587,6 @@ structure Nats where
 instance : Std.Stream Nats Nat := {
   next? := fun s => some (s.next, { next := s.next + 1 })
 }
-
-#eval (Std.Stream.next? (Nats.mk 0)).map (·.1)
--- some 0
 ```
 
 ---
