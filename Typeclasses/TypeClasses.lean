@@ -531,13 +531,6 @@ def can_do (α : Type u) [ToString α] : ToString (List α) :=
 /-!
 ---
 
-TODO: Role(s), analysis of the signature, all associated definitions
-(`Std.Format`, `reprPrec`, `repr`, `Std.Format.pretty`).
-Define for `Number`, then for `OptionNat` to show the need to manage
-precedence; demo of features (user side) with lists and `pretty`.
-
----
-
 ### `Repr`
 
 `Repr` also represents terms as strings, but indirectly:
