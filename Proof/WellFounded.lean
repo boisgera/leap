@@ -101,17 +101,16 @@ r a b → ¬r b a for every a and b) to be well-founded, since when `r x y` and
 -- constructor:
 --   Std.Asymm.mk.{u} {α : Sort u} {r : α → α → Prop} (asymm : ∀ (a b : α), r a b → ¬r b a) : Std.Asymm r
 
-/-! Borked state, consider again -/
-example {α} (r : α → α → Prop) {x y : α} (rxy : r x y) (ryx : r y x) : ¬Acc r x := by
+#check Acc.intro
+-- Acc.intro.{u} {α : Sort u} {r : α → α → Prop}
+-- (x : α) (h : ∀ (y : α), r y x → Acc r y) : Acc r x
+
+theorem not_acc_of_rel_of_rel {α} (r : α → α → Prop) {x y : α}
+    (rxy : r x y) (ryx : r y x) : ¬Acc r x := by
   intro acc_rx
   match acc_rx with
-  | Acc.intro z hz =>
-    specialize hz y
-    specialize hz ryx
-    match hz with
-    | Acc.intro u hu =>
-      specialize hu x
-      sorry
+  | Acc.intro _ hx =>
+    exact not_acc_of_rel_of_rel r ryx rxy (hx y ryx : Acc r y)
 
 /-!
 And transitivity does not matter since Acc is the same for r and its
