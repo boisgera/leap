@@ -48,7 +48,7 @@ The main ones:
 
 ---
 
-### Implementation
+### ⚙️ Implementation
 
 In Lean's `Prelude`, the operators are defined with `Bool.rec`,
 the **recursor** of `Bool`:
@@ -69,6 +69,28 @@ the **recursor** of `Bool`:
 
 ---
 
+The signature of `Bool.rec`:
+
+
+```lean4
+#check @Bool.rec
+-- @Bool.rec :
+--   {motive : Bool → Sort u_1} →
+--   motive false → motive true →
+--   (t : Bool) → motive t
+```
+
+
+Give a value for `false` and a value for `true`, get a value for any `t : Bool`.
+
+Here, the `motive` (the type of the result) is always `Bool`:
+
+```lean
+Bool → Bool → Bool → Bool
+```
+
+---
+
 `Bool.rec f t x` is "`f` if `x` is `false`, `t` if `x` is `true`":
 
 
@@ -85,7 +107,7 @@ So `x && y`, that is `Bool.rec false y x`, is
 
 ---
 
-### With Pattern Matching
+### 💡 With Pattern Matching
 
 The `Prelude` also has a more readable version of each operator:
 
