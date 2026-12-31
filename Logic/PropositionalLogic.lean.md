@@ -819,11 +819,11 @@ example {p : Prop} : ¬¬p → p :=
 Appendix
 ================================================================================
 
-## Appendix - Laws of Propositional Logic
+## Laws of Propositional Logic
 
 34 laws to prove, with explicit proof terms (no tactics)!
 
-📖 Source: [List of classically valid argument forms][wp-laws], Wikipedia.
+📖 Source: [Propositional logic][wp-laws], Wikipedia.
 
 [wp-laws]: https://en.wikipedia.org/wiki/Propositional_logic#List_of_classically_valid_argument_forms
 
@@ -839,7 +839,7 @@ Appendix
 🏛️ marks the laws whose proof uses the law of excluded middle `Classical.em`.
 The other ones are also valid in constructive logic.
 
-## Appendix - Rules of Inference
+## Rules of Inference
 
 <style scoped>
 section { font-size: 26px; }
@@ -1120,7 +1120,7 @@ theorem addition {p q : Prop} :
 ```
 
 
-## Appendix - Composition and De Morgan
+## Composition and De Morgan
 
 <style scoped>
 section { font-size: 30px; }
@@ -1274,7 +1274,7 @@ theorem de_morgan_2 {p q : Prop} :
 ```
 
 
-## Appendix - Algebraic Laws
+## Algebraic Laws
 
 <style scoped>
 section { font-size: 30px; }
@@ -1524,7 +1524,7 @@ theorem distribution_2 {p q r : Prop} :
 ```
 
 
-## Appendix - Implication and Equivalence
+## Implication and Equivalence
 
 <style scoped>
 section { font-size: 30px; }
@@ -1794,7 +1794,7 @@ theorem importation' {p q r : Prop} :
 ```
 
 
-## Appendix - Idempotence and Contradiction
+## Idempotence and Contradiction
 
 <style scoped>
 section { font-size: 30px; }
@@ -1938,10 +1938,3 @@ theorem explosion {p q : Prop} :
   fun hp_and_not_p =>
     absurd hp_and_not_p.left hp_and_not_p.right
 ```
-
-
-## Sources
-
-  - [Propositional logic (Wikipedia)](https://en.wikipedia.org/wiki/Propositional_logic)
-
-  - [Logic and Proof: Propositional Logic in Lean](https://leanprover-community.github.io/logic_and_proof/propositional_logic_in_lean.html)
