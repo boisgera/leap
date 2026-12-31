@@ -148,7 +148,7 @@ def loud (b : Bool) : Bool :=
 
 ---
 
-### Others
+### Secondary Operators
 
 - `a ⇨ b`: (Heyting) implication (`\himp`)
 
@@ -313,6 +313,113 @@ example {a b : Bool} :
   cases a <;> cases b <;> rfl
 ```
 
+
+## Are Booleans Enough?
+
+Could we represent every logical statement by a `Bool`?
+
+For concrete numbers, it works: a computation gives the answer.
+
+
+```lean4
+#eval Nat.Prime 11 && Nat.Prime 13 -- true
+#eval Nat.Prime 13 && Nat.Prime 15 -- false
+```
+
+
+(11, 13) is a pair of **twin primes**, (13, 15) is not.
+
+---
+
+### Bounded Search
+
+Is there a pair of twin primes between `m` and `m + k`?
+
+
+```lean4
+def twinPrimesIn (m k : Nat) : Bool :=
+  (List.range (k + 1)).any fun i =>
+    Nat.Prime (m + i) && Nat.Prime (m + i + 2)
+
+#eval twinPrimesIn 90 5  -- false
+#eval twinPrimesIn 90 20 -- true (101 and 103)
+```
+
+
+A finite number of checks: still a `Bool`.
+
+---
+
+### The Twin Prime Conjecture
+
+There are infinitely many twin primes: whatever the number `m`,
+there is a pair beyond it.
+
+
+```lean4
+def TwinPrimes : Prop :=
+  ∀ m, ∃ n ≥ m, Nat.Prime n ∧ Nat.Prime (n + 2)
+
+#check TwinPrimes
+-- TwinPrimes : Prop
+```
+
+
+Lean accepts the statement ... but nobody knows if it is true!
+
+---
+
+### No Evaluation
+
+```lean
+#eval TwinPrimes
+-- ❌ failed to synthesize
+--      Decidable TwinPrimes
+```
+
+Checking every `m`, and for each one searching among all the `n ≥ m`, would
+never end. Lean knows no algorithm to get `true` or `false`.
+
+---
+
+And a proposition is not a boolean:
+
+```lean
+def twinPrimes : Bool := TwinPrimes
+-- ❌ Type mismatch: `TwinPrimes` has type `Prop`
+--    but is expected to have type `Bool`
+```
+
+---
+
+### But We Can Reason About It!
+
+If there are infinitely many twin primes, there are infinitely many primes:
+
+
+```lean4
+theorem primes_of_twinPrimes :
+    TwinPrimes → ∀ m, ∃ n ≥ m, Nat.Prime n := by
+  intro h m
+  have ⟨n, n_ge_m, n_prime, _⟩ := h m
+  exact ⟨n, n_ge_m, n_prime⟩
+```
+
+
+We don't need to know whether `TwinPrimes` is true to prove this.
+
+---
+
+### `Bool` vs `Prop`
+
+| `Bool`                 | `Prop`                   |
+|------------------------|--------------------------|
+| a value                | a statement              |
+| computed               | proved (or disproved)    |
+| `true` or `false`      | maybe still unknown      |
+| `!`, `&&`, `\|\|`      | `¬`, `∧`, `∨`, `∀`, `∃`  |
+
+To represent statements and proofs *in general*, we need `Prop`.
 
 ## Boolean Algebras
 
