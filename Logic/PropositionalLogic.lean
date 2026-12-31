@@ -370,7 +370,23 @@ example {p : Prop} : False → p :=
   sorry
 ```
 
-💡 `False` has no constructor: how many cases are there to deal with?
+---
+
+### 💡 New syntax: `nomatch`
+
+`False` has no constructor: if `h : False`, a `match` on `h` has no case to
+deal with. But a `match` without any case is a syntax error in Lean:
+
+```lean
+match h with
+-- ❌ expected '|'
+```
+
+Use `nomatch` instead: it produces a term of any type.
+
+```lean
+nomatch h
+```
 
 ---
 
