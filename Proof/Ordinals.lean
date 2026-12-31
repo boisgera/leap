@@ -77,10 +77,14 @@ decreasing_by
   · exact Prod.Lex.left _ _ (.sup _ _)   -- m shrinks
 
 #check Tree.le.induct
--- Brouwer.Tree.le.induct (motive : Tree → Tree → Prop) (case1 : ∀ (n : Tree), motive Tree.zero n)
---   (case2 : ∀ (n : Tree), motive n.succ Tree.zero) (case3 : ∀ (m n : Tree), motive m n → motive m.succ n.succ)
---   (case4 : ∀ (m : Tree) (ns : ℕ → Tree), (∀ (i : ℕ), motive m.succ (ns i)) → motive m.succ (Tree.sup ns))
---   (case5 : ∀ (ms : ℕ → Tree) (n : Tree), (∀ (i : ℕ), motive (ms i) n) → motive (Tree.sup ms) n) (m n : Tree) :
+-- Brouwer.Tree.le.induct (motive : Tree → Tree → Prop)
+--   (case1 : ∀ (n : Tree), motive Tree.zero n)
+--   (case2 : ∀ (n : Tree), motive n.succ Tree.zero)
+--   (case3 : ∀ (m n : Tree), motive m n → motive m.succ n.succ)
+--   (case4 : ∀ (m : Tree) (ns : ℕ → Tree), (∀ (i : ℕ), motive m.succ (ns i)) →
+--     motive m.succ (Tree.sup ns))
+--   (case5 : ∀ (ms : ℕ → Tree) (n : Tree), (∀ (i : ℕ), motive (ms i) n) →
+--     motive (Tree.sup ms) n) (m n : Tree) :
 --   motive m n
 
 def Tree.lt (m n : Tree) : Prop := Tree.le m.succ n
