@@ -1,67 +1,40 @@
-
-```lean4
 import Mathlib
-```
 
+/-!
 <!-- frontmatter: frontmatter.yaml -->
 
 
 Boolean Logic
 ================================================================================
+-/
 
----
-
-TODO:
-
-  - Bool def, false, true
-
-  - main : not, and, or, not: def, operator syntax
-
-  - secondary : xor, "imp" (as ≤), "iff" (as ==)
-
-  - BooleanAlgebra, new syntax for everytin' (inc. ⇨), properties, noooooiice.
-
-  - `Set` α instance of BooleanAlgebra?
-
-  - theorems, tautologies?
-
----
-
-Advanced/interesting:
-
-  - derive and and or from not and ⇨
-
-  - derive everything from NAND or NOR.
-
-  - work on several theorems / tautologies.
-
-
+/-!
 ## Booleans
+-/
 
-```lean4
 #print Bool
 -- inductive Bool : Type
 -- number of parameters: 0
 -- constructors:
 -- Bool.false : Bool
 -- Bool.true : Bool
-```
 
+/-!
 
 ## Boolean operators
 
 The main ones:
 
+-/
 
-```lean4
 #check Bool.not -- !
 -- Bool.not (x : Bool) : Bool
 #check Bool.and -- &&
 -- Bool.and (x y : Bool) : Bool
 #check Bool.or -- ||
 -- Bool.or (x y : Bool) : Bool
-```
 
+/-!
 
 ---
 
@@ -93,44 +66,177 @@ The main ones:
 | `true`  | `true`  | `true`  | `true`  | `false`  |
 
 
+## Derived Operators
+
+`!` and `&&` are enough to define all the other operators:
+
+| Operator   | Definition                |
+|------------|---------------------------|
+| `a \|\| b` | `!(!a && !b)`             |
+| `a ⇨ b`    | `!(a && !b)`              |
+| `a ⇔ b`    | `(a ⇨ b) && (b ⇨ a)`      |
+| `a ^^ b`   | `(a \|\| b) && !(a && b)` |
+
+---
+
+### Or
+
+"`a` or `b`" means "`a` and `b` are not both false":
+
+| `a`     | `b`     | `!a && !b` | `a \|\| b` |
+|---------|---------|------------|------------|
+| `false` | `false` | `true`     | `false`    |
+| `false` | `true`  | `false`    | `true`     |
+| `true`  | `false` | `false`    | `true`     |
+| `true`  | `true`  | `false`    | `true`     |
+
+This is one of **De Morgan's laws**.
+
+---
+
+Lean can check the truth table for us: consider every value of `a` and `b`,
+then compute.
+
+-/
+
+example {a b : Bool} : (a || b) = !(!a && !b) := by
+  cases a
+  · cases b
+    · rfl -- a = false, b = false
+    · rfl -- a = false, b = true
+  · cases b
+    · rfl -- a = true, b = false
+    · rfl -- a = true, b = true
+
+/-!
+
+---
+
+`tac₁ <;> tac₂` runs `tac₂` on every goal produced by `tac₁`:
+
+-/
+
+example {a b : Bool} : (a || b) = !(!a && !b) := by
+  cases a <;> cases b <;> rfl
+
+/-!
+
+---
+
+### Implication
+
+"`a` implies `b`" means "we never have `a` without `b`":
+
+-/
+
+example {a b : Bool} : (a ⇨ b) = !(a && !b) := by
+  cases a <;> cases b <;> rfl
+
+/-!
+
+---
+
+### Bi-implication
+
+Implication, both ways:
+
+-/
+
+open scoped symmDiff -- enables the ⇔ notation
+
+example {a b : Bool} : (a ⇔ b) = ((a ⇨ b) && (b ⇨ a)) := by
+  cases a <;> cases b <;> rfl
+
+example {a b : Bool} :
+    (a ⇔ b) = (!(a && !b) && !(b && !a)) := by
+  cases a <;> cases b <;> rfl
+
+/-!
+
+---
+
+### Exclusive Or
+
+One or the other, but not both:
+
+-/
+
+example {a b : Bool} : (a ^^ b) = ((a || b) && !(a && b)) := by
+  cases a <;> cases b <;> rfl
+
+example {a b : Bool} :
+    (a ^^ b) = (!(!a && !b) && !(a && b)) := by
+  cases a <;> cases b <;> rfl
+
+/-!
+
+---
+
+### Even Fewer Operators?
+
+`!` and `&&` can themselves be derived from a single operator, "not and":
+
+-/
+
+def nand (a b : Bool) : Bool := !(a && b)
+
+/-!
+
+So `nand` alone is enough to define all the operators!
+
+---
+
+-/
+
+example {a : Bool} : (!a) = nand a a := by
+  cases a <;> rfl
+
+example {a b : Bool} :
+    (a && b) = nand (nand a b) (nand a b) := by
+  cases a <;> cases b <;> rfl
+
+/-!
+
 ## Boolean Algebras
 
 The booleans form a boolean algebra: `Bool` has an instance of the
 `BooleanAlgebra` type class:
 
+-/
 
-```lean4
 #check BooleanAlgebra
 -- BooleanAlgebra.{u} (α : Type u) : Type u
-```
 
-```lean4
+/-!
+-/
+
 #check (inferInstance : BooleanAlgebra Bool)
 -- inferInstance : BooleanAlgebra Bool
-```
 
+/-!
 ---
 
 For any type `α`, the type of sets of elements of `α` is also a boolean algebra.
+-/
 
-```lean4
 universe u in
 #check fun (α : Type u) =>
   (inferInstance : BooleanAlgebra (Set α))
 -- fun α => inferInstance :
 --   (α : Type u) → BooleanAlgebra (Set α)
-```
 
+
+/-!
 
 ---
 
 ### About `BooleanAlgebra` [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQODEYUwAdvAEIQToCmSJAgugOY1ZRJA)
 
+-/
 
-```lean4
 #print BooleanAlgebra
-```
 
+/-!
 
 Provides a bunch of new constructs, operator syntax and propositions.
 
@@ -168,15 +274,17 @@ PartialOrder.le_antisymm :
 
 ### Examples
 
+-/
 
-```lean4
+
 #eval false ≤ true -- true
 #eval false < true -- true
 
 example : false ≤ false :=
   Preorder.le_refl false
-```
 
+
+/-!
 ---
 
 ### (Semi-)Lattice
@@ -228,8 +336,8 @@ For the booleans:
 ---
 #### Examples
 
+-/
 
-```lean4
 #eval false ⊔ false -- false
 #eval false ⊔ true  -- true
 #eval true ⊔ false  -- true
@@ -239,8 +347,8 @@ For the booleans:
 #eval false ⊓ true  -- false
 #eval true ⊓ false  -- false
 #eval true ⊓ true   -- true
-```
 
+/-!
 
 ---
 
@@ -265,24 +373,29 @@ Bot.bot : α
 
 ---
 
+-/
 
-```lean4
 #eval falseᶜ        -- true. Type \, ^ and c to get ᶜ
 #eval false \ true  -- false
 #eval true ⇨ true   -- true. Type \himp to get ⇨ (Heything implication)
 #eval (⊤ : Bool)    -- true. Type \top to get ⊤
 #eval (⊥ : Bool)    -- false. Type \bot to get ⊥.
-```
 
+
+/-!
 ---
 
 Note that by definition, the Heyting implication works as expected for booleans:
 
+-/
 
-```lean4
+
 example {a b : Bool} : a ⇨ b = (b || !a) := by rfl
-```
 
+
+
+
+/-!
 ---
 
 ### Boolean Algebra
@@ -304,8 +417,8 @@ BooleanAlgebra.himp_eq : ∀ (x y : α), x ⇨ y = y ⊔ xᶜ := by
 
 ### Examples
 
+-/
 
-```lean4
 example : (false && !false) ≤ false :=
   BooleanAlgebra.inf_compl_le_bot false
 example : true ≤ (false || !false) :=
@@ -314,8 +427,8 @@ example : false ≤ true :=
   BooleanAlgebra.le_top false
 example : false ≤ true :=
   BooleanAlgebra.bot_le true
-```
 
+/-!
 
 ---
 
@@ -355,8 +468,9 @@ theorem Bool.true_band_false_eq_false : (true && false) = false :=
 
 #### 🔓 Solution [▶️](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMBQO0Cm0BIcMUArgQPrAB2AZtQ0ugM43o0vsFwBcZSn0DJRHB4c4gEyJxrSfwC8OOHABCECFyR0AgugDmBLFCQA6ekwDGEcOmpdqWCPHJU8hYqQmcarmheY5PkFvaSEqODFQxWU1DS1dAyMTUycYez4ACj9I2V4ASndUIigScP9GQN5qAgBHKvly3NCFPPklFQAFJFhgVgB5KAATAihTB20YYDYATxBSWJVs4Wag%2FLhFtr5Nv1pK7wyG7ZUVA4ddgO8ikrL1TVNd7SGjmvrouGWIgDIvrfXW6Idcp7JgHOpHIA)
 
+-/
 
-```lean4
+
 theorem true_inf_false_le_false : true ⊓ false ≤ false :=
   BooleanAlgebra.inf_compl_le_bot true
 
@@ -372,4 +486,3 @@ theorem true_inf_false_eq_false : true ⊓ false = false :=
 
 theorem Bool.true_and_false_eq_false : (true && false) = false :=
   true_inf_false_eq_false
-```
