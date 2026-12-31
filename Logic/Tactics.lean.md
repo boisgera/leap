@@ -584,6 +584,259 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     · exact .inr ⟨hq, hr⟩
 ```
 
+## Propositional Logic, Revisited
+
+Many proofs of the propositional logic slides get simpler with tactics.
+
+Let's do some of them again!
+
+---
+
+### `left` and `right`
+
+When the goal is `a ∨ b`, choose the side that you want to prove:
+
+  - `left` is `apply Or.inl`,
+
+  - `right` is `apply Or.inr`.
+
+---
+
+
+```lean4
+example {p q : Prop} : p ∨ q → q ∨ p := by
+  intro hp_or_q
+  cases hp_or_q with
+  | inl hp =>
+    right
+    exact hp
+  | inr hq =>
+    left
+    exact hq
+```
+
+
+---
+
+### `intro`, `apply` and `assumption`
+
+`intro` can name several assumptions at once:
+
+
+```lean4
+example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
+  intro hr_of_p_and_q hp hq
+  apply hr_of_p_and_q -- new goal: p ∧ q
+  constructor
+  · exact hp
+  · exact hq
+```
+
+
+---
+
+If the goal is already among the assumptions, `assumption` finds it for you.
+You don't even need to know its name:
+
+
+```lean4
+example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
+  intro hr_of_p_and_q hp hq
+  apply hr_of_p_and_q
+  constructor
+  · assumption
+  · assumption
+```
+
+
+---
+
+### Prove a negation: `intro`
+
+`¬p` is defined as `p → False`: to prove it, assume `p` with `intro`,
+then prove `False`.
+
+
+```lean4
+example {p : Prop} : ¬(p ∧ ¬p) := by
+  intro hp_and_not_p
+  sorry
+```
+
+
+---
+
+```lean4
+p : Prop
+hp_and_not_p : p ∧ ¬p
+⊢ False
+```
+
+`rintro` can also destructure the assumption on the fly:
+
+
+```lean4
+example {p : Prop} : ¬(p ∧ ¬p) := by
+  rintro ⟨hp, hnot_p⟩
+  exact hnot_p hp
+```
+
+
+---
+
+### Use a negation: `apply`
+
+If the goal is `False` and `hnot_p : ¬p`, then `apply hnot_p` changes
+the goal to `p`:
+
+
+```lean4
+example {p : Prop} : ¬(p ∧ ¬p) := by
+  rintro ⟨hp, hnot_p⟩
+  apply hnot_p -- new goal: p
+  exact hp
+```
+
+
+---
+
+### 🧩 Double negation introduction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLzwBGAngFDzwDOOWWLQA)
+
+Prove with `intro`, `apply` and `exact`:
+
+```lean
+example {p : Prop} : p → ¬¬p := by
+  sorry
+```
+
+---
+
+### 🔓
+
+`¬¬p` is `¬p → False`, so we can also introduce `hnot_p`:
+
+
+```lean4
+example {p : Prop} : p → ¬¬p := by
+  intro hp hnot_p
+  apply hnot_p
+  exact hp
+```
+
+
+---
+
+### 🧩 Contraposition [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKgSYRoCU81ZANetY1HRgLzwBGAngCh48AM75cuQUA%3D)
+
+Prove with the same tactics:
+
+```lean
+example {p q : Prop} : (p → q) → (¬q → ¬p) := by
+  sorry
+```
+
+---
+
+### 🔓
+
+We work *backwards*, from the goal to the assumptions:
+
+
+```lean4
+example {p q : Prop} : (p → q) → (¬q → ¬p) := by
+  intro hq_of_p hnot_q hp
+  apply hnot_q  -- new goal: q
+  apply hq_of_p -- new goal: p
+  exact hp
+```
+
+
+---
+
+### `exfalso`
+
+From falsehood, anything follows: whatever the goal is, `exfalso` replaces it
+with `False`.
+
+
+```lean4
+example {p q : Prop} (hp : p) (hnot_p : ¬p) : q := by
+  exfalso -- new goal: False
+  apply hnot_p
+  exact hp
+```
+
+
+---
+
+### `contradiction`
+
+It closes any goal when the assumptions are obviously contradictory:
+
+
+```lean4
+example {p q : Prop} (hp : p) (hnot_p : ¬p) : q := by
+  contradiction
+
+example {p : Prop} : False → p := by
+  intro hf
+  contradiction
+```
+
+
+---
+
+### `by_cases`
+
+The law of excluded middle, as a tactic: `by_cases hp : p` creates two subgoals,
+one with `hp : p`, the other with `hp : ¬p`.
+
+---
+
+### 🧩 Double negation elimination [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADXEqBJhPCqgLzwBGAngFDzwDOOWWLQA)
+
+Prove with `by_cases`:
+
+```lean
+example {p : Prop} : ¬¬p → p := by
+  sorry
+```
+
+---
+
+### 🔓
+
+
+```lean4
+example {p : Prop} : ¬¬p → p := by
+  intro hnot_not_p
+  by_cases hp : p
+  · exact hp
+  · contradiction -- hp : ¬p and hnot_not_p : ¬¬p
+```
+
+
+---
+
+### Prove a goal
+
+| Goal           | Tactic                     |
+|----------------|----------------------------|
+| `p → q`, `¬p`  | `intro`, `rintro`          |
+| `p ∧ q`, `p ↔ q` | `constructor`            |
+| `p ∨ q`        | `left`, `right`            |
+| anything       | `exact`, `apply`, `assumption` |
+
+---
+
+### Use an assumption `h`
+
+| Assumption     | Tactic                     |
+|----------------|----------------------------|
+| `p → q`, `¬p`  | `apply h`                  |
+| `p ∧ q`, `p ∨ q` | `cases h`, `rcases h`    |
+| `False`        | `contradiction`, `cases h` |
+
 ## Appendix - De Morgan's laws
 
 Two implications between `¬ (p ∨ q)` and `¬ p ∧ ¬ q`, proven with tactics:
@@ -591,37 +844,24 @@ Two implications between `¬ (p ∨ q)` and `¬ p ∧ ¬ q`, proven with tactics
 ```lean4
 theorem de_morgan_2' {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q := by
   intro hnot_p_or_q
-  apply And.intro
-  . rw [Not] at *
-    intro hp
+  constructor
+  · intro hp
     apply hnot_p_or_q
-    apply Or.inl
+    left
     exact hp
-  . rw [Not] at *
-    intro hq
+  · intro hq
     apply hnot_p_or_q
-    apply Or.inr
+    right
     exact hq
 ```
 
 ---
 
 ```lean4
-theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q)  := by
-  intro hnot_p_and_not_q
-  have hnot_p := hnot_p_and_not_q.1
-  have hnot_q := hnot_p_and_not_q.2
-  have hp_or_not_p := Classical.em p
-  cases hp_or_not_p with
-  | inl hp =>
-    have false := hnot_p hp
-    apply false.elim
-  | inr hnot_p' =>
-    repeat rw [Not] at *
-    intro hp_or_q
-    cases hp_or_q with
-    | inl hp => exact hnot_p hp
-    | inr hq => exact hnot_q hq
+theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q) := by
+  rintro ⟨hnot_p, hnot_q⟩ (hp | hq)
+  · exact hnot_p hp
+  · exact hnot_q hq
 
 #print de_morgan_1
 ```
