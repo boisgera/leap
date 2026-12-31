@@ -382,6 +382,8 @@ match h with
 -- ❌ expected '|'
 ```
 
+---
+
 Use `nomatch` instead: it produces a term of any type.
 
 ```lean
@@ -652,6 +654,21 @@ example : False → 0 = 1 :=
   False.elim
 
 /-!
+
+---
+
+We have already seen another way to do it, with `nomatch`:
+
+-/
+
+example : False → 0 = 1 :=
+  fun hf => nomatch hf
+
+/-!
+
+Both do the same thing: from `hf : False`, `False.elim hf` and `nomatch hf`
+produce a term of any type.
+
 ---
 ### Negation
 
