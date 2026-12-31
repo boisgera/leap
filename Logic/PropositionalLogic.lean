@@ -814,9 +814,7 @@ example {p : Prop} : ¬¬p → p :=
   match (Classical.em p) with
   | Or.inl hp => fun _ => hp
   | Or.inr hnot_p =>
-      fun hnot_not_p =>
-        have false := hnot_not_p hnot_p
-        false.elim
+      fun hnot_not_p => absurd hnot_p hnot_not_p
 
 /-!
 ---
