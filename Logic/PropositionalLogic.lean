@@ -9,17 +9,14 @@ Propositional Logic
 /-!
 ## Propositions as types
 
-In Lean, propositions are very similar to types.
+In Lean, a proposition is a type, and its terms are its proofs:
 
-To begin with, they may have *terms*.
+  - `42 : Nat` means "`42` is a term of type `Nat`",
 
-A term of a proposition is a proof of the proposition;
+  - `h : p` means "`h` is a term of type `p`", that is "`h` is a **proof** of `p`".
 
-if Lean's type checker validates
-  - `p : Prop`,
-  - `h : p`,
-
-you have proven that proposition `p` holds.
+So to prove `p`, build a term of type `p`. If Lean's type checker accepts it,
+`p` holds.
 
 ## `True`
 
