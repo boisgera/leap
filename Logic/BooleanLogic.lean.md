@@ -380,6 +380,55 @@ For concrete numbers, it works: a computation gives the answer.
 
 ---
 
+### ℹ️ `Nat.Prime` Is Not a Boolean Function
+
+It returns a proposition, not a boolean:
+
+
+```lean4
+#check Nat.Prime
+-- Nat.Prime (p : ℕ) : Prop
+```
+
+
+But there is an algorithm to check if a given number is prime: try all the
+possible divisors. The proposition is **decidable**.
+
+---
+
+Mathlib declares such an algorithm, as an instance of the `Decidable` type class:
+
+
+```lean4
+#synth ∀ (n : Nat), Decidable (Nat.Prime n)
+-- Nat.decidablePrime
+
+#check Nat.decidablePrime
+-- Nat.decidablePrime (p : ℕ) : Decidable (Nat.Prime p)
+```
+
+
+---
+
+Given this instance, `decide` turns the proposition into a boolean:
+
+
+```lean4
+#eval decide (Nat.Prime 11) -- true
+```
+
+
+Lean inserts `decide` for us when a `Bool` is expected:
+
+
+```lean4
+#check (Nat.Prime 11 && Nat.Prime 13)
+-- decide (Nat.Prime 11) && decide (Nat.Prime 13) : Bool
+```
+
+
+---
+
 ### Bounded Search
 
 Is there a pair of twin primes between `m` and `m + k`?
