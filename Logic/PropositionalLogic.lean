@@ -9,7 +9,19 @@ Propositional Logic
 /-!
 ## Propositions as types
 
-In Lean, a proposition is a type, and its terms are its proofs:
+In Lean,
+
+  - a proposition is a type (\*),
+  - and its terms are its proofs:
+
+<small>
+
+(\*) Almost! Strictly speaking, `1 = 1` is a `Prop`, not a `Type` like `Nat`.
+But `Prop` and `Type` are very similar: both are **sorts** (`Sort 0` and `Sort 1`).
+
+</small>
+
+---
 
   - `42 : Nat` means "`42` is a term of type `Nat`",
 
