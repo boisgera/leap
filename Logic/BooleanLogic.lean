@@ -9,6 +9,19 @@ Boolean Logic
 -/
 
 /-!
+## Contents
+
+1. [Booleans](#booleans)
+2. [Boolean Operators](#boolean-operators)
+3. [Derived Operators](#derived-operators)
+4. [Are Booleans Enough?](#are-booleans-enough)
+
+**[Appendix](#appendix)**:
+
+- [Boolean Algebras](#appendix---boolean-algebras)
+-/
+
+/-!
 ## Booleans
 -/
 
@@ -21,7 +34,9 @@ Boolean Logic
 
 /-!
 
-## Boolean operators
+[↩ Contents](#contents)
+
+## Boolean Operators
 
 The main ones:
 
@@ -35,6 +50,8 @@ The main ones:
 -- Bool.or (x y : Bool) : Bool
 
 /-!
+
+[↩ Contents](#contents)
 
 ---
 
@@ -50,8 +67,14 @@ The main ones:
 
 ### ⚙️ Implementation
 
-In Lean's `Prelude`, the operators are defined with `Bool.rec`,
-the **recursor** of `Bool`:
+If you explore Lean's source code, you will find that these operators are
+defined with `Bool.rec`, the **recursor** of `Bool`.
+
+ℹ️ This is **not** crucial! We only explain it "just in case", so that you are
+not puzzled if you stumble on it. Pattern matching (coming next) is all you
+really need.
+
+---
 
 -/
 
@@ -83,7 +106,9 @@ The signature of `Bool.rec`:
 
 Give a value for `false` and a value for `true`, get a value for any `t : Bool`.
 
-Here, the `motive` (the type of the result) is always `Bool`:
+---
+
+For our operators, the `motive` (the type of the result) is always `Bool`:
 
 ```lean
 Bool → Bool → Bool → Bool
@@ -198,6 +223,8 @@ def loud (b : Bool) : Bool :=
 | `a ⇨ b`    | `!(a && !b)`              |
 | `a ⇔ b`    | `(a ⇨ b) && (b ⇨ a)`      |
 | `a ^^ b`   | `(a \|\| b) && !(a && b)` |
+
+[↩ Contents](#contents)
 
 ---
 
@@ -351,6 +378,8 @@ For concrete numbers, it works: a computation gives the answer.
 
 (11, 13) is a pair of **twin primes**, (13, 15) is not.
 
+[↩ Contents](#contents)
+
 ---
 
 ### Bounded Search
@@ -443,7 +472,16 @@ We don't need to know whether `TwinPrimes` is true to prove this.
 
 To represent statements and proofs *in general*, we need `Prop`.
 
-## Boolean Algebras
+---
+
+<!-- _class: title -->
+
+Appendix
+================================================================================
+
+[↩ Contents](#contents)
+
+## Appendix - Boolean Algebras
 
 The booleans form a boolean algebra: `Bool` has an instance of the
 `BooleanAlgebra` type class:
@@ -454,6 +492,11 @@ The booleans form a boolean algebra: `Bool` has an instance of the
 -- BooleanAlgebra.{u} (α : Type u) : Type u
 
 /-!
+
+[↩ Contents](#contents)
+
+---
+
 -/
 
 #check (inferInstance : BooleanAlgebra Bool)
