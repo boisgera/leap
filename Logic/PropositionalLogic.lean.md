@@ -353,6 +353,43 @@ example {p q : Prop} : p ∧ q → (p → q) :=
 
 ---
 
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8AKlgK4KoC8AUPPAM45ZYCeDDoksCZEWx5C6AGJgYLBGRT0mrdlyA%3D%3D)
+
+Prove these implications.
+
+```lean
+example {p : Prop} : p → True :=
+  sorry
+
+example {p : Prop} : False → p :=
+  sorry
+```
+
+💡 `False` has no constructor: how many cases are there to deal with?
+
+---
+
+### 🔓
+
+Anything implies `True`:
+
+
+```lean4
+example {p : Prop} : p → True :=
+  fun _ => True.intro
+```
+
+
+`False` implies anything:
+
+
+```lean4
+example {p : Prop} : False → p :=
+  fun h => nomatch h -- no constructor, no case!
+```
+
+---
+
 When we feel the need, we can use local variables with `have`
 (we could have used `let`, but `have` is more appropriate for `Prop` terms
 since it forgets the value of your term and remembers only its existence.)
