@@ -10,7 +10,7 @@ Propositional Logic
 In Lean,
 
   - a proposition is a type (\*),
-  - and its terms are its proofs:
+  - and its terms are its proofs.
 
 <small>
 
@@ -21,9 +21,13 @@ But `Prop` and `Type` are very similar: both are **sorts** (`Sort 0` and `Sort 1
 
 ---
 
-  - `42 : Nat` means "`42` is a term of type `Nat`",
+  - Since `Nat : Type`, `42 : Nat` means \
+    "`42` is a term of type `Nat`",
 
-  - `h : p` means "`h` is a term of type `p`", that is "`h` is a **proof** of `p`".
+  - If `p : Prop`, `h : p` means \
+    "`h` is a term of type `p`", \
+    that is \
+    "`h` is a **proof** of `p`".
 
 So to prove `p`, build a term of type `p`. If Lean's type checker accepts it,
 `p` holds.
@@ -146,6 +150,29 @@ theorem true_and_true : True ∧ True :=
 
 ---
 
+### `theorem` is `def` for propositions
+
+Both give a name to a term of a given type:
+
+
+```lean4
+def answer : Nat :=
+  42
+
+theorem true_and_true' : True ∧ True :=
+  And.intro True.intro True.intro
+```
+
+
+With `theorem`, the type has to be a proposition, and the term is its proof:
+
+```lean
+theorem answer : Nat := 42
+-- ❌ type of theorem `answer` is not a proposition
+```
+
+---
+
 If we don't want to give a name to a theorem, we can use the keyword
 `example` instead of `theorem`:
 
@@ -184,7 +211,7 @@ example : True ∧ True := and_self_of_self True.intro
 
 ---
 
-Anything that produces a term of type `Prop` is de facto a
+Anything that produces a term whose type is a proposition is de facto a
 theorem. Despite being given a constructor without the keyword
 `theorem` or `example`, `And.intro` or `True.intro` are theorems:
 given assumptions (optionally), they produce proofs of propositions.
