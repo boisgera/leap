@@ -48,6 +48,106 @@ The main ones:
 
 ---
 
+### Implementation
+
+In Lean's `Prelude`, the operators are defined with `Bool.rec`,
+the **recursor** of `Bool`:
+
+
+```lean4
+#print Bool.not
+-- def Bool.not : Bool → Bool :=
+-- fun x => Bool.rec true false x
+#print Bool.and
+-- def Bool.and : Bool → Bool → Bool :=
+-- fun x y => Bool.rec false y x
+#print Bool.or
+-- def Bool.or : Bool → Bool → Bool :=
+-- fun x y => Bool.rec y true x
+```
+
+
+---
+
+`Bool.rec f t x` is "`f` if `x` is `false`, `t` if `x` is `true`":
+
+
+```lean4
+example {f t : Bool} : Bool.rec f t false = f := rfl
+example {f t : Bool} : Bool.rec f t true = t := rfl
+```
+
+
+So `x && y`, that is `Bool.rec false y x`, is
+
+  - `false` if `x` is `false`,
+  - `y` if `x` is `true`.
+
+---
+
+### With Pattern Matching
+
+The `Prelude` also has a more readable version of each operator:
+
+```lean
+def Bool.Internal.not : Bool → Bool
+  | true  => false
+  | false => true
+```
+
+---
+
+```lean
+def Bool.Internal.and (x y : Bool) : Bool :=
+  match x with
+  | false => false
+  | true  => y
+```
+
+```lean
+def Bool.Internal.or (x y : Bool) : Bool :=
+  match x with
+  | true  => true
+  | false => y
+```
+
+---
+
+Both versions are provably equal:
+
+
+```lean4
+#check Bool.not_eq_internalNot
+-- Bool.not_eq_internalNot : not = Bool.Internal.not
+#check Bool.and_eq_internalAnd
+-- Bool.and_eq_internalAnd : and = Bool.Internal.and
+#check Bool.or_eq_internalOr
+-- Bool.or_eq_internalOr : or = Bool.Internal.or
+```
+
+
+Proofs use the `Bool.rec` version, compiled code the `match` version.
+
+---
+
+### Short-Circuit Evaluation
+
+`y` is only evaluated when `x` is not enough to conclude:
+
+
+```lean4
+def loud (b : Bool) : Bool :=
+  dbg_trace "evaluated!"
+  b
+
+#eval false && loud true -- false
+#eval true || loud true  -- true
+#eval true && loud true  -- evaluated! true
+```
+
+
+---
+
 ### Others
 
 - `a ⇨ b`: (Heyting) implication (`\himp`)
@@ -96,6 +196,23 @@ This is one of **De Morgan's laws**.
 
 Lean can check the truth table for us: consider every value of `a` and `b`,
 then compute.
+
+
+```lean4
+example {a b : Bool} : (a || b) = !(!a && !b) :=
+  match a, b with
+  | false, false => rfl -- false = false
+  | false, true  => rfl -- true = true
+  | true,  false => rfl -- true = true
+  | true,  true  => rfl -- true = true
+```
+
+
+In each case, both sides compute to the same value: `rfl` is enough.
+
+---
+
+The same proof with tactics: `cases` does the case analysis.
 
 
 ```lean4
