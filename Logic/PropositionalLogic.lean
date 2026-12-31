@@ -826,296 +826,1127 @@ Appendix
 -/
 
 /-!
-## Appendix - Negation
--/
+## Appendix - Laws of Propositional Logic
 
-example : 0 ≠ 1 := -- same as ¬ (0 = 1), same as 0 = 1 → False
-  fun zero_eq_one =>
-    nomatch zero_eq_one
+34 laws to prove, with explicit proof terms (no tactics)!
 
-theorem de_morgan_2 {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q :=
-  fun hnot_p_or_q =>
-    And.intro
-      (fun hp => hnot_p_or_q (Or.inl hp))
-      (fun hq => hnot_p_or_q (Or.inr hq))
+📖 Source: [List of classically valid argument forms][wp-laws], Wikipedia.
 
-/-!
-## Appendix - Rules of inference
--/
+[wp-laws]: https://en.wikipedia.org/wiki/Propositional_logic#List_of_classically_valid_argument_forms
 
-variable {p q r s: Prop}
-
-theorem modus_ponens (hp : p) (hpq : p → q) : q :=
-  hpq hp
-
-/-!
 ---
--/
 
-theorem modus_tollens (hpq : p → q) (hnot_q : ¬q) : ¬p :=
-  fun hp => hnot_q (hpq hp)
+### Notations
 
-theorem modus_tollens₁ (hpq : p → q) (hnot_q : ¬q) : ¬p :=
-  fun hp => hp |> hpq |> hnot_q
+| Wikipedia              | Lean      |
+|------------------------|-----------|
+| `a ⊨ b` ("therefore")  | `a → b`   |
+| `a ⟚ b` ("equivalent") | `a ↔ b`   |
 
-theorem modus_tollens₂ (hpq : p → q) (hnot_q : ¬q) : ¬p :=
-  hnot_q ∘ hpq
+🏛️ marks the laws whose proof uses the law of excluded middle `Classical.em`.
+The other ones are also valid in constructive logic.
 
-theorem modus_tollens₃ (hpq : p → q) (hnot_q : ¬q) : ¬p :=
-  (· |> hpq |> hnot_q)
+## Appendix - Rules of Inference
 
-/-!
+<style scoped>
+section { font-size: 26px; }
+</style>
+
+| Name | Law |
+|------|-----|
+| Modus Ponens | `(p → q) ∧ p → q` |
+| Modus Tollens | `(p → q) ∧ ¬q → ¬p` |
+| Hypothetical Syllogism | `(p → q) ∧ (q → r) → (p → r)` |
+| Disjunctive Syllogism | `(p ∨ q) ∧ ¬p → q` |
+| Constructive Dilemma | `(p → q) ∧ (r → s) ∧ (p ∨ r) → q ∨ s` |
+| Destructive Dilemma | `(p → q) ∧ (r → s) ∧ (¬q ∨ ¬s) → ¬p ∨ ¬r` |
+| Bidirectional Dilemma | `(p → q) ∧ (r → s) ∧ (p ∨ ¬s) → q ∨ ¬r` |
+| Simplification | `p ∧ q → p` |
+| Conjunction | `p → q → p ∧ q` |
+| Addition | `p → p ∨ q` |
+
 ---
--/
 
-#print And
--- structure And (a b : Prop) : Prop
--- number of parameters: 2
--- fields:
---   And.left : a
---   And.right : b
--- constructor:
---   And.intro {a b : Prop} (left : a) (right : b) : a ∧ b
+### 🧩 Modus Ponens [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BgBwgOzD3XgG9t4BHeALngAUoJsBfGgKHk%2FgApzAkwkoBKeIHIieP0o0AvB3jpoUAJ5sgA%3D%3D%3D)
 
-#check And.elim
--- And.elim.{u_1} {a b : Prop} {α : Sort u_1} (f : a → b → α) (h : a ∧ b) : α
+If `p` then `q`; `p`; therefore `q`.
 
-/-!
+```lean
+theorem modus_ponens {p q : Prop} :
+    (p → q) ∧ p → q :=
+  sorry
+```
+
 ---
+
+### 🔓 Modus Ponens [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BgBwgOzD3XgG9t4BHeALngAUoJsBfGgKHk%2FgApzAkwkoBKeIHIieP0o0AvB3gAzVHngh4UgHyzOIAIYA3MPEAX5CAqYIcnABpl2QJfk05ZuWnzOG2yA%3D%3D)
+
 -/
 
-theorem hypothetical_syllogism (hpqr : (p → q) ∧ (q → r)) : p → r :=
-  (And.right hpqr) ∘ (And.left hpqr)
-
-theorem hypothetical_syllogism₁ (hpqr : (p → q) ∧ (q → r)) : p → r :=
-  hpqr.right ∘ hpqr.left
-
-theorem hypothetical_syllogism₂ (hpqr : (p → q) ∧ (q → r)) : p → r :=
-  hpqr.2 ∘ hpqr.1
+theorem modus_ponens {p q : Prop} :
+    (p → q) ∧ p → q :=
+  fun h =>
+    have ⟨hq_of_p, hp⟩ := h
+    hq_of_p hp
 
 /-!
+
 ---
--/
 
--- Structure destructuring
-theorem hypothetical_syllogism₃ (hpqr : (p → q) ∧ (q → r)) : p → r :=
-  have {left := hpq, right := hqr} := hpqr
-  hqr ∘ hpq
+### 🧩 Modus Tollens [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BsCAbXYAduvAN4AO8AjvAFzwAKUE5AvnQFDzfwAUlgJMJqASniByIngAamkMmVaAXi7x00KAE8OQA)
 
--- Probably not a great idea here, but it works
-theorem hypothetical_syllogism₄ (hpqr : (p → q) ∧ (q → r)) : p → r :=
-  -- Shortcut for: have {left := left, right := right} := hpqr
-  have {left, right} := hpqr
-  right ∘ left
+If `p` then `q`; not `q`; therefore not `p`.
 
--- Unique constructor, dependant pair destructuring works
-theorem hypothetical_syllogism₅ (hpqr : (p → q) ∧ (q → r)) : p → r :=
-  have ⟨hpq, hqr⟩ := hpqr
-  hqr ∘ hpq
+```lean
+theorem modus_tollens {p q : Prop} :
+    (p → q) ∧ ¬q → ¬p :=
+  sorry
+```
 
-/-!
 ---
+
+### 🔓 Modus Tollens [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BsCAbXYAduvAN4AO8AjvAFzwAKUE5AvnQFDzfwAUlgJMJqASniByIngAamkMmVaAXi7wAZqkLwQ8BQD5l3EAEMAbmHiAL8hBVMEFZnIAaTYQjBMVQJfkdBZv2r1mpS6zq7ufFY2dpQg5MIcQA)
+
 -/
 
-#check False.elim
--- False.elim.{u} {C : Sort u} (h : False) : C
-
-#print False.elim
--- def False.elim.{u} : {C : Sort u} → False → C :=
--- fun {C} h => False.rec (fun x => C) h
---
--- About recursors: <https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#recursors>
+theorem modus_tollens {p q : Prop} :
+    (p → q) ∧ ¬q → ¬p :=
+  fun h =>
+    have ⟨hq_of_p, hnot_q⟩ := h
+    fun hp => hnot_q (hq_of_p hp)
 
 /-!
+
 ---
--/
 
-def explosion (hq_and_not_q : q ∧ ¬q) : p :=
-  have ⟨hq, hnq⟩ := hq_and_not_q
-  have false : False := hnq hq
-  False.elim false
+### 🧩 Hypothetical Syllogism [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEICeAHCozAJYGMCGANgPoDOSBBEA5liQgN4rwCO8U8AXPAApQQoBfTgCh4Y%2BAAomgJMIWASniByIkmtZUBbKnw1CjgF5R8EtChJhQA%3D)
 
-/-!
+If `p` then `q`; if `q` then `r`; therefore, if `p` then `r`.
+
+```lean
+theorem hypothetical_syllogism {p q r : Prop} :
+    (p → q) ∧ (q → r) → (p → r) :=
+  sorry
+```
+
 ---
+
+### 🔓 Hypothetical Syllogism [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEICeAHCozAJYGMCGANgPoDOSBBEA5liQgN4rwCO8U8AXPAApQQoBfTgCh4Y%2BAAomgJMIWASniByIkmtZUBbKnw1CjgF5R8AGYBXAHaJ4egHyGxIPADcw8QBfkIZkQhGiKADSIUF4%2BzICX5Jx6iHbG5ohMNoHBRKwSHklMIChywkA%3D%3D%3D)
+
 -/
 
--- "nomatch": See https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#Lean___Parser___Term___nomatch
-def explosion₁ (hq_and_not_q : q ∧ ¬q) : p :=
-  have ⟨hq, hnq⟩ := hq_and_not_q
-  have false : False := hnq hq
-  nomatch false
+theorem hypothetical_syllogism {p q r : Prop} :
+    (p → q) ∧ (q → r) → (p → r) :=
+  fun h =>
+    have ⟨hq_of_p, hr_of_q⟩ := h
+    fun hp => hr_of_q (hq_of_p hp)
 
 /-!
+
 ---
--/
 
-#print Or
--- inductive Or : Prop → Prop → Prop
--- number of parameters: 2
--- constructors:
--- Or.inl : ∀ {a b : Prop}, a → a ∨ b
--- Or.inr : ∀ {a b : Prop}, b → a ∨ b
+### 🧩 Disjunctive Syllogism [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZwFYFcB2BjYyAbmAPqoCeANpRAOZoIDeADvAI7wBc8AClBMwC%2BXAFDxx8ABStAFETsAlPEDkRPAA1rQEmE7LgF4x8VNCjkRQA)
 
-/-!
+Either `p` or `q`, or both; not `p`; therefore `q`.
+
+```lean
+theorem disjunctive_syllogism {p q : Prop} :
+    (p ∨ q) ∧ ¬p → q :=
+  sorry
+```
+
 ---
+
+### 🔓 Disjunctive Syllogism [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZwFYFcB2BjYyAbmAPqoCeANpRAOZoIDeADvAI7wBc8AClBMwC%2BXAFDxx8ABStAFETsAlPEDkRPAA1rQEmE7LgF4x8AGY54IeDoB8%2B8SACGxeIAvyEMxLQSbADQnsEYCWaAl%2BS6JlbwsDbAuKbOrlDu8ADuyKChAD7wAPJQAHTI2JQmrBbwNgBGqJhQiIXevv5pmTl5UCYcxSBsIkA)
+
 -/
 
-theorem disjunctive_syllogism (h : (p ∨ q) ∧ ¬q) : p :=
-  have ⟨hpq, hnq⟩ := h
-  match hpq with
-  | Or.inl hp => hp
-  | Or.inr hq => explosion (And.intro hq hnq)
-
-theorem disjunctive_syllogism₁ (h : (p ∨ q) ∧ ¬q) : p :=
-  have ⟨hpq, hnq⟩ := h
-  match hpq with
-  | Or.inl hp => hp
-  | Or.inr hq => explosion ⟨hq, hnq⟩
+theorem disjunctive_syllogism {p q : Prop} :
+    (p ∨ q) ∧ ¬p → q :=
+  fun h =>
+    have ⟨hp_or_q, hnot_p⟩ := h
+    match hp_or_q with
+    | Or.inl hp => absurd hp hnot_p
+    | Or.inr hq => hq
 
 /-!
+
 ---
--/
 
-#print Or.elim
--- theorem Or.elim : ∀ {a b c : Prop}, a ∨ b → (a → c) → (b → c) → c :=
--- fun {a b c} h left right =>
---   match h with
---   | Or.inl h => left h
---   | Or.inr h => right h
+### 🧩 Constructive Dilemma [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AzsKBXRwCWAbmAPoAmeANnLAIbwDeADvAI7xTxrwBc8AClAiMAvjwBQ8SfAAUzQEmErAJTxA5EQyOCtMrWz4gCiJ2yhWwNduAXgmdoUAJ5igA)
 
-theorem disjunctive_syllogism₂ (h : (p ∨ q) ∧ ¬q) : p :=
-  have ⟨hpq, hnq⟩ := h
-  Or.elim hpq (.) (explosion ⟨·, hnq⟩)
+If `p` then `q`; if `r` then `s`; `p` or `r`; therefore `q` or `s`.
 
-/-!
+```lean
+theorem constructive_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (p ∨ r) → q ∨ s :=
+  sorry
+```
+
 ---
+
+### 🔓 Constructive Dilemma [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AzsKBXRwCWAbmAPoAmeANnLAIbwDeADvAI7xTxrwBc8AClAiMAvjwBQ8SfAAUzQEmErAJTxA5EQyOCtMrWz4gCiJ2yhWwNduAXgnwAZlhTwQ8cwD4rkkDSLxAF%2BQgWxCGtiRgAaBzQAoKgwkEYAqGIoQEvyHnMHN3haYERHWPjE%2BAB3PFAMgB94AHkoADo8FAoHZhcq2vrG6T9I4KbFcta6lA4QDhbqwY5OiMCCkb6gA%3D)
+
 -/
 
-theorem constructive_dilemma (hpqr : (p → q) ∧ (r → s) ∧ (p ∨ r)) : q ∨ s :=
-  have ⟨hpq, hrs, hpr⟩ := hpqr
-  match hpr with
-  | Or.inl hp => Or.inl (hpq hp)
-  | Or.inr hr => Or.inr (hrs hr)
-
-theorem destructive_dilemma (hpqrs : (p → q) ∧ (r → s) ∧ (¬q ∨ ¬s)) : ¬p ∨ ¬r :=
-  have ⟨hpq, hrs, hqs⟩ := hpqrs
-  match hqs with
-  | Or.inl hnq => Or.inl (hnq ∘ hpq)
-  | Or.inr hns => Or.inr (hns ∘ hrs)
-
-theorem bidirectional_dilemma (hpqrs :(p → q) ∧ (r → s) ∧ (p ∨ ¬s)) : q ∨ ¬r :=
-  have ⟨hpq, hrs, hps⟩ := hpqrs
-  match hps with
-  | Or.inl hp => Or.inl (hpq hp)
-  | Or.inr hns => Or.inr (hns ∘ hrs)
+theorem constructive_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (p ∨ r) → q ∨ s :=
+  fun h =>
+    have ⟨hq_of_p, hs_of_r, hp_or_r⟩ := h
+    match hp_or_r with
+    | Or.inl hp => Or.inl (hq_of_p hp)
+    | Or.inr hr => Or.inr (hs_of_r hr)
 
 /-!
+
 ---
--/
 
-theorem simplification (hpq : (p ∨ q) ∧ ¬q) : p :=
-  have ⟨hpq, hnq⟩ := hpq
-  match hpq with
-  | Or.inl hp => hp
-  | Or.inr hq => explosion (And.intro hq hnq)
+### 🧩 Destructive Dilemma [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMBnYUCuBjYBLAbmAPqK4A2csAhvAN4AO8AjvFPCvAFzwAKUE9AL5cAUPHHwAFI0BJhMwCU8QOREUtnJSKVkgDUtAFETxtG%2BHO2MD2tpwC8Y9tCgBPEUA)
 
-theorem conjunction (hp : p) (hq : q) : p ∧ q :=
-  And.intro hp hq
+If `p` then `q`; if `r` then `s`; not `q` or not `s`; therefore not `p` or not `r`.
 
-theorem addition (hp : p) : p ∨ q :=
-  Or.inl hp
+```lean
+theorem destructive_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (¬q ∨ ¬s) → ¬p ∨ ¬r :=
+  sorry
+```
 
-/-!
 ---
+
+### 🔓 Destructive Dilemma [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMBnYUCuBjYBLAbmAPqK4A2csAhvAN4AO8AjvFPCvAFzwAKUE9AL5cAUPHHwAFI0BJhMwCU8QOREUtnJSKVkgDUtAFETxtG%2BHO2MD2tpwC8Y%2BADMMAO3gh41gHx3xIKoXiAF%2BQgTEQQ9kT0ADSuKKHhUNEgThDARCHQRMmpKICX5FzWrt7w1MBYbkkpaaFQmZUcAO64oEUAPvAA8lAAdLhOZK5Zae4eHd29%2FZKOLiCMngOVLJLBcRGu9PLyraM9TmwV2cPbvWyTzq5sc%2FtEHEuxYUR7UBsiQA)
+
 -/
 
-theorem composition_of_conjuction (hpqr: (p → q) ∧ (p → r)) : p → (q ∧ r) :=
-  let ⟨hpq, hpr⟩ := hpqr
-  fun hp => And.intro (hpq hp) (hpr hp)
-
-theorem composition_of_disjunction (hpqr: (p → q) ∨ (p → r)) : p → (q ∨ r) :=
-  match hpqr with
-  | Or.inl hpq => fun hp => Or.inl (hpq hp)
-  | Or.inr hpr => fun hp => Or.inr (hpr hp)
-
-/-!
-## Appendix - De Morgan's laws
--/
-
-#check Iff
--- ⊢ Prop → Prop → Prop
-
-#print Iff
--- structure Iff (a b : Prop) : Prop
--- number of parameters: 2
--- fields:
---   Iff.mp : a → b
---   Iff.mpr : b → a
--- constructor:
---   Iff.intro {a b : Prop} (mp : a → b) (mpr : b → a) : a ↔ b
+theorem destructive_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (¬q ∨ ¬s) → ¬p ∨ ¬r :=
+  fun h =>
+    have ⟨hq_of_p, hs_of_r, hnot_q_or_not_s⟩ := h
+    match hnot_q_or_not_s with
+    | Or.inl hnot_q => Or.inl (fun hp => hnot_q (hq_of_p hp))
+    | Or.inr hnot_s => Or.inr (fun hr => hnot_s (hs_of_r hr))
 
 /-!
+
 ---
+
+### 🧩 Bidirectional Dilemma [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEAjAlgE2TAxsZEB2AhgDYD66RcsB8A3gA7wCO8U8AzvAFzwAKUEdAL5cAUPHHwAFA0BJhEwCU8QOREU1nLaKV0%2BIAoieABqN8Ocz37WnALxj20KAE8RQA%3D%3D)
+
+If `p` then `q`; if `r` then `s`; `p` or not `s`; therefore `q` or not `r`.
+
+```lean
+theorem bidirectional_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (p ∨ ¬s) → q ∨ ¬r :=
+  sorry
+```
+
+---
+
+### 🔓 Bidirectional Dilemma [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEAjAlgE2TAxsZEB2AhgDYD66RcsB8A3gA7wCO8U8AzvAFzwAKUEdAL5cAUPHHwAFA0BJhEwCU8QOREU1nLaKV0%2BIAoieABqN8Ocz37WnALxj4AMwCueeCHiWAfDfEgCANzDxAC%2FIQRhIIWxI6ABpnNlDwqGiQOlCoEjwIYBI2QEvyLktnT3gqYEwXJJS0jKz4AHdkUEKAH3gAeSgAOmQ8ImcGd1aOrp7JYLiI3vkmgc68VhB0zI5%2BtpnWSQcnEFZ%2B%2BaqOEdiwkjmoeUmgA%3D)
+
 -/
 
-theorem de_morgan_theorem_1 : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
+theorem bidirectional_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (p ∨ ¬s) → q ∨ ¬r :=
+  fun h =>
+    have ⟨hq_of_p, hs_of_r, hp_or_not_s⟩ := h
+    match hp_or_not_s with
+    | Or.inl hp => Or.inl (hq_of_p hp)
+    | Or.inr hnot_s => Or.inr (fun hr => hnot_s (hs_of_r hr))
+
+/-!
+
+---
+
+### 🧩 Simplification [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBnAlrADgG2QM2QYwENhkIA7eAbzXgEd4AueABSgjQF8GAoeX%2BawOREteICTCfgwC8PJNCgBPLkA%3D%3D%3D)
+
+`p` and `q` are true; therefore `p` is true.
+
+```lean
+theorem simplification {p q : Prop} :
+    p ∧ q → p :=
+  sorry
+```
+
+---
+
+### 🔓 Simplification [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBnAlrADgG2QM2QYwENhkIA7eAbzXgEd4AueABSgjQF8GAoeX%2BawOREteICTCfgwC8PeNgCu5EGgD6BUgBMldCQD54iles0A6DGGzAuQA%3D%3D)
+
+-/
+
+theorem simplification {p q : Prop} :
+    p ∧ q → p :=
+  fun hp_and_q => hp_and_q.left
+
+/-!
+
+---
+
+### 🧩 Conjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AVgVxY4BLV8A3gA7wCO8AXPAApQTEC%2BVAUPO%2FKYEmE58PpgciJelALxt4AZ2hQAniyA%3D%3D)
+
+`p` and `q` are true separately; therefore they are true conjointly.
+
+```lean
+theorem conjunction {p q : Prop} :
+    p → q → p ∧ q :=
+  sorry
+```
+
+---
+
+### 🔓 Conjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AVgVxY4BLV8A3gA7wCO8AXPAApQTEC%2BVAUPO%2FKYEmE58PpgciJelALxt4AMyzwQpEBREA%2BeAEEUAEwB0uFMHoy5ZFkA%3D%3D)
+
+-/
+
+theorem conjunction {p q : Prop} :
+    p → q → p ∧ q :=
+  fun hp hq => And.intro hp hq
+
+/-!
+
+---
+
+### 🧩 Addition [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAJsglsNEB28DeADvAI7wBc8AClBAQL7kBQ8L8RgSYRvyAURCeQLzN4AZ2hQAnoyA)
+
+`p` is true; therefore `p` or `q` is true.
+
+```lean
+theorem addition {p q : Prop} :
+    p → p ∨ q :=
+  sorry
+```
+
+---
+
+### 🔓 Addition [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAJsglsNEB28DeADvAI7wBc8AClBAQL7kBQ8L8RgSYRvyAURCeQLzN4AMwCuuEEX4A%2BeAHkoAOjTYANvEmMgA)
+
+-/
+
+theorem addition {p q : Prop} :
+    p → p ∨ q :=
+  fun hp => Or.inl hp
+
+/-!
+
+## Appendix - Composition and De Morgan
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+| Name | Law |
+|------|-----|
+| Composition of Conjunction | `(p → q) ∧ (p → r) ↔ (p → q ∧ r)` |
+| Composition of Disjunction 🏛️ | `(p → q) ∨ (p → r) ↔ (p → q ∨ r)` |
+| De Morgan's Theorem (1) 🏛️ | `¬(p ∧ q) ↔ ¬p ∨ ¬q` |
+| De Morgan's Theorem (2) | `¬(p ∨ q) ↔ ¬p ∧ ¬q` |
+
+---
+
+### 🧩 Composition of Conjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0OXwCsBXfRXA%2BAb1XgEd4p4AueABSgRUAXx4AoeJPgAKVoCTCdgEp4gciIZ8zssAphOvgKOaqMu4BeCfAzQoATzFA)
+
+`p` implies `q` and `p` implies `r`: the same as `p` implies both.
+
+```lean
+theorem composition_of_conjunction {p q r : Prop} :
+    (p → q) ∧ (p → r) ↔ (p → q ∧ r) :=
+  sorry
+```
+
+---
+
+### 🔓 Composition of Conjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0OXwCsBXfRXA%2BAb1XgEd4p4AueABSgRUAXx4AoeJPgAKVoCTCdgEp4gciIZ8zssAphOvgKOaqMu4BeCfACSJEgDos%2BYIPOTpJWvBAfWJgHzwAgvgAJnYOgjIgNgA2YCTAXsrSkVBYAOYg8SCoiorOMm74HvC%2BeZKBIfaOEKVSru5ZxX5JCdGxwLlSnfn13k2eWYo2KentuUA%3D)
+
+-/
+
+theorem composition_of_conjunction {p q r : Prop} :
+    (p → q) ∧ (p → r) ↔ (p → q ∧ r) :=
+  Iff.intro
+    (fun h hp => And.intro (h.left hp) (h.right hp))
+    (fun h =>
+      And.intro
+        (fun hp => (h hp).left)
+        (fun hp => (h hp).right))
+
+/-!
+
+---
+
+### 🧩 Composition of Disjunction 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALxT4GaFACeEoA%3D)
+
+`p` implies `q` or `p` implies `r`: the same as `p` implies one of them.
+
+```lean
+theorem composition_of_disjunction {p q r : Prop} :
+    (p → q) ∨ (p → r) ↔ (p → q ∨ r) :=
+  sorry
+```
+
+---
+
+### 🔓 Composition of Disjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALxT4ASRIkAdFnzBhl6bJL14IL%2BzMA%2BVxlYAENgRG9vAHccEEDpAB94AHkoB3wAGy8OYjJfP2TUx0zZEGzSQnYQVGU4%2BESUtJ4QKByK%2BH8Cxrlm1srqmpk5D3wvdoDB6RCw7wBhdOCMbERg9Ls4eHZo0Fr6woyfMdrJ0PDRqvgt2ImZXbTM0rHOoqHPQkfSgeu6p%2Fwmng6Go4eO5Xu8TDsfk18BBgG0AXtisMDh1ggAjDC0KDkA4gaGw%2FoSIA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+
+-/
+
+theorem composition_of_disjunction {p q r : Prop} :
+    (p → q) ∨ (p → r) ↔ (p → q ∨ r) :=
+  Iff.intro
+    (fun h hp =>
+      match h with
+      | Or.inl hq_of_p => Or.inl (hq_of_p hp)
+      | Or.inr hr_of_p => Or.inr (hr_of_p hp))
+    (fun h =>
+      match Classical.em p with
+      | Or.inl hp =>
+        match h hp with
+        | Or.inl hq => Or.inl (fun _ => hq)
+        | Or.inr hr => Or.inr (fun _ => hr)
+      | Or.inr hnot_p => Or.inl (fun hp => absurd hp hnot_p))
+
+/-!
+
+---
+
+### 🧩 De Morgan's Theorem (1) 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF528AM7QoAT1ZA)
+
+Not both: at least one of them is false.
+
+```lean
+theorem de_morgan_1 {p q : Prop} :
+    ¬(p ∧ q) ↔ ¬p ∨ ¬q :=
+  sorry
+```
+
+---
+
+### 🔓 De Morgan's Theorem (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF528AJIAzFQDoAljmANFHHioCuOeCBwRgKEilyIUlOQD59nWFmABjEPADCAGywAZyDNTyx%2FdTh4MgB3TVBXDgAfeAB5KC0cfzMyZyTODKyoeEMTM0cnMwsrGzsHUoBBHEQs3QhciqEhAtSi7RLzS2t4Z3TM7Ryh2p7OUuNTaesUaBQahpA6lob8uY53Lx8lm1X1ynjEvfg%2Biezq4byq49zbbfJ1fzAVYF7x4vurJUARstvZ3lBNBgQMAekA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+theorem de_morgan_1 {p q : Prop} :
+    ¬(p ∧ q) ↔ ¬p ∨ ¬q :=
+  Iff.intro
+    (fun hnot_p_and_q =>
+      match Classical.em p with
+      | Or.inl hp =>
+        Or.inr (fun hq => hnot_p_and_q (And.intro hp hq))
+      | Or.inr hnot_p => Or.inl hnot_p)
+    (fun hnot_p_or_not_q hp_and_q =>
+      match hnot_p_or_not_q with
+      | Or.inl hnot_p => hnot_p hp_and_q.left
+      | Or.inr hnot_q => hnot_q hp_and_q.right)
+
+/-!
+
+---
+
+### 🧩 De Morgan's Theorem (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF528AM7QoAT1ZA)
+
+Neither of them: both are false.
+
+```lean
+theorem de_morgan_2 {p q : Prop} :
+    ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
+  sorry
+```
+
+---
+
+### 🔓 De Morgan's Theorem (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF528AJIAzFQDoAljmANFHHioCuOeCBwRgKEimgpKcgHz7OAQRyItOvZ1%2FxDJmZkTmYWVjZ2lDwA8lBeADZBQkIuvgGmIA6OoZbWtlD2%2FrFeUGbkySlpxhlhebiIKLWUIBEFWanwsFjAAMYgQfmFAO6aoB0APvDF2okt8CHmuTb1jbnk6vFgKsBBE1Nx2qWZ89mL4SgrTepQmhggO5kpQA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+theorem de_morgan_2 {p q : Prop} :
+    ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
   Iff.intro
     (fun hnot_p_or_q =>
       And.intro
-       (fun hp => hnot_p_or_q (Or.inl hp))
-       (fun hq => hnot_p_or_q (Or.inr hq))
-    )
-    (fun hnot_p_and_not_q =>
-      have ⟨hnot_p, hnot_q⟩ := hnot_p_and_not_q
-      (fun hp_or_q =>
-        match hp_or_q with
-        | Or.inl hp => hnot_p hp
-        | Or.inr hq => hnot_q hq
-      )
-    )
+        (fun hp => hnot_p_or_q (Or.inl hp))
+        (fun hq => hnot_p_or_q (Or.inr hq)))
+    (fun hnot_p_and_not_q hp_or_q =>
+      match hp_or_q with
+      | Or.inl hp => hnot_p_and_not_q.left hp
+      | Or.inr hq => hnot_p_and_not_q.right hq)
 
 /-!
+
+## Appendix - Algebraic Laws
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+| Name | Law |
+|------|-----|
+| Commutation (1) | `p ∨ q ↔ q ∨ p` |
+| Commutation (2) | `p ∧ q ↔ q ∧ p` |
+| Commutation (3) | `(p ↔ q) ↔ (q ↔ p)` |
+| Association (1) | `p ∨ (q ∨ r) ↔ (p ∨ q) ∨ r` |
+| Association (2) | `p ∧ (q ∧ r) ↔ (p ∧ q) ∧ r` |
+| Distribution (1) | `p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r)` |
+| Distribution (2) | `p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r)` |
+
 ---
 
-Let's code golf a little ...
+### 🧩 Commutation (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF5u8AM7QoAT05A)
+
+The order does not matter in a disjunction.
+
+```lean
+theorem commutation_1 {p q : Prop} :
+    p ∨ q ↔ q ∨ p :=
+  sorry
+```
+
+---
+
+### 🔓 Commutation (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF5u8AJIAzeQDoc%2BYCxk8AFPLT54ICoWiFakgHybesbIhAGjJ2gHccoKzwA%2B8APJQV%2BAA2DvAWvv6qUA4e8N5%2BAVEgZubhAcFJAJRWOnoG1MZQhFQWMTbAdnkFRfCu7ry8cRFBeaEp8ZF5MY0JIWHtzYZZQA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
 -/
 
-theorem de_morgan_theorem_1₁ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
-  ⟨
-    fun hnot_p_or_q => ⟨
-       fun hp => hnot_p_or_q (Or.inl hp),
-       fun hq => hnot_p_or_q (Or.inr hq)
-    ⟩,
-    fun ⟨hnot_p, hnot_q⟩ =>
-      fun
-      | Or.inl hp => hnot_p hp
-      | Or.inr hq => hnot_q hq
-  ⟩
+theorem commutation_1 {p q : Prop} :
+    p ∨ q ↔ q ∨ p :=
+  Iff.intro
+    (fun hp_or_q =>
+      match hp_or_q with
+      | Or.inl hp => Or.inr hp
+      | Or.inr hq => Or.inl hq)
+    (fun hq_or_p =>
+      match hq_or_p with
+      | Or.inl hq => Or.inr hq
+      | Or.inr hp => Or.inl hp)
 
 /-!
----
-
-Split the result in two prior (local) theorems and use this to have
-the `fun` keyword disappear into the context if we want; however
-if we do that for the converse instance we cannot destructure the
-argument.
 
 ---
+
+### 🧩 Commutation (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AJngG8AHeAR3gC54AFKCCgX3oCh4f4rByIhrxAKYRDBVOgF5u8AM7QoAT05A)
+
+The order does not matter in a conjunction.
+
+```lean
+theorem commutation_2 {p q : Prop} :
+    p ∧ q ↔ q ∧ p :=
+  sorry
+```
+
+---
+
+### 🔓 Commutation (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AJngG8AHeAR3gC54AFKCCgX3oCh4f4rByIhrxAKYRDBVOgF5u8AJIAzeQDoc%2BYCxk8AFPLT54IeJIB88AIL4AJirUsDSqDgDmIYPYA2YecACUm%2BDp6BkamFtaq6hD2ji5uIEqe3n5AA%3D)
 
 -/
 
-theorem de_morgan_theorem_1₂ : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
-  have h₁ (hnot_p_or_q : ¬(p ∨ q)) : ¬p ∧ ¬q := ⟨
-    fun hp => hnot_p_or_q (Or.inl hp),
-    fun hq => hnot_p_or_q (Or.inr hq)
-  ⟩
-  have h₂ : ¬p ∧ ¬q → ¬(p ∨ q) := fun ⟨hnot_p, hnot_q⟩ =>
-    fun
-    | Or.inl hp => hnot_p hp
-    | Or.inr hq => hnot_q hq
-  ⟨h₁, h₂⟩
+theorem commutation_2 {p q : Prop} :
+    p ∧ q ↔ q ∧ p :=
+  Iff.intro
+    (fun h => And.intro h.right h.left)
+    (fun h => And.intro h.right h.left)
 
 /-!
+
+---
+
+### 🧩 Commutation (3) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AZngG8AHeAR3gC54AFKCCgX3oCh4f4AKKoBTCGgEp4wvrWEUxdALzd4AZ2hQAnpyA%3D%3D%3D)
+
+The order does not matter in an equivalence.
+
+```lean
+theorem commutation_3 {p q : Prop} :
+    (p ↔ q) ↔ (q ↔ p) :=
+  sorry
+```
+
+---
+
+### 🔓 Commutation (3) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AZngG8AHeAR3gC54AFKCCgX3oCh4f4AKKoBTCGgEp4wvrWEUxdALzd4ASQBmKgHQ58wFop58VafPBDw5APmVrN2lifWwKUe45F7%2Bh46YtWNWnRAuTkFuQA%3D%3D)
+
+-/
+
+theorem commutation_3 {p q : Prop} :
+    (p ↔ q) ↔ (q ↔ p) :=
+  Iff.intro
+    (fun h => Iff.intro h.mpr h.mp)
+    (fun h => Iff.intro h.mpr h.mp)
+
+/-!
+
+---
+
+### 🧩 Association (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC8veGihQAntyA)
+
+Parentheses do not matter in a chain of disjunctions.
+
+```lean
+theorem association_1 {p q r : Prop} :
+    p ∨ (q ∨ r) ↔ (p ∨ q) ∨ r :=
+  sorry
+```
+
+---
+
+### 🔓 Association (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC8veAEkAZloB0mfMDbq%2BIrQFd88EPBUA%2BE%2F1g50NmwHdMoR3wA%2B8AHkofXwAG2sqe0Dgg3CRIJDwkApJH3h%2FBIN6eJiw62ppKMy8nJD6EAK0jNzs4vKpWztosuspRzNLa0a052BXLs9vfn5qxNFipJTG5tiIqpmSuvzCpqXS2YrU4b8F%2Bum1pZApVKA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+
+-/
+
+theorem association_1 {p q r : Prop} :
+    p ∨ (q ∨ r) ↔ (p ∨ q) ∨ r :=
+  Iff.intro
+    (fun h =>
+      match h with
+      | Or.inl hp => Or.inl (Or.inl hp)
+      | Or.inr (Or.inl hq) => Or.inl (Or.inr hq)
+      | Or.inr (Or.inr hr) => Or.inr hr)
+    (fun h =>
+      match h with
+      | Or.inl (Or.inl hp) => Or.inl hp
+      | Or.inl (Or.inr hq) => Or.inr (Or.inl hq)
+      | Or.inr hr => Or.inr (Or.inr hr))
+
+/-!
+
+---
+
+### 🧩 Association (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC8veGihQAntyA)
+
+Parentheses do not matter in a chain of conjunctions.
+
+```lean
+theorem association_2 {p q r : Prop} :
+    p ∧ (q ∧ r) ↔ (p ∧ q) ∧ r :=
+  sorry
+```
+
+---
+
+### 🔓 Association (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC8veAEkAZloB0mfMDbq%2BIrQFd88EPBUA%2BE%2FxCIAbmHiAL8hAUANJ5DUfiBQgJfkIarWjnweXr7W1CFBoZKOZpbWtg78Tq7uMd5BCUnhDCqR2dEF%2FoHWoSEpQA)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+theorem association_2 {p q r : Prop} :
+    p ∧ (q ∧ r) ↔ (p ∧ q) ∧ r :=
+  Iff.intro
+    (fun h =>
+      have ⟨hp, ⟨hq, hr⟩⟩ := h
+      ⟨⟨hp, hq⟩, hr⟩)
+    (fun h =>
+      have ⟨⟨hp, hq⟩, hr⟩ := h
+      ⟨hp, ⟨hq, hr⟩⟩)
+
+/-!
+
+---
+
+### 🧩 Distribution (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBefvFTQoAT15A%3D%3D)
+
+Conjunction distributes over disjunction.
+
+```lean
+theorem distribution_1 {p q r : Prop} :
+    p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r) :=
+  sorry
+```
+
+---
+
+### 🔓 Distribution (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBefvACSAM0MA6ZIQwQ9AsYZyF4IeNoB81wSACGANzDxAF%2BQgVAA0jrTE0MRQgJfkzNqO7gKwnsAAxk4g4ZGMAO7IoInwAD7wAPJQZoQANmHOLmUV5jWBIWHRhSXllYwgjK4N3QFBob3RMu629o51hclpGfB5BYKCnY3VQ62Zsf0toV1NbR0D5ox7jjF1m%2FvrPTHjQA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+theorem distribution_1 {p q r : Prop} :
+    p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r) :=
+  Iff.intro
+    (fun h =>
+      have ⟨hp, hq_or_r⟩ := h
+      match hq_or_r with
+      | Or.inl hq => Or.inl ⟨hp, hq⟩
+      | Or.inr hr => Or.inr ⟨hp, hr⟩)
+    (fun h =>
+      match h with
+      | Or.inl ⟨hp, hq⟩ => ⟨hp, Or.inl hq⟩
+      | Or.inr ⟨hp, hr⟩ => ⟨hp, Or.inr hr⟩)
+
+/-!
+
+---
+
+### 🧩 Distribution (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBefvFTQoAT15A%3D%3D)
+
+Disjunction distributes over conjunction.
+
+```lean
+theorem distribution_2 {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
+  sorry
+```
+
+---
+
+### 🔓 Distribution (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBefvACSAM0MA6ZIQwQ9AsYZyF4IeNoB81wbACGwAMZOnAO7IoO4CAD7wAPJQZoQANo40rvCAF%2BTRsQkgVAA0UTHmmVSAl%2BSh8BHp5owpILS5IFBFzi6pFYSMNbmt7Q0y7rb2jk2lXr7%2B8EEhgoIRafnxibnEjcmthaUzxJ1zhcvNq4nrLXPttXmx3btnlakdjj28QA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+theorem distribution_2 {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
+  Iff.intro
+    (fun h =>
+      match h with
+      | Or.inl hp => ⟨Or.inl hp, Or.inl hp⟩
+      | Or.inr ⟨hq, hr⟩ => ⟨Or.inr hq, Or.inr hr⟩)
+    (fun h =>
+      match h with
+      | ⟨Or.inl hp, _⟩ => Or.inl hp
+      | ⟨_, Or.inl hp⟩ => Or.inl hp
+      | ⟨Or.inr hq, Or.inr hr⟩ => Or.inr ⟨hq, hr⟩)
+
+/-!
+
+## Appendix - Implication and Equivalence
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+| Name | Law |
+|------|-----|
+| Double Negation 🏛️ | `p ↔ ¬¬p` |
+| Transposition 🏛️ | `(p → q) ↔ (¬q → ¬p)` |
+| Material Implication 🏛️ | `(p → q) ↔ ¬p ∨ q` |
+| Material Equivalence (1) | `(p ↔ q) ↔ (p → q) ∧ (q → p)` |
+| Material Equivalence (2) 🏛️ | `(p ↔ q) ↔ (p ∧ q) ∨ (¬p ∧ ¬q)` |
+| Material Equivalence (3) 🏛️ | `(p ↔ q) ↔ (p ∨ ¬q) ∧ (¬p ∨ q)` |
+| Exportation | `(p ∧ q → r) → (p → (q → r))` |
+| Importation | `(p → (q → r)) → (p ∧ q → r)` |
+
+---
+
+### 🧩 Double Negation 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATCBXARgGzAfQHZgHMBDYASwl3gG8AHeALngAUoIaBfBgKHl%2FjsAphPAA1wuvQC8PeAGdoUAJ5cgA%3D)
+
+`p` is equivalent to the negation of not `p`.
+
+```lean
+theorem double_negation {p : Prop} :
+    p ↔ ¬¬p :=
+  sorry
+```
+
+---
+
+### 🔓 Double Negation [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATCBXARgGzAfQHZgHMBDYASwl3gG8AHeALngAUoIaBfBgKHl%2FjsAphPAA1wuvQC8PeAEkAZnIB0pXMFbTeACjkpKIOiFwRg2OhIB88Q8dNWaASg3xtuq0ZPvbFp71gkAxiDwAMIYRADO4aT%2BRBiKcPzwAO6koD7wAD7wAPJQyrgYdvAWdulZuflQbjZmlkRo4ShQiNUmBp6eDlxAA%3D)
+
+-/
+
+theorem double_negation {p : Prop} :
+    p ↔ ¬¬p :=
+  Iff.intro
+    (fun hp hnot_p => hnot_p hp)
+    (fun hnot_not_p =>
+      match Classical.em p with
+      | Or.inl hp => hp
+      | Or.inr hnot_p => absurd hnot_p hnot_not_p)
+
+/-!
+
+---
+
+### 🧩 Transposition 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoEMB2BnADhdBLYuEq8A3pvAI7wBc8AClBJgL40BQ8n8AFOYEmElAJTxAKYQ8ANVQHjMw6gF4O8dNCgBPNkA%3D%3D)
+
+If `p` then `q`: the same as if not `q` then not `p`.
+
+```lean
+theorem transposition {p q : Prop} :
+    (p → q) ↔ (¬q → ¬p) :=
+  sorry
+```
+
+---
+
+### 🔓 Transposition [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoEMB2BnADhdBLYuEq8A3pvAI7wBc8AClBJgL40BQ8n8AFOYEmElAJTxAKYQ8ANVQHjMw6gF4O8AJIAzVQDpcqJBCWduqgK7EQFAPoRV58iFQRg5qiHLyAfPDsOnPM5eu2soL6PMam9o6Y%2FuYRPi7w7iGcsMjAAMYg8ADCADbI6HhpyDkacJTwAO74IEnwAD7wAPJQWqg5nlTuHbUNza1QnrGdHsgARuhGUAAmnuTcXpHRQ4PeFILBQA%3D%3D)
+
+-/
+
+theorem transposition {p q : Prop} :
+    (p → q) ↔ (¬q → ¬p) :=
+  Iff.intro
+    (fun hq_of_p hnot_q hp => hnot_q (hq_of_p hp))
+    (fun hnot_p_of_not_q hp =>
+      match Classical.em q with
+      | Or.inl hq => hq
+      | Or.inr hnot_q => absurd hp (hnot_p_of_not_q hnot_q))
+
+/-!
+
+---
+
+### 🧩 Material Implication 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALwD4AZ2hQAnnyA%3D%3D%3D)
+
+If `p` then `q`: the same as not `p` or `q`.
+
+```lean
+theorem material_implication {p q : Prop} :
+    (p → q) ↔ ¬p ∨ q :=
+  sorry
+```
+
+---
+
+### 🔓 Material Implication [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALwD4ASQBmOgHTpKwTpsHCdAV2ogGOCDpz01APjNDkwEiHgBhLEgAzoGk2Ppw8PQA7uig7oIAPvAA8lCGlFjwIM4uKWlGUCK29o702ZLx8Emp6YUglBDATvCueemZ9Y1OFUIiVjYNTQT2UDhM2S1uvYKe3lmDTiNj8DFx01VtRh0LOfBIAEaBllAAJlllO5XV%2BZR1TK22FUA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+theorem material_implication {p q : Prop} :
+    (p → q) ↔ ¬p ∨ q :=
+  Iff.intro
+    (fun hq_of_p =>
+      match Classical.em p with
+      | Or.inl hp => Or.inr (hq_of_p hp)
+      | Or.inr hnot_p => Or.inl hnot_p)
+    (fun hnot_p_or_q hp =>
+      match hnot_p_or_q with
+      | Or.inl hnot_p => absurd hp hnot_p
+      | Or.inr hq => hq)
+
+/-!
+
+---
+
+### 🧩 Material Equivalence (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHARngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BICTCefEDkRJPZrmCjgF5R8AM7QoAT2FA%3D%3D%3D)
+
+An equivalence is an implication both ways.
+
+```lean
+theorem material_equivalence_1 {p q : Prop} :
+    (p ↔ q) ↔ (p → q) ∧ (q → p) :=
+  sorry
+```
+
+---
+
+### 🔓 Material Equivalence (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHARngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BICTCefEDkRJPZrmCjgF5R8AJIAzMwDp0FYH2NiJZwhXgh4BgHzwAghQAm1rZ8bpawrCBhzFByDpLOru5ephZBdhChWGBmwKEYAOYgwLFAA%3D)
+
+-/
+
+theorem material_equivalence_1 {p q : Prop} :
+    (p ↔ q) ↔ (p → q) ∧ (q → p) :=
+  Iff.intro
+    (fun h => And.intro h.mp h.mpr)
+    (fun h => Iff.intro h.left h.right)
+
+/-!
+
+---
+
+### 🧩 Material Equivalence (2) 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXlHwAztCgBPYUA%3D%3D%3D)
+
+`p` iff `q`: either both are true, or both are false.
+
+```lean
+theorem material_equivalence_2 {p q : Prop} :
+    (p ↔ q) ↔ (p ∧ q) ∨ (¬p ∧ ¬q) :=
+  sorry
+```
+
+---
+
+### 🔓 Material Equivalence (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXlHwAkgDNLAOnQVgfM2ImXCFeCHjGAfM%2FHIwFReAMJYSADOEehU2DZw8KwA7uig%2FmIAPvAA8lB2FFierL45efaFgBfkIMwANJ42sKzVgJfk6fBZuflQnhQQwDjFfuLDpV3wVb39tfBuHiDsJSCTA5IgDczd83LNcv6u7p7eQyOBwYcpaSPto%2BXj1XXzzUcW1vmOEJKz8DjPW58HP0WzF2Vw6ZQo3QmfQGD2W%2BCevjaYistns7yR4n2c0G8CQACMIoQoAATIo9aHAjEuL7zZ74wkkzzsJbQwy7IA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+
+-/
+
+theorem material_equivalence_2 {p q : Prop} :
+    (p ↔ q) ↔ (p ∧ q) ∨ (¬p ∧ ¬q) :=
+  Iff.intro
+    (fun h =>
+      match Classical.em p with
+      | Or.inl hp => Or.inl ⟨hp, h.mp hp⟩
+      | Or.inr hnot_p =>
+        Or.inr ⟨hnot_p, fun hq => hnot_p (h.mpr hq)⟩)
+    (fun h =>
+      match h with
+      | Or.inl ⟨hp, hq⟩ => Iff.intro (fun _ => hq) (fun _ => hp)
+      | Or.inr ⟨hnot_p, hnot_q⟩ =>
+        Iff.intro
+          (fun hp => absurd hp hnot_p)
+          (fun hq => absurd hq hnot_q))
+
+/-!
+
+---
+
+### 🧩 Material Equivalence (3) 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXlHwAztCgBPYUA%3D%3D%3D)
+
+`p` iff `q`: both (`p` or not `q`) and (not `p` or `q`).
+
+```lean
+theorem material_equivalence_3 {p q : Prop} :
+    (p ↔ q) ↔ (p ∨ ¬q) ∧ (¬p ∨ q) :=
+  sorry
+```
+
+---
+
+### 🔓 Material Equivalence (3) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXlHwAkgDNLAOnQVgfM2ImXCFeCHjGAfM%2FHIwFReAMJYSADOEehU2DZw8KwA7uig%2FmIAPvAA8lB2FFierL7wgBfkufmFIMwANDl59lCSIDawrNVygJfk6fBZFY2eFBDAOMV%2B4hNl%2FRRNru6e7CUgQyOsEi1tTSBacnXTVSujnXL%2Bcx6l1TjQOIf4dcvDo1dQOPid3uOTVrb2jhA9LjcHmqHwBARQwUGj2Yz1e8BSaUmkz6DQKUNWH3gSAARhFCFAACZFdGjMGZer5LaLHwLE5IwHzbag%2BngoJeS7XW7w1IgMm9Cn2KpjIp8lGUknUrG4%2FFEpkPEY7YRAA%3D)
+
+<style scoped>
+section { font-size: 22px; }
+</style>
+
+-/
+
+theorem material_equivalence_3 {p q : Prop} :
+    (p ↔ q) ↔ (p ∨ ¬q) ∧ (¬p ∨ q) :=
+  Iff.intro
+    (fun h =>
+      match Classical.em p with
+      | Or.inl hp => ⟨Or.inl hp, Or.inr (h.mp hp)⟩
+      | Or.inr hnot_p =>
+        ⟨Or.inr (fun hq => hnot_p (h.mpr hq)), Or.inl hnot_p⟩)
+    (fun ⟨hp_or_not_q, hnot_p_or_q⟩ =>
+      Iff.intro
+        (fun hp =>
+          match hnot_p_or_q with
+          | Or.inl hnot_p => absurd hp hnot_p
+          | Or.inr hq => hq)
+        (fun hq =>
+          match hp_or_not_q with
+          | Or.inl hp => hp
+          | Or.inr hnot_q => absurd hq hnot_q))
+
+/-!
+
+---
+
+### 🧩 Exportation [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB2A5PAN4rwCO8U8AXPAApQQoC%2BtAUPF%2FABRmDkRBXiAkwioBKEbzKielUVDESaAXk7wAztCgBPdkA)
+
+If (`p` and `q`) then `r`; therefore, if `p` then (if `q` then `r`).
+
+```lean
+theorem exportation' {p q r : Prop} :
+    (p ∧ q → r) → (p → (q → r)) :=
+  sorry
+```
+
+---
+
+### 🔓 Exportation [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB2A5PAN4rwCO8U8AXPAApQQoC%2BtAUPF%2FABRmDkRBXiAkwioBKEbzKielUVDESaAXk7wAZgFc88EFAD6EdfpT6MeACb7KygHxquWnSDIgbt3QaMmzl67wBBSwA6bDxgJl1XcjF2IA%3D)
+
+-/
+
+theorem exportation' {p q r : Prop} :
+    (p ∧ q → r) → (p → (q → r)) :=
+  fun hr_of_p_and_q =>
+    fun hp hq => hr_of_p_and_q (And.intro hp hq)
+
+/-!
+
+---
+
+### 🧩 Importation [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLWAHawCGxEQHYHJ4BvFeAR3ingC54AFKCFAXxoCh5P4AKUwJMIeFAVACUI%2BAN7xA5ETkJlcdQC8HeAGdoUAJ5sgA%3D)
+
+If `p` then (if `q` then `r`); therefore, if (`p` and `q`) then `r`.
+
+```lean
+theorem importation' {p q r : Prop} :
+    (p → (q → r)) → (p ∧ q → r) :=
+  sorry
+```
+
+---
+
+### 🔓 Importation [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLWAHawCGxEQHYHJ4BvFeAR3ingC54AFKCFAXxoCh5P4AKUwJMIeFAVACUI%2BAN7xA5ETkJlcdQC8HeADMArrnggoAfQhq9KA0YpKAfKs6btIExlwATPeYs79h46dc6Hz1wA6ABswNWA%2FPUcXMkCoRABzEGA2IA)
+
+-/
+
+theorem importation' {p q r : Prop} :
+    (p → (q → r)) → (p ∧ q → r) :=
+  fun hr_of_p_of_q =>
+    fun hp_and_q => hr_of_p_of_q hp_and_q.left hp_and_q.right
+
+/-!
+
+## Appendix - Idempotence and Contradiction
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+| Name | Law |
+|------|-----|
+| Idempotence of Disjunction | `p ↔ p ∨ p` |
+| Idempotence of Conjunction | `p ↔ p ∧ p` |
+| Law of Excluded Middle 🏛️ | `p ∨ ¬p` |
+| Law of Non-Contradiction | `¬(p ∧ ¬p)` |
+| Explosion | `p ∧ ¬p → q` |
+
+---
+
+### 🧩 Idempotence of Disjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYHKIDOAVgK57CITbwDea8AXPAApQRoBfTgCh4Y%2BO0AphBPiAKIhkcAvKPgVoUAJ7CgA%3D%3D%3D)
+
+`p` is true: the same as `p` or `p` is true.
+
+```lean
+theorem idempotence_of_disjunction {p : Prop} :
+    p ↔ p ∨ p :=
+  sorry
+```
+
+---
+
+### 🔓 Idempotence of Disjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYHKIDOAVgK57CITbwDea8AXPAApQRoBfTgCh4Y%2BO0AphBPiAKIhkcAvKPgBJYsQB0ibMD4qxACmJ14IdooB88APJRt2ADZm0ASgPxjp80SgELlh5isACGwLggLr7%2B8ADuiKBB8AA%2BtvY6zubwVi5JqXYOUC7Z1ubuQA%3D%3D%3D)
+
+-/
+
+theorem idempotence_of_disjunction {p : Prop} :
+    p ↔ p ∨ p :=
+  Iff.intro
+    (fun hp => Or.inl hp)
+    (fun hp_or_p =>
+      match hp_or_p with
+      | Or.inl hp => hp
+      | Or.inr hp => hp)
+
+/-!
+
+---
+
+### 🧩 Idempotence of Conjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYG4TYBWArnsIhfAN5rwBc8AClBGgL7sAUPBHxWgFMIx8QOREUtgF5h8AM7QoAT0FA%3D)
+
+`p` is true: the same as `p` and `p` is true.
+
+```lean
+theorem idempotence_of_conjunction {p : Prop} :
+    p ↔ p ∧ p :=
+  sorry
+```
+
+---
+
+### 🔓 Idempotence of Conjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYG4TYBWArnsIhfAN5rwBc8AClBGgL7sAUPBHxWgFMIx8QOREUtgF5h8AJLFiAOkTZgPJSIAUxWvBCt5APngBBbMk3aeJ1qYCUe%2BIeOmCAQ1sEzS28%2FZAD1ABswYmA3IA%3D%3D)
+
+-/
+
+theorem idempotence_of_conjunction {p : Prop} :
+    p ↔ p ∧ p :=
+  Iff.intro
+    (fun hp => And.intro hp hp)
+    (fun hp_and_p => hp_and_p.left)
+
+/-!
+
+---
+
+### 🧩 Law of Excluded Middle 🏛️ [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBjANgVwCZiwfVgEsss0x4BvAB3gC54AFKCKgXzoCh5v4bAKIngAamrQC8XeAGdoUAJ4cgA%3D)
+
+`p` or not `p` is true (*tertium non datur*).
+
+```lean
+theorem excluded_middle {p : Prop} :
+    p ∨ ¬p :=
+  sorry
+```
+
+---
+
+### 🔓 Law of Excluded Middle [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBjANgVwCZiwfVgEsss0x4BvAB3gC54AFKCKgXzoCh5v4bAKIngAamrQC8XeAGE0AQwDOcwihloAdHF4cgA%3D)
+
+We take this one as given: `Classical.em` is provided by Lean, which derives it
+from the axiom of choice.
+
+-/
+
+theorem excluded_middle {p : Prop} :
+    p ∨ ¬p :=
+  Classical.em p
+
+/-!
+
+---
+
+### 🧩 Law of Non-Contradiction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CiD6BjFwoEMAmAlusASvAN4AO8AXPAApQSUC%2BtAUPF%2FADUAU1QOREvSgEpaAXk7wAztCgBPdkA%3D%3D)
+
+`p` and not `p` cannot both be true.
+
+```lean
+theorem non_contradiction {p : Prop} :
+    ¬(p ∧ ¬p) :=
+  sorry
+```
+
+---
+
+### 🔓 Law of Non-Contradiction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CiD6BjFwoEMAmAlusASvAN4AO8AXPAApQSUC%2BtAUPF%2FADUAU1QOREvSgEpaAXk7wAZgFdE8EJVQ5EeVMmCpqEgHzSuy1es0RtlAHRQCAcxDAlKtRq07LAGzAzg7IA%3D%3D%3D)
+
+-/
+
+theorem non_contradiction {p : Prop} :
+    ¬(p ∧ ¬p) :=
+  fun hp_and_not_p =>
+    hp_and_not_p.right hp_and_not_p.left
+
+/-!
+
+---
+
+### 🧩 Explosion [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHANhAzgSwgO3gG8V4BHeALngAUoIUBfSgKHjfhMHIieAGpMCTCMpQC8reJmhQAnsyA)
+
+`p` and not `p`; therefore `q`, whatever `q` is.
+
+```lean
+theorem explosion {p q : Prop} :
+    p ∧ ¬p → q :=
+  sorry
+```
+
+---
+
+### 🔓 Explosion [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHANhAzgSwgO3gG8V4BHeALngAUoIUBfSgKHjfhMHIieAGpMCTCMpQC8reADMArgRAoA%2BgEM8AEzl4IwOSWEA%2BMWwUAjTJKjL4sxSrUatAOjRhxwC%2FKWr1mlHajYA5iDAzEA%3D%3D%3D)
+
+-/
+
+theorem explosion {p q : Prop} :
+    p ∧ ¬p → q :=
+  fun hp_and_not_p =>
+    absurd hp_and_not_p.left hp_and_not_p.right
+
+/-!
+
 ## Sources
 
   - [Propositional logic (Wikipedia)](https://en.wikipedia.org/wiki/Propositional_logic)
