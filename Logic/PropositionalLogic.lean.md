@@ -164,6 +164,8 @@ theorem true_and_true' : True ∧ True :=
 ```
 
 
+---
+
 With `theorem`, the type has to be a proposition, and the term is its proof:
 
 ```lean
