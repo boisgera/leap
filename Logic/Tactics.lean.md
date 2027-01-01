@@ -837,6 +837,65 @@ example {p : Prop} : ¬¬p → p := by
 | `p ∧ q`, `p ∨ q` | `cases h`, `rcases h`    |
 | `False`        | `contradiction`, `cases h` |
 
+## Predicate Logic
+
+Tactics also help with the quantifiers `∀` and `∃`.
+
+---
+
+### Prove a `∀`: `intro`
+
+`intro` introduces the variable, just as for implications:
+
+```lean4
+example {α : Type} {p q : α → Prop} :
+    (∀ x, p x ∧ q x) → ∀ x, p x := by
+  intro h x
+  exact (h x).left
+```
+
+---
+
+### Use and prove a `∃`: `rintro` and `exists`
+
+`rintro` (or `rcases`) destructures a proof of `∃`, and `exists` provides the
+witness:
+
+```lean4
+example {α : Type} {p q : α → Prop} :
+    (∃ x, p x ∧ q x) → ∃ x, p x := by
+  rintro ⟨w, hpw, _⟩
+  exists w
+```
+
+---
+
+### 🧩 `∃` and `∨` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIMBE8IAGnjEQ8QBREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D)
+
+Prove with tactics that `∃` distributes over `∨`:
+
+```lean
+example {α : Type} {p q : α → Prop} :
+    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
+  sorry
+```
+
+---
+
+### 🔓
+
+```lean4
+example {α : Type} {p q : α → Prop} :
+    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
+  constructor
+  · rintro ⟨w, hpw | hqw⟩
+    · exact .inl ⟨w, hpw⟩
+    · exact .inr ⟨w, hqw⟩
+  · rintro (⟨w, hpw⟩ | ⟨w, hqw⟩)
+    · exact ⟨w, .inl hpw⟩
+    · exact ⟨w, .inr hqw⟩
+```
+
 ## Appendix - De Morgan's laws
 
 Two implications between `¬ (p ∨ q)` and `¬ p ∧ ¬ q`, proven with tactics:

@@ -41,19 +41,31 @@ Type `\forall` (or `\all`) to get `∀` and `\exists` (or `\ex`) to get `∃`.
 
 ## Universal quantifier `∀`
 
-A proof of `∀ x : α, p x` is a *function*: given any `x : α`,
-it produces a proof of `p x`.
-
-(`∀ x : α, p x` is the dependent function type `(x : α) → p x`.)
+A proof of `∀ x : α, p x` is a function, which\
+given any `x : α`, produces a proof of `p x`.
 
 ```lean4
 example : ∀ n : Nat, n + 0 = n :=
   fun n => Nat.add_zero n
 ```
 
+
 ---
 
-Conversely, to *use* a proof `h : ∀ x, p x`, apply it to some `a : α`:
+This function is *dependent*: its codomain changes with the value of the
+argument.
+
+`∀ x : α, p x` is the same as `(x : α) → p x`.
+
+```lean4
+example {α} (p : α → Prop) :
+    (∀ (x : α), p x) = ((x : α) → p x) :=
+  rfl
+```
+
+---
+
+To use a proof `h : ∀ x, p x`, apply it to some `a : α`:
 `h a` is a proof of `p a`.
 
 ```lean4
@@ -67,19 +79,8 @@ Implication `p → q` is actually a special case of `∀`, where the
 proof of `p` is the variable and `q` does not depend on it:
 
 ```lean4
-example {p q : Prop} : (p → q) = (∀ _hp : p, q) :=
+example {p q : Prop} : (p → q) = (∀ _ : p, q) :=
   rfl
-```
-
----
-
-In tactic mode, `intro` introduces the variable, just as for implications:
-
-```lean4
-example {α : Type} {p q : α → Prop} :
-    (∀ x, p x ∧ q x) → ∀ x, p x := by
-  intro h x
-  exact (h x).left
 ```
 
 ---
@@ -150,18 +151,6 @@ example {α : Type} {p q : α → Prop} :
 
 ---
 
-In tactic mode, `exists` provides the witness, and `rcases`
-(or `rintro`) destructures a proof of `∃`:
-
-```lean4
-example {α : Type} {p q : α → Prop} :
-    (∃ x, p x ∧ q x) → ∃ x, p x := by
-  rintro ⟨w, hpw, _⟩
-  exists w
-```
-
----
-
 ### 🧩 `∃` and `∨` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIMBE8IAGnjEQ8QBREpfgEp4gFMJufQcOniF%2FIWRAy0AXnbwAzgzp1srIA%3D)
 
 Prove that `∃` distributes over `∨`.
@@ -176,16 +165,22 @@ example {α : Type} {p q : α → Prop} :
 
 ### 🔓
 
+<style scoped>
+section { font-size: 30px; }
+</style>
+
 ```lean4
 example {α : Type} {p q : α → Prop} :
-    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
-  constructor
-  · rintro ⟨w, hpw | hqw⟩
-    · exact .inl ⟨w, hpw⟩
-    · exact .inr ⟨w, hqw⟩
-  · rintro (⟨w, hpw⟩ | ⟨w, hqw⟩)
-    · exact ⟨w, .inl hpw⟩
-    · exact ⟨w, .inr hqw⟩
+    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) :=
+  Iff.intro
+    (fun ⟨w, hpw_or_qw⟩ =>
+      match hpw_or_qw with
+      | Or.inl hpw => Or.inl ⟨w, hpw⟩
+      | Or.inr hqw => Or.inr ⟨w, hqw⟩)
+    (fun h =>
+      match h with
+      | Or.inl ⟨w, hpw⟩ => ⟨w, Or.inl hpw⟩
+      | Or.inr ⟨w, hqw⟩ => ⟨w, Or.inr hqw⟩)
 ```
 
 ## Quantifiers and negation
