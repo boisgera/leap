@@ -15,7 +15,8 @@ In Lean,
 <small>
 
 (\*) Almost! Strictly speaking, `1 = 1` is a `Prop`, not a `Type` like `Nat`.
-But `Prop` and `Type` are very similar: both are **sorts** (`Sort 0` and `Sort 1`).
+But `Prop` and `Type` are very similar: both are **sorts**, also called
+**universes** (`Sort 0` and `Sort 1`).
 
 </small>
 
