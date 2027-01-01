@@ -215,10 +215,6 @@ def loud (b : Bool) : Bool :=
 
 ## Derived Operators
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
 `!` and `&&` are enough to define all the other operators:
 
 | Operator   | Definition                |
@@ -368,10 +364,6 @@ example {a b : Bool} :
 /-!
 
 ## Are Booleans Enough?
-
-<style scoped>
-section { font-size: 36px; }
-</style>
 
 Could we represent every logical statement by a `Bool`?
 

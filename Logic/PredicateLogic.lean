@@ -11,10 +11,6 @@ Predicate Logic
 /-!
 ## Predicates
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
 A *predicate* on a type `α` is a function `α → Prop`:
 it maps every `x : α` to a proposition about `x`.
 -/
@@ -219,9 +215,6 @@ example {α : Type} {p q : α → Prop} :
 
 ### 🔓
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 example {α : Type} {p q : α → Prop} :
@@ -286,9 +279,6 @@ With classical logic (the law of excluded middle `Classical.em`), it works:
 
 ---
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :

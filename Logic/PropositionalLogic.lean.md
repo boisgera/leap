@@ -35,10 +35,6 @@ So to prove `p`, build a term of type `p`. If Lean's type checker accepts it,
 
 ## `True`
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
 The `True` proposition is defined as:
 
 ```lean4
@@ -846,19 +842,25 @@ The other ones are also valid in constructive logic.
 
 ## Rules of Inference
 
-<style scoped>
-section { font-size: 26px; }
-</style>
-
 | Name | Law |
 |------|-----|
 | Modus Ponens | `(p → q) ∧ p → q` |
 | Modus Tollens | `(p → q) ∧ ¬q → ¬p` |
 | Hypothetical Syllogism | `(p → q) ∧ (q → r) → (p → r)` |
+
+---
+
+| Name | Law |
+|------|-----|
 | Disjunctive Syllogism | `(p ∨ q) ∧ ¬p → q` |
 | Constructive Dilemma | `(p → q) ∧ (r → s) ∧ (p ∨ r) → q ∨ s` |
 | Destructive Dilemma | `(p → q) ∧ (r → s) ∧ (¬q ∨ ¬s) → ¬p ∨ ¬r` |
 | Bidirectional Dilemma | `(p → q) ∧ (r → s) ∧ (p ∨ ¬s) → q ∨ ¬r` |
+
+---
+
+| Name | Law |
+|------|-----|
 | Simplification | `p ∧ q → p` |
 | Conjunction | `p → q → p ∧ q` |
 | Addition | `p → p ∨ q` |
@@ -1127,14 +1129,15 @@ theorem addition {p q : Prop} :
 
 ## Composition and De Morgan
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 | Name | Law |
 |------|-----|
 | Composition of Conjunction | `(p → q) ∧ (p → r) ↔ (p → q ∧ r)` |
 | Composition of Disjunction 🏛️ | `(p → q) ∨ (p → r) ↔ (p → q ∨ r)` |
+
+---
+
+| Name | Law |
+|------|-----|
 | De Morgan's Theorem (1) 🏛️ | `¬(p ∧ q) ↔ ¬p ∨ ¬q` |
 | De Morgan's Theorem (2) | `¬(p ∨ q) ↔ ¬p ∧ ¬q` |
 
@@ -1183,10 +1186,6 @@ theorem composition_of_disjunction {p q r : Prop} :
 
 ### 🔓 Composition of Disjunction [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALxT4ASRIkAdFnzBhl6bJL14IL%2BzMA%2BVxlYAENgRG9vAHccEEDpAB94AHkoB3wAGy8OYjJfP2TUx0zZEGzSQnYQVGU4%2BESUtJ4QKByK%2BH8Cxrlm1srqmpk5D3wvdoDB6RCw7wBhdOCMbERg9Ls4eHZo0Fr6woyfMdrJ0PDRqvgt2ImZXbTM0rHOoqHPQkfSgeu6p%2Fwmng6Go4eO5Xu8TDsfk18BBgG0AXtisMDh1ggAjDC0KDkA4gaGw%2FoSIA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
-
 
 ```lean4
 theorem composition_of_disjunction {p q r : Prop} :
@@ -1222,10 +1221,6 @@ theorem de_morgan_1 {p q : Prop} :
 
 ### 🔓 De Morgan's Theorem (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF528AJIAzFQDoAljmANFHHioCuOeCBwRgKEilyIUlOQD59nWFmABjEPADCAGywAZyDNTyx%2FdTh4MgB3TVBXDgAfeAB5KC0cfzMyZyTODKyoeEMTM0cnMwsrGzsHUoBBHEQs3QhciqEhAtSi7RLzS2t4Z3TM7Ryh2p7OUuNTaesUaBQahpA6lob8uY53Lx8lm1X1ynjEvfg%2Biezq4byq49zbbfJ1fzAVYF7x4vurJUARstvZ3lBNBgQMAekA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 
 ```lean4
 theorem de_morgan_1 {p q : Prop} :
@@ -1259,10 +1254,6 @@ theorem de_morgan_2 {p q : Prop} :
 
 ### 🔓 De Morgan's Theorem (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF528AJIAzFQDoAljmANFHHioCuOeCBwRgKEimgpKcgHz7OAQRyItOvZ1%2FxDJmZkTmYWVjZ2lDwA8lBeADZBQkIuvgGmIA6OoZbWtlD2%2FrFeUGbkySlpxhlhebiIKLWUIBEFWanwsFjAAMYgQfmFAO6aoB0APvDF2okt8CHmuTb1jbnk6vFgKsBBE1Nx2qWZ89mL4SgrTepQmhggO5kpQA%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 
 ```lean4
 theorem de_morgan_2 {p q : Prop} :
@@ -1281,15 +1272,16 @@ theorem de_morgan_2 {p q : Prop} :
 
 ## Algebraic Laws
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 | Name | Law |
 |------|-----|
 | Commutation (1) | `p ∨ q ↔ q ∨ p` |
 | Commutation (2) | `p ∧ q ↔ q ∧ p` |
 | Commutation (3) | `(p ↔ q) ↔ (q ↔ p)` |
+
+---
+
+| Name | Law |
+|------|-----|
 | Association (1) | `p ∨ (q ∨ r) ↔ (p ∨ q) ∨ r` |
 | Association (2) | `p ∧ (q ∧ r) ↔ (p ∧ q) ∧ r` |
 | Distribution (1) | `p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r)` |
@@ -1310,10 +1302,6 @@ theorem commutation_1 {p q : Prop} :
 ---
 
 ### 🔓 Commutation (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF5u8AJIAzeQDoc%2BYCxk8AFPLT54ICoWiFakgHybesbIhAGjJ2gHccoKzwA%2B8APJQV%2BAA2DvAWvv6qUA4e8N5%2BAVEgZubhAcFJAJRWOnoG1MZQhFQWMTbAdnkFRfCu7ry8cRFBeaEp8ZF5MY0JIWHtzYZZQA%3D%3D%3D)
-
-<style scoped>
-section { font-size: 30px; }
-</style>
 
 
 ```lean4
@@ -1399,10 +1387,6 @@ theorem association_1 {p q r : Prop} :
 
 ### 🔓 Association (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC8veAEkAZloB0mfMDbq%2BIrQFd88EPBUA%2BE%2F1g50NmwHdMoR3wA%2B8AHkofXwAG2sqe0Dgg3CRIJDwkApJH3h%2FBIN6eJiw62ppKMy8nJD6EAK0jNzs4vKpWztosuspRzNLa0a052BXLs9vfn5qxNFipJTG5tiIqpmSuvzCpqXS2YrU4b8F%2Bum1pZApVKA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
-
 
 ```lean4
 theorem association_1 {p q r : Prop} :
@@ -1437,10 +1421,6 @@ theorem association_2 {p q r : Prop} :
 
 ### 🔓 Association (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC8veAEkAZloB0mfMDbq%2BIrQFd88EPBUA%2BE%2FxCIAbmHiAL8hAUANJ5DUfiBQgJfkIarWjnweXr7W1CFBoZKOZpbWtg78Tq7uMd5BCUnhDCqR2dEF%2FoHWoSEpQA)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 
 ```lean4
 theorem association_2 {p q r : Prop} :
@@ -1470,10 +1450,6 @@ theorem distribution_1 {p q r : Prop} :
 ---
 
 ### 🔓 Distribution (1) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBefvACSAM0MA6ZIQwQ9AsYZyF4IeNoB81wSACGANzDxAF%2BQgVAA0jrTE0MRQgJfkzNqO7gKwnsAAxk4g4ZGMAO7IoInwAD7wAPJQZoQANmHOLmUV5jWBIWHRhSXllYwgjK4N3QFBob3RMu629o51hclpGfB5BYKCnY3VQ62Zsf0toV1NbR0D5ox7jjF1m%2FvrPTHjQA%3D)
-
-<style scoped>
-section { font-size: 30px; }
-</style>
 
 
 ```lean4
@@ -1508,10 +1484,6 @@ theorem distribution_2 {p q r : Prop} :
 
 ### 🔓 Distribution (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBefvACSAM0MA6ZIQwQ9AsYZyF4IeNoB81wbACGwAMZOnAO7IoO4CAD7wAPJQZoQANo40rvCAF%2BTRsQkgVAA0UTHmmVSAl%2BSh8BHp5owpILS5IFBFzi6pFYSMNbmt7Q0y7rb2jk2lXr7%2B8EEhgoIRafnxibnEjcmthaUzxJ1zhcvNq4nrLXPttXmx3btnlakdjj28QA%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 
 ```lean4
 theorem distribution_2 {p q r : Prop} :
@@ -1531,18 +1503,24 @@ theorem distribution_2 {p q r : Prop} :
 
 ## Implication and Equivalence
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 | Name | Law |
 |------|-----|
 | Double Negation 🏛️ | `p ↔ ¬¬p` |
 | Transposition 🏛️ | `(p → q) ↔ (¬q → ¬p)` |
 | Material Implication 🏛️ | `(p → q) ↔ ¬p ∨ q` |
+
+---
+
+| Name | Law |
+|------|-----|
 | Material Equivalence (1) | `(p ↔ q) ↔ (p → q) ∧ (q → p)` |
 | Material Equivalence (2) 🏛️ | `(p ↔ q) ↔ (p ∧ q) ∨ (¬p ∧ ¬q)` |
 | Material Equivalence (3) 🏛️ | `(p ↔ q) ↔ (p ∨ ¬q) ∧ (¬p ∨ q)` |
+
+---
+
+| Name | Law |
+|------|-----|
 | Exportation | `(p ∧ q → r) → (p → (q → r))` |
 | Importation | `(p → (q → r)) → (p ∧ q → r)` |
 
@@ -1620,10 +1598,6 @@ theorem material_implication {p q : Prop} :
 
 ### 🔓 Material Implication [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALwD4ASQBmOgHTpKwTpsHCdAV2ogGOCDpz01APjNDkwEiHgBhLEgAzoGk2Ppw8PQA7uig7oIAPvAA8lCGlFjwIM4uKWlGUCK29o702ZLx8Emp6YUglBDATvCueemZ9Y1OFUIiVjYNTQT2UDhM2S1uvYKe3lmDTiNj8DFx01VtRh0LOfBIAEaBllAAJlllO5XV%2BZR1TK22FUA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 
 ```lean4
 theorem material_implication {p q : Prop} :
@@ -1682,10 +1656,6 @@ theorem material_equivalence_2 {p q : Prop} :
 
 ### 🔓 Material Equivalence (2) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXlHwAkgDNLAOnQVgfM2ImXCFeCHjGAfM%2FHIwFReAMJYSADOEehU2DZw8KwA7uig%2FmIAPvAA8lB2FFierL45efaFgBfkIMwANJ42sKzVgJfk6fBZuflQnhQQwDjFfuLDpV3wVb39tfBuHiDsJSCTA5IgDczd83LNcv6u7p7eQyOBwYcpaSPto%2BXj1XXzzUcW1vmOEJKz8DjPW58HP0WzF2Vw6ZQo3QmfQGD2W%2BCevjaYistns7yR4n2c0G8CQACMIoQoAATIo9aHAjEuL7zZ74wkkzzsJbQwy7IA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
-
 
 ```lean4
 theorem material_equivalence_2 {p q : Prop} :
@@ -1721,10 +1691,6 @@ theorem material_equivalence_3 {p q : Prop} :
 ---
 
 ### 🔓 Material Equivalence (3) [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXlHwAkgDNLAOnQVgfM2ImXCFeCHjGAfM%2FHIwFReAMJYSADOEehU2DZw8KwA7uig%2FmIAPvAA8lB2FFierL7wgBfkufmFIMwANDl59lCSIDawrNVygJfk6fBZFY2eFBDAOMV%2B4hNl%2FRRNru6e7CUgQyOsEi1tTSBacnXTVSujnXL%2Bcx6l1TjQOIf4dcvDo1dQOPid3uOTVrb2jhA9LjcHmqHwBARQwUGj2Yz1e8BSaUmkz6DQKUNWH3gSAARhFCFAACZFdGjMGZer5LaLHwLE5IwHzbag%2BngoJeS7XW7w1IgMm9Cn2KpjIp8lGUknUrG4%2FFEpkPEY7YRAA%3D)
-
-<style scoped>
-section { font-size: 22px; }
-</style>
 
 
 ```lean4
@@ -1800,10 +1766,6 @@ theorem importation' {p q r : Prop} :
 
 
 ## Idempotence and Contradiction
-
-<style scoped>
-section { font-size: 30px; }
-</style>
 
 | Name | Law |
 |------|-----|
