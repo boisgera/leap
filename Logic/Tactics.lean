@@ -505,6 +505,21 @@ example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
 
 ---
 
+### Skip an argument: `_` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCXxWWALSH4gIqJJfNOPigwGQvuqigA%3D%3D%3D)
+
+What if you only have the second proof? Leave a hole `_` for the first one.
+Since Lean can't fill it, it becomes a subgoal:
+
+-/
+
+example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  apply Nat.le_trans _ hbc -- ⊢ a ≤ b
+  exact hab
+
+/-!
+
+---
+
 ### Extreme case: give everything [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCrpWGUUA%3D)
 
 Then there is no goal left. `apply` does the same thing as `exact`:
@@ -718,6 +733,39 @@ example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
 /-!
 
 [↩ Contents](#contents)
+
+---
+
+### `_` or `?_`?
+
+  - `_` means "Lean, find this yourself",
+
+  - `?_` means "I will prove this later": it is a new goal.
+
+What if Lean can't fill a hole `_`?
+
+  - With `apply`, it becomes a new goal, as if it were `?_`,
+
+  - With `exact` and `refine`, this is an error.
+
+---
+
+So with `refine`, mark each new goal with `?_`: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eACdgAMwCWAOwQFCAOjgB9QpLAKAzvAD8G%2BKywBac%2FEBFRPHppx8UGAyFT1UUA)
+
+-/
+
+example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  refine Nat.le_trans ?_ hbc -- ⊢ a ≤ b
+  exact hab
+
+/-!
+
+With `_` instead, it fails:
+
+```lean
+  refine Nat.le_trans _ hbc
+  -- ❌ don't know how to synthesize placeholder
+```
 
 ---
 
