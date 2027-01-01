@@ -37,6 +37,10 @@ So to prove `p`, build a term of type `p`. If Lean's type checker accepts it,
 
 ## `True`
 
+<style scoped>
+section { font-size: 36px; }
+</style>
+
 The `True` proposition is defined as:
 
 ```lean4

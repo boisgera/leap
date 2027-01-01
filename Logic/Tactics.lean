@@ -110,8 +110,12 @@ So at any point of a tactic proof, you can go back to terms with `exact`.
 
 ## `constructor`
 
-If the goal is a structure, such as `p ∧ q` or `p ↔ q`, `constructor` replaces
-it with one **subgoal** per field. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvgBaLfEBFRPChqRoMEviU1mnfrTH4p8w0FA%3D%3D)
+<style scoped>
+section { font-size: 34px; }
+</style>
+
+If the goal is a type with a **single constructor**, such as `p ∧ q` or `p ↔ q`,
+`constructor` applies it: each argument becomes a **subgoal**. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvgBaLfEBFRPChqRoMEviU1mnfrTH4p8w0FA%3D%3D)
 
 -/
 
@@ -152,7 +156,7 @@ hq : q
 
 ### Equivalence [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeailuvVEzfICmEamALzwARgE8AUPHgBjfADsAzgBdcAVxnL8uKfADt8ALSH4gIqJ4dNLumgwm%2BJVS6DxswM7X4t%2ByygSgA%3D%3D%3D)
 
-An equivalence is also a structure: prove one implication, then the other.
+`Iff` also has a single constructor: prove one implication, then the other.
 
 -/
 
@@ -164,6 +168,20 @@ example {p q : Prop} (hpq : p → q) (hqp : q → p) : p ↔ q := by
     exact hqp
 
 /-!
+
+---
+
+### Why a *single* constructor?
+
+Because there is no choice to make: there is only one way to build a proof.
+
+  - Structures, such as `And` and `Iff`, always have a single constructor.
+    They are the most common case.
+
+  - But they are not the only one: `True` and `∃` are not structures, and they
+    also have a single constructor.
+
+  - `p ∨ q` has two: you have to choose! (See `left` and `right`, later.)
 
 ---
 
@@ -323,6 +341,10 @@ example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
 
 ### Apply a theorem
 
+<style scoped>
+section { font-size: 36px; }
+</style>
+
 `apply` also works with theorems. Their *conclusion* has to match the goal; what
 is left to prove, the **subgoals**, are their *assumptions*:
 
@@ -432,6 +454,10 @@ But `exact` is clearer: it says that the proof is over.
 ---
 
 ### `left` and `right` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJSbwqAURGpgLzwBGAngFDzxgosLvADyuAHQBLAHYx4AWgXxARUQM%2B8UGADGAF3iUePLdDhIU6LHkIkKVBnWrxml9tw1wAZvqWr1%2FLT0DKB4gA)
+
+<style scoped>
+section { font-size: 36px; }
+</style>
 
 To prove `p ∨ q`, apply one of the constructors `Or.inl` and `Or.inr`.
 The tactics `left` and `right` are shortcuts:
@@ -594,6 +620,10 @@ example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
 
 ### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyAARPAHYA08K7RaHAJSYAUPHH02XHkP50p3dO2EYAvPABGATzHwAluzyV4DXvAC05%2BICKiAe11gosLSYkWrt3g6cwXpkUA%3D%3D)
 
+<style scoped>
+section { font-size: 36px; }
+</style>
+
 A proof of `∀ x, p x` is also a function! So `intro` introduces the variable,
 just as it does for the assumptions:
 
@@ -743,6 +773,10 @@ example {p q : Prop} (h : p ∨ q) : q ∨ p := by
 
 ---
 
+<style scoped>
+section { font-size: 36px; }
+</style>
+
 But Lean picks the names of the new assumptions itself:
 
 ```lean4
@@ -760,6 +794,10 @@ but you cannot refer to it in your proof. `exact h✝` won't work!
 ---
 
 ### `rename_i` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfHL94Advi5gAO0jAA%2BgEtJUaQNzqA5uQAuO%2BKDCCjW6XIXKIazeVSm4AMxMCB5y5JdA%3D%3D)
+
+<style scoped>
+section { font-size: 36px; }
+</style>
 
 It names the inaccessible assumptions of the current goal:
 

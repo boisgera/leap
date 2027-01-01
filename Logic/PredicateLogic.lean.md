@@ -11,6 +11,10 @@ Predicate Logic
 
 ## Predicates
 
+<style scoped>
+section { font-size: 36px; }
+</style>
+
 A *predicate* on a type `α` is a function `α → Prop`:
 it maps every `x : α` to a proposition about `x`.
 

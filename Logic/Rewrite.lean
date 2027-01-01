@@ -162,6 +162,12 @@ example {n : ℕ} : (n + 0) * 1 = n := by
     Nat.mul_one   -- Goals accomplished!
   ]
 
+/-!
+---
+
+Or, in the other order:
+-/
+
 example {n : ℕ} : (n + 0) * 1 = n := by
   rw [
     Nat.mul_one, -- ⊢ n + 0 = n

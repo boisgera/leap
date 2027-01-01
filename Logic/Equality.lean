@@ -138,6 +138,10 @@ When the matched term is not in constructor form, the reduction gets stuck:
 
 ### Projection reduction
 
+<style scoped>
+section { font-size: 36px; }
+</style>
+
 Accessing a field of a structure built from its constructor:
 -/
 
