@@ -11,7 +11,7 @@ But the related Law of Non Contraction (LNC) does not.
 Constructive logic is enough!
 
 
-A step-by-step tactical proof:
+A step-by-step tactic proof:
 
 -/
 
@@ -35,7 +35,7 @@ example : ∀ (p : Prop), ¬(p ∧ ¬ p) := by
 
 /-!
 At this stage we have actually discovered the structure of the proof term and we
-don't actually need a tactical proof anymore:
+don't actually need a tactic proof anymore:
 -/
 
 example : ∀ (p : Prop), ¬(p ∧ ¬ p) :=
