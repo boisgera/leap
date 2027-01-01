@@ -135,6 +135,58 @@ No assumption, no subgoal: the proof is over!
 
 ---
 
+### `apply` works backwards
+
+`apply` starts from the **goal**, not from what you already know:
+
+  - "I want `b`. I have a theorem `a → b`. So it is enough to prove `a`."
+
+It replaces the goal with new ones; your assumptions are left untouched.
+
+A proof with `apply` thus reads in reverse order: from the conclusion, back to
+the assumptions.
+
+---
+
+### ⚠️ Sufficient, not necessary
+
+The subgoals are *sufficient* conditions: if you prove them, you are done.
+But they may be harder to prove than the goal ... or even impossible!
+
+
+```lean4
+example {p q : Prop} (hq : q) : p ∨ q := by
+  apply Or.inl -- new goal: p
+  sorry        -- 😱 stuck!
+```
+
+
+---
+
+The goal `p ∨ q` was provable, but the new one is not:
+
+```lean4
+p q : Prop
+hq : q
+⊢ p
+```
+
+`apply Or.inl` was legal, but it was the wrong choice. Lean won't warn you!
+
+---
+
+When you are stuck, go back and try something else:
+
+
+```lean4
+example {p q : Prop} (hq : q) : p ∨ q := by
+  apply Or.inr -- new goal: q
+  exact hq
+```
+
+
+---
+
 Since here `Iff.intro` was actually the unique constructor of a known type,
 we could even have used the `constructor` tactic instead:
 
@@ -147,9 +199,18 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 ---
 
-Now in the first subproof the goal is a function.
+Now in the first subproof the goal is a function type:
 
-We can transfer its input argument into our assumptions with `intro`
+```lean4
+p ∨ q ∧ r → (p ∨ q) ∧ (p ∨ r)
+```
+
+To prove it, we need a function that turns any proof of `p ∨ q ∧ r` into a proof
+of `(p ∨ q) ∧ (p ∨ r)`.
+
+---
+
+We can transfer its input argument, the proof of `p ∨ q ∧ r`, into our assumptions with `intro`
 followed by the name that we want to give the assumption. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGc7GSdOMfDD8JIA%3D%3D%3D)
 
 ```lean4
