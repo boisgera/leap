@@ -62,23 +62,6 @@ To prove the proposition `True`, use `True.intro`.
 -- True.intro : True
 
 /-!
-Lean even has a theorem named after this result:
--/
-
-#print trivial
--- theorem trivial : True :=
--- True.intro
-
-/-!
----
-
-So if instead of the low-level proof you want to use the theorem, be my guest!
--/
-
-#check (trivial : True)
--- trivial : True
-
-/-!
 
 ## `False`
 

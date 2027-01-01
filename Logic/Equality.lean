@@ -351,6 +351,18 @@ Lean does not normalize both sides: it checks definitional equality
 
 ---
 
+### The `rfl` tactic
+
+`rfl` is also the name of a tactic. Both proofs are the same:
+-/
+
+example : 2 + 2 = 4 := by rfl
+
+example : 2 + 2 = 4 := rfl
+
+/-!
+---
+
 ### What `rfl` can prove
 -/
 
