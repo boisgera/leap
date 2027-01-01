@@ -850,7 +850,8 @@ To sum up:
 
 ## Case Analysis
 
-How do we use a **compound** assumption such as `h : p ∨ q` or `h : p ∧ q`?
+How do we use a **compound** assumption such as `h : p ∨ q` or
+`h : p ∧ (q ∨ r)`?
 
 Take it apart! `h` was built with a constructor: consider each possible one,
 and get its arguments.
