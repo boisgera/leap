@@ -1,5 +1,6 @@
 theme: uncover
 headingDivider: [2]
+paginate: true
 style: |
   @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
   section code,
@@ -13,5 +14,6 @@ style: |
   section table code { background: none; }
   section { text-align: left; }
   section.title { text-align: center; }
+  section::after { background: none; text-shadow: none; font-size: 24px; }
   section.title :is(pre, marp-pre) { display: none; }
 _class: title
