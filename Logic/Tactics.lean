@@ -1,3 +1,5 @@
+import Mathlib.Data.Set.Basic
+
 /-!
 <!-- frontmatter: frontmatter.yaml -->
 
@@ -1174,30 +1176,1059 @@ example {α : Type} {p q : α → Prop} :
     · exact ⟨w, .inr hqw⟩
 
 /-!
-## Appendix - De Morgan's laws
+---
 
-Two implications between `¬ (p ∨ q)` and `¬ p ∧ ¬ q`, proven with tactics:
+### More examples
+
+Let's do all the examples of the Predicate Logic slides again!
+
+For each of them, follow 🧩 to try it yourself in the playground, and 🔓 to play
+with the solution.
+
+---
+
+### Use a `∀`: apply it to a value [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDKADGgC88AEYBPAFDx4AZ1LFiUoA) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDKADGgC88AEYBPAFDx4YKLHHxakoA%3D%3D%3D)
 -/
 
-theorem de_morgan_2' {p q : Prop} : ¬ (p ∨ q) → ¬ p ∧ ¬ q := by
-  intro hnot_p_or_q
-  constructor
-  · intro hp
-    apply hnot_p_or_q
-    left
-    exact hp
-  · intro hq
-    apply hnot_p_or_q
-    right
-    exact hq
+example {p : Nat → Prop} (h : ∀ n, p n) : p 0 := by
+  apply h
 
 /-!
 ---
+
+### Prove a `∀`, by definition [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuegAIngOyfAcmALgDQbwDU8ADPALzGI0BGAngFDzwDOA9gE7ctA%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuegAIngOyfAcmALgDQbwDU8ADPALzGI0BGAngFDzwCW6eATgPYat43AGYxmQA)
 -/
 
-theorem de_morgan_1 {p q : Prop} : ¬ p ∧ ¬ q → ¬ (p ∨ q) := by
-  rintro ⟨hnot_p, hnot_q⟩ (hp | hq)
-  · exact hnot_p hp
-  · exact hnot_q hq
+example : ∀ n : Nat, n + 0 = n := by
+  intro n
+  rfl
 
-#print de_morgan_1
+/-!
+---
+
+### `∀` and `∧` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBjBgDsAzgBc6AVxPWGdYwHb4AS3O2G8ABbGHGZWtg5OLpzw7l4%2B%2FIGcoGCO3H7SAHRwAGbW8dHejHGRHInJXKlaaXQeAOZ%2BORzuVfm%2BgBfkflBCfiSAl%2BSFnME29o7OufAl1v4io%2BP%2BmqxAA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+example {α : Type} {p q : α → Prop} :
+    (∀ x, p x ∧ q x) ↔ (∀ x, p x) ∧ (∀ x, q x) := by
+  constructor
+  · intro h
+    constructor
+    · intro x
+      exact (h x).left
+    · intro x
+      exact (h x).right
+  · rintro ⟨hp, hq⟩ x
+    constructor
+    · exact hp x
+    · exact hq x
+
+/-!
+---
+
+### Provide a witness [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88AzgPYBOvbIA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88oAlgM54%2FwATKyA)
+-/
+
+example : ∃ n : Nat, n + 1 = 3 := by
+  exists 2
+
+/-!
+---
+
+### `∧` is a special case of `∃` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKg5ERoCU8gKYTmDARPAPqlQA0tmAvPACMAngCh48AM75cuUUA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKg5ERoCU8gKYTmDARPAPqlQA0tmAvPACMAngCh48AMb4AdgGcALrgCuE%2Bflxj4Advi4AltMX54gC%2FIAFl3hnUgS%2FJN40HoWyrUTTv2GCpi92t3xcSk5RRU1DUDteFAwVVd7KJi46xEgA%3D%3D)
+-/
+
+example {p q : Prop} : (p ∧ q) ↔ (∃ _ : p, q) := by
+  constructor
+  · rintro ⟨hp, hq⟩
+    exists hp
+  · rintro ⟨hp, hq⟩
+    constructor
+    · exact hp
+    · exact hq
+
+/-!
+---
+
+### `¬∃` is `∀ ¬` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8HNChugA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8AMYREeKAFcPYGh3AHb4LERgWXgQenQMXRjeDHcVCl5eKm4YuMxU%2BExcfF1Q%2BCgIqIgY6ip4QAvyAHcDEF4GwEvyfPTM7JAa%2BAb8zApApIGgA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
+    (¬∃ x, p x) ↔ ∀ x, ¬p x := by
+  constructor
+  · intro hnot_ex x hpx
+    apply hnot_ex
+    exists x
+  · rintro hall ⟨w, hpw⟩
+    apply hall w
+    exact hpw
+
+/-!
+---
+
+### `¬∀` is `∃ ¬` 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8NNChOgA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8FDmDT4IPARrVnjrABjSjQwNE9kYXNdeCttZwB2xCRKQOAIpETkoho0CGclSm5uak5PbyxfApc3D0zlB04gkLDPbiRhA2qk5FT0kHbu7Nz8hsLi0ozqpWR0THigA%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :
+    (¬∀ x, p x) → ∃ x, ¬p x := by
+  intro hnot_all
+  by_cases hex : ∃ x, ¬p x
+  · exact hex
+  · exfalso
+    apply hnot_all
+    intro x
+    by_cases hpx : p x
+    · exact hpx
+    · exfalso
+      apply hex
+      exists x
+
+/-!
+---
+
+### Inclusion of sets: `intro` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIriAwol1CAvHCxitu6FGtA) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIriAwol1CAvHCxitcKMAB2MKBDis4gC%2FJUNADRwA%2BoCX5HAAtMGucIAQRKYG8MAKblEKgORE4VEwNmxI9PBejEA%3D%3D%3D)
+-/
+
+example {α : Type} (s t : Set α) :
+    s ∩ t ⊆ s := by
+  rintro x ⟨hs, _⟩ -- x ∈ s ∩ t is x ∈ s ∧ x ∈ t
+  exact hs
+
+/-!
+---
+
+### Equality of sets: `ext` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVt3Qo1oA%3D) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVrht4rOAFpHcAHakA7nADmEJOmEHQAgiXTgDeEAUwjhg010beghXGhgoAFd6GGgbAHa4KGBXFIg4QAvyVBoAGjhUGEBL8httNiQM0pqq8vrtXPzCqGKymHaaTp0mlrLK6rrGIA%3D%3D%3D)
+-/
+
+example {α : Type} (s t : Set α) :
+    s ∩ t = t ∩ s := by
+  ext x -- new goal: x ∈ s ∩ t ↔ x ∈ t ∩ s
+  constructor
+  · rintro ⟨hs, ht⟩
+    exact ⟨ht, hs⟩
+  · rintro ⟨ht, hs⟩
+    exact ⟨hs, ht⟩
+
+/-!
+---
+
+<!-- _class: title -->
+
+Appendix
+================================================================================
+-/
+
+/-!
+## Propositional Logic: Basic Examples
+
+The examples of the Propositional Logic slides, proven with tactics:
+step by step, without automation.
+
+For each of them, follow 🧩 to try it yourself in the playground, and 🔓 to play
+with the solution.
+
+---
+
+### `True` and `∧` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLzwBGAngFDzwDO0U7boSDATY8XMABsAZmggzx0%2BAG8ADsXgAFKBBUBfeAAoQakioCU6tTRONWHbr3ZA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLzwBGAngFDzwDGEWAzgS7BoHeAHb4YAB4YhtVADoAlliQRRE6bODywy1VHVtQkGAmx4%2BYADYAzNBHtW78AN4AHYvAAKh9wF94AAoQTxJ3AEovTxowxlZRHn5BYSgNSRk5UPStLPc2IA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem true_and_true : True ∧ True := by
+  constructor
+  · exact True.intro
+  · exact True.intro
+
+theorem and_self_of_self {p : Prop} (hp : p) : p ∧ p := by
+  constructor
+  · exact hp
+  · exact hp
+
+/-!
+---
+
+### `True` and `∨` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAVATgVwYCiJ4DEwYBnBRAXngCMBPAKHniIHs007bRJZT9CT5c6LEgo16jFm1pA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAVATgVwYCiJ4DEwYBnBRAXngCMBPAKHnjgDMAXe%2BUMAYxdU2AB0ASwB2LNAHtatTtDhJ8hEvFzosSCjXZohAcwAWbBpx58swsZNpA%3D%3D)
+-/
+
+example : True ∨ False := by
+  left
+  exact True.intro
+
+example : False ∨ True := by
+  right
+  exact True.intro
+
+/-!
+---
+
+### Identity and weakening [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAEYCeAUPPAM45ZYP2iSwLLwBHItjyF0pcoAoiQZRoMmrdgyA%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAEYCeAUPPAJYB2ALrvABZSPygwAY3Y8%2B9QdDhIUARyLY8hdKXKAKInjzUVOvzaccY%2FnABm7foJFGgA)
+-/
+
+example {p : Prop} : p → p := by
+  intro hp
+  exact hp
+
+example {p q : Prop} : p → p ∨ q := by
+  intro hp
+  left
+  exact hp
+
+/-!
+---
+
+### Use a conjunction [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqDkRGvIEmEZ8gFERUYC88ARgJ4BQ88Azvly5uXUJFgJkTHAWKkKVWgAoUtVAEpMrTj36DhXIA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqDkRGvIEmEZ8gFERUYC88ARgJ4BQ88uAlgDsALgXiAL8gAWUADTwA%2BoEvyHvDgAzYStBgAxsPjSuXbdDhIU6LHkIksFKrQAUKWqgCUmVpxUCRY8fJykqiKClrgegaoXEA%3D%3D%3D)
+-/
+
+example {p q : Prop} : p ∧ q → p ∨ q := by
+  rintro ⟨hp, _⟩
+  left
+  exact hp
+
+example {p q : Prop} : p ∧ q → (p → q) := by
+  rintro ⟨_, hq⟩ _
+  exact hq
+
+/-!
+---
+
+### `True` and `False` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8AKlgK4KoC88ARgJ4BQ88Azjllm66EiwEyItjyF0AMTAxOCMinpM2HbrzZA) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8AKlgK4KoC88ARgJ4BQ88AlgHYAuu8APrt4oMAGNeFasAB0Pfjlasx0OEhTpseQugBiYGAGcEZTQxYiFAgBYAzEeLAmj8e%2FAC0H%2BNxzxxONxG%2FFSSOFgAND5%2BTiYAhKxAA%3D)
+-/
+
+example {p : Prop} : p → True := by
+  intro _
+  exact True.intro
+
+example {p : Prop} : False → p := by
+  intro hf
+  cases hf -- no constructor, no case!
+
+/-!
+---
+
+### *Ex falso quodlibet* [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMSxARgJ4BQ88GA9gE7O1A%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMSxARgJ4BQ88AlgHYAuATgPbwAWAZnfFC90GLgFox8JsADu8AOYd0yNJmADQYAMYse%2FIA%3D%3D%3D)
+-/
+
+example : False → 0 = 1 := by
+  intro hf
+  exfalso -- new goal: False
+  exact hf
+
+/-!
+---
+
+### Exportation and importation [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKgSYRry0YCU8gKYSUqDkRHQ89gLzwARgE8AUPHgBnQhgxigA) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKgSYRry0YCU8gKYSUqDkRHQ89gLzwARgE8AUPHgBjQgDsAzgBcMAV0kLCGcfADtmAJYylheAAsMAfUIAzc1Es30gC%2FITUADSnUgS%2FItE0GDWmFta29uboLh5augZGgaF2YDIAJmGmKCaoPvBgULDCccEJyWFZfgHObh7eQA%3D)
+-/
+
+example {p q r : Prop} : (p → q → r) ↔ (p ∧ q → r) := by
+  constructor
+  · rintro hr_of_p_of_q ⟨hp, hq⟩
+    exact hr_of_p_of_q hp hq
+  · intro hr_of_p_and_q hp hq
+    apply hr_of_p_and_q
+    exact ⟨hp, hq⟩
+
+/-!
+## Laws of Propositional Logic
+
+The 34 laws of the appendix of the Propositional Logic slides, proven with
+tactics.
+
+🏛️ marks the laws that need the law of excluded middle: here, `by_cases`.
+
+📖 Source: [Propositional logic][wp-laws], Wikipedia.
+
+[wp-laws]: https://en.wikipedia.org/wiki/Propositional_logic#List_of_classically_valid_argument_forms
+
+## Rules of Inference
+
+<!-- _class: title -->
+
+---
+
+### Modus Ponens [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BgBwgOzD3XgG9t4BHeALngAUoJsBfGgKHk%2FgApzAkwkoBKeIHIieP0o0AvPABGATw7x00KIqA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BgBwgOzD3XgG9t4BHeALngAUoJsBfGgKHk%2FgApzAkwkoBKeIHIieP0o0AvPABGATw7woASzzBG8QBfkICpggAzHABp4IbIEvyJQENs2ADbyzewziVgAHtYDGwM9jYgA%3D%3D)
+-/
+
+theorem modus_ponens {p q : Prop} :
+    (p → q) ∧ p → q := by
+  rintro ⟨hq_of_p, hp⟩
+  apply hq_of_p
+  exact hp
+
+/-!
+---
+
+### Modus Tollens [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BsCAbXYAduvAN4AO8AjvAFzwAKUE5AvnQFDzfwAUlgJMJqASniByIngAamkMmVaAXngAjAJ5d46aFHVA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsIBMCuBnA%2BsCAbXYAduvAN4AO8AjvAFzwAKUE5AvnQFDzfwAUlgJMJqASniByIngAamkMmVaAXngAjAJ5d4UAJaFgzeIAvyEFUwQAZpnIAaeCEIRgmKoEvyW%2BQ0BDcuVyrb9xypPb19bE3NLDTAADw8AY2A3DiA%3D%3D%3D)
+-/
+
+theorem modus_tollens {p q : Prop} :
+    (p → q) ∧ ¬q → ¬p := by
+  rintro ⟨hq_of_p, hnot_q⟩ hp
+  apply hnot_q
+  apply hq_of_p
+  exact hp
+
+/-!
+---
+
+### Hypothetical Syllogism [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEICeAHCozAJYGMCGANgPoDOSBBEA5liQgN4rwCO8U8AXPAApQQoBfTgCh4Y%2BAAomgJMIWASniByIkmtZUBbKnw1CjgF54AIySj4JaFBNA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEICeAHCozAJYGMCGANgPoDOSBBEA5liQgN4rwCO8U8AXPAApQQoBfTgCh4Y%2BAAomgJMIWASniByIkmtZUBbKnw1CjgF54AIySi2WAHbA%2B8QBfkIZkQgAzIigA0iKI5fNAl%2BSIUUzwUFAIkT28iZiCQsMQHZ1dTMAAPPBxgAOEgA)
+-/
+
+theorem hypothetical_syllogism {p q r : Prop} :
+    (p → q) ∧ (q → r) → (p → r) := by
+  rintro ⟨hq_of_p, hr_of_q⟩ hp
+  apply hr_of_q
+  apply hq_of_p
+  exact hp
+
+/-!
+---
+
+### Disjunctive Syllogism [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZwFYFcB2BjYyAbmAPqoCeANpRAOZoIDeADvAI7wBc8AClBMwC%2BXAFDxx8ABStAFETsAlPEDkRPAA1rQEmE7LgF54AI3Jj4qaFCNA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZwFYFcB2BjYyAbmAPqoCeANpRAOZoIDeADvAI7wBc8AClBMwC%2BXAFDxx8ABStAFETsAlPEDkRPAA1rQEmE7LgF54AI3Jj4UZNmD94gC%2FIQrAD7wQbADSPsEYCWaBL8mMB2%2BDAADwAzAENKVAhjcTDmZkpyNw8vGMCgsPxHZn90zOBHNhEgA%3D%3D)
+-/
+
+theorem disjunctive_syllogism {p q : Prop} :
+    (p ∨ q) ∧ ¬p → q := by
+  rintro ⟨hp | hq, hnot_p⟩
+  · exfalso
+    apply hnot_p
+    exact hp
+  · exact hq
+
+/-!
+---
+
+### Constructive Dilemma [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AzsKBXRwCWAbmAPoAmeANnLAIbwDeADvAI7xTxrwBc8AClAiMAvjwBQ8SfAAUzQEmErAJTxA5EQyOCtMrWz4gCiJ2yhWwNduAXngAjAJ4TO0KHaA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AzsKBXRwCWAbmAPoAmeANnLAIbwDeADvAI7xTxrwBc8AClAiMAvjwBQ8SfAAUzQEmErAJTxA5EQyOCtMrWz4gCiJ2yhWwNduAXngAjAJ4T2eFJgjxAF%2BQgWxCADNijADTwIGhevlCBIMwAPkFQgJfk9gDt8FTewPaSNIyMFDZBnj5%2BGfBgAB40uEGMSQ4A5iDpUvBZOXnBocRQxWUVwLFiQA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem constructive_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (p ∨ r) → q ∨ s := by
+  rintro ⟨hq_of_p, hs_of_r, hp | hr⟩
+  · left
+    apply hq_of_p
+    exact hp
+  · right
+    apply hs_of_r
+    exact hr
+
+/-!
+---
+
+### Destructive Dilemma [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMBnYUCuBjYBLAbmAPqK4A2csAhvAN4AO8AjvFPCvAFzwAKUE9AL5cAUPHHwAFI0BJhMwCU8QOREUtnJSKVkgDUtAFETxtG%2BHO2MD2tpwC88AEYBPMe2hQnQA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMBnYUCuBjYBLAbmAPqK4A2csAhvAN4AO8AjvFPCvAFzwAKUE9AL5cAUPHHwAFI0BJhMwCU8QOREUtnJSKVkgDUtAFETxtG%2BHO2MD2tpwC88AEYBPMa1wA7dBHiAL8hBMiEADMiegAaeBAUfyCoMJBXCGAiFgAfcPjElEBL8mcAdvgKAOBncTcPcPpi%2BCp6ejIHNISkyura%2Bt8o4MqwAA8qHHLclwBzECKJeFL%2BcKhmmrqGjNnW8MjAohnxnr7gaZEgA%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem destructive_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (¬q ∨ ¬s) → ¬p ∨ ¬r := by
+  rintro ⟨hq_of_p, hs_of_r, hnot_q | hnot_s⟩
+  · left
+    intro hp
+    apply hnot_q
+    apply hq_of_p
+    exact hp
+  · right
+    intro hr
+    apply hnot_s
+    apply hs_of_r
+    exact hr
+
+/-!
+---
+
+### Bidirectional Dilemma [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEAjAlgE2TAxsZEB2AhgDYD66RcsB8A3gA7wCO8U8AzvAFzwAKUEdAL5cAUPHHwAFA0BJhEwCU8QOREU1nLaKV0%2BIAoieABqN8Ocz37WnALxIAnmPbQodoA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEAjAlgE2TAxsZEB2AhgDYD66RcsB8A3gA7wCO8U8AzvAFzwAKUEdAL5cAUPHHwAFA0BJhEwCU8QOREU1nLaKV0%2BIAoieABqN8Ocz37WnALxIAnmJbI8wfvEAX5CEYkIAMxJ0ANPAgbF6%2BUIEgDAA%2BQXgQwCRsgJfk9gDt8BTewPbiBHR0RDZBnj5%2BOfBgAB4E2EF0aQ4A5iDZEvCOzhBBUOV5BUUgcQlsvfmFQSGlPW1VNcDdIkA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem bidirectional_dilemma {p q r s : Prop} :
+    (p → q) ∧ (r → s) ∧ (p ∨ ¬s) → q ∨ ¬r := by
+  rintro ⟨hq_of_p, hs_of_r, hp | hnot_s⟩
+  · left
+    apply hq_of_p
+    exact hp
+  · right
+    intro hr
+    apply hnot_s
+    apply hs_of_r
+    exact hr
+
+/-!
+---
+
+### Simplification [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBnAlrADgG2QM2QYwENhkIA7eAbzXgEd4AueABSgjQF8GAoeX%2BawOREteICTCfgwC88AEYBPHkmhR5QA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBnAlrADgG2QM2QYwENhkIA7eAbzXgEd4AueABSgjQF8GAoeX%2BawOREteICTCfgwC88AEYBPHvCjJSwVvEAX5CDQAaeAH1Al%2BQKwADwJ5g8LVyA)
+-/
+
+theorem simplification {p q : Prop} :
+    p ∧ q → p := by
+  rintro ⟨hp, _⟩
+  exact hp
+
+/-!
+---
+
+### Conjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AVgVxY4BLV8A3gA7wCO8AXPAApQTEC%2BVAUPO%2FKYEmE58PpgciJelALzwARgE828AM7Qo0oA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AVgVxY4BLV8A3gA7wCO8AXPAApQTEC%2BVAUPO%2FKYEmE58PpgciJelALzwARgE828XCmD14IUiDIzkKAM4KMOaDIDt8MAA8AhjiXFDx85dUsgA%3D)
+-/
+
+theorem conjunction {p q : Prop} :
+    p → q → p ∧ q := by
+  intro hp hq
+  constructor
+  · exact hp
+  · exact hq
+
+/-!
+---
+
+### Addition [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAJsglsNEB28DeADvAI7wBc8AClBAQL7kBQ8L8RgSYRvyAURCeQLzwARgE9m8AM7QoYoA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAJsglsNEB28DeADvAI7wBc8AClBAQL7kBQ8L8RgSYRvyAURCeQLzwARgE9m8NNmA14IAuIA2YAGbBxYAB6IAxsFnygA%3D)
+-/
+
+theorem addition {p q : Prop} :
+    p → p ∨ q := by
+  intro hp
+  left
+  exact hp
+
+/-!
+## Composition and De Morgan
+
+<!-- _class: title -->
+
+---
+
+### Composition of Conjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0OXwCsBXfRXA%2BAb1XgEd4p4AueABSgRUAXx4AoeJPgAKVoCTCdgEp4gciIZ8zssAphOvgKOaqMu4BeeACMAnhPgZoUa0A) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0OXwCsBXfRXA%2BAb1XgEd4p4AueABSgRUAXx4AoeJPgAKVoCTCdgEp4gciIZ8zssAphOvgKOaqMu4BeeACMAnhKQEMwKNXrQbAds5Z8DiPEAX5CDZiMlQAGngQKCDCVEBL8nDUG0kKe0dnKET4dzAADwBDenDA0mj4jKy8goio1hAEyXdPb3CM5IcnYBcpTPhGwVKuyRz84BkQeMUAOgAbMBJgMp6vPtqMwYqR6THayagsAHMQeaA%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem composition_of_conjunction {p q r : Prop} :
+    (p → q) ∧ (p → r) ↔ (p → q ∧ r) := by
+  constructor
+  · rintro ⟨hq_of_p, hr_of_p⟩ hp
+    constructor
+    · exact hq_of_p hp
+    · exact hr_of_p hp
+  · intro h
+    constructor
+    · intro hp
+      exact (h hp).left
+    · intro hp
+      exact (h hp).right
+
+/-!
+---
+
+### Composition of Disjunction 🏛️: `→` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALzwARgE8p8DNCi2gA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwMLXgG9V4BHeKeALngAFKBFQBfAQCh4s%2BAApOgJMJuASniAKIgXLe6lYvgqeWqOv4BeeACMAnjN5Z8wUQpBdiZTgB94IKB8JUdRBUewB2%2BAAbMBJge1kwAA8AQ0Zfd1JA31DZCKgsAHMQOLl4JNTgX39MzhCpKVBIGARkNEwcPCJMyhp6Rk6WVD4Obl4BYVEJaVKDI01dQ21FrnUtWYWLaztZR2cIX3tbQkRkjDAMbPGc%2BDyTs4uQS4B3HEe3eB8%2FeJuomJLS%2BC7FyEb4JFJpNzfPKFYqgwFOYFw8oQqDhX6xb5A%2FYhADk32RlWSVgwtCg5GyOOy9Ua0DgSBQ6GwTC6ZB6dAYzPYnB4fEEIjEkn433WK3m61M8EAKYRLOYmMzmewASRIJAAdFj6W0mQNulR2f1mKxWoyOsxdb0OQM0KigA%3D%3D)
+-/
+
+theorem composition_of_disjunction_mp {p q r : Prop} :
+    (p → q) ∨ (p → r) → (p → q ∨ r) := by
+  rintro (hq_of_p | hr_of_p) hp
+  · left
+    exact hq_of_p hp
+  · right
+    exact hr_of_p hp
+
+/-!
+---
+
+### Composition of Disjunction 🏛️: `←` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALzwARgE8p8DNCi2gA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwMLXgG9V4BHeKeALngAFKBFQBfAQCh4s%2BAApOgJMJuASniAKIgXLe6lYvgqeWqOv4BeeACMAnjN5Z8wUQpBdiZTgB94IKB8JUdRBUewB2%2BAAbMBJge1kwAA8AQ0Zfd1JA31DZCKgsAHMQOLl4JNTgX39MzhCpKVBIGARkNEwcPCJMyhp6Rk6WVD4Obl4BYVEJaVKDI01dQ21FrnUtWYWLaztZR2cIX3tbQkRkjDAMbPGc%2BDyTs4uQS4B3HEe3eB8%2FeJuomJLS%2BC7FyEb4JFJpNzfPKFYqgwFOYFw8oQqDhX6xb5A%2FYhADk32RlWSVgwtCg5GyOOy9Ua0DgSBQ6GwTC6ZB6dAYzPYnB4fEEIjEkn433WK3m61M8EAKYRLOYmMzmewASRIJAAdFj6W0mQNulR2f1mKxWoyOsxdb0OQM0KigA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem composition_of_disjunction_mpr {p q r : Prop} :
+    (p → q ∨ r) → (p → q) ∨ (p → r) := by
+  intro h
+  by_cases hp : p
+  · rcases h hp with hq | hr
+    · left
+      intro _
+      exact hq
+    · right
+      intro _
+      exact hr
+  · left
+    intro hp'
+    exact absurd hp' hp
+
+/-!
+---
+
+Put both directions together:
+-/
+
+theorem composition_of_disjunction {p q r : Prop} :
+    (p → q) ∨ (p → r) ↔ (p → q ∨ r) :=
+  Iff.intro composition_of_disjunction_mp composition_of_disjunction_mpr
+
+/-!
+---
+
+### De Morgan's Theorem (1) 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF54AIwCe7eAGdoUVUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF54AIwCe7eAGMIOAM7AoAV3XBoagO3wAljj0R4IHBGAoSKXIhTk1HFSnVZtYNp2ZDQkXvDmUBYYIMDhHFY2dp6cnFgkJAA2ynYOTi5uHvHwYAAeWEbwgBfkICQANMmAl%2BTh5plgAGZxqRxlFcDBZvBR1gzwPPaOzvAAPrmT5CI19U0tJeWVE%2FkDqea9G3keyaxAA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem de_morgan_1 {p q : Prop} :
+    ¬(p ∧ q) ↔ ¬p ∨ ¬q := by
+  constructor
+  · intro hnot_p_and_q
+    by_cases hp : p
+    · right
+      intro hq
+      apply hnot_p_and_q
+      exact ⟨hp, hq⟩
+    · left
+      exact hp
+  · rintro (hnot_p | hnot_q) ⟨hp, hq⟩
+    · exact hnot_p hp
+    · exact hnot_q hq
+
+/-!
+---
+
+### De Morgan's Theorem (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF54AIwCe7eAGdoUVUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF54AIwCe7eAGMIOAM7AoAV3XBoagO3wAljj0R4IHBGAoSKaCnJqOmnXsPGonvDmVjZ2JIEcWCQkADbKdg5OLm4enJwxYABmwBHwYAAeWEZhgcHWDHapafBRsfH2js6uUO65UBYYIDnVeYXFIFXm7eW2gBfkDUkANAmN5ICX5PA8IGQAPpVCpb1FwDNJJWnmBdu77pWsQA%3D)
+
+<style scoped>
+section { font-size: 22px; }
+</style>
+-/
+
+theorem de_morgan_2 {p q : Prop} :
+    ¬(p ∨ q) ↔ ¬p ∧ ¬q := by
+  constructor
+  · intro hnot_p_or_q
+    constructor
+    · intro hp
+      apply hnot_p_or_q
+      left
+      exact hp
+    · intro hq
+      apply hnot_p_or_q
+      right
+      exact hq
+  · rintro ⟨hnot_p, hnot_q⟩ (hp | hq)
+    · exact hnot_p hp
+    · exact hnot_q hq
+
+/-!
+## Algebraic Laws
+
+<!-- _class: title -->
+
+---
+
+### Commutation (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF54AIwCe3eAGdoUBUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF54AIwCe3JAQDOwKGkTBoigO3woOfGojwAFCCoAfeCGoBKRTz0GA5iGCPeYAB6ZNNik89ABswADMPXi9ff1tdfUNjM1t4awsHKOccN0io%2BB8%2FYBtqIPhQiM8eAtjAoA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem commutation_1 {p q : Prop} :
+    p ∨ q ↔ q ∨ p := by
+  constructor
+  · rintro (hp | hq)
+    · right
+      exact hp
+    · left
+      exact hq
+  · rintro (hq | hp)
+    · right
+      exact hq
+    · left
+      exact hp
+
+/-!
+---
+
+### Commutation (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AJngG8AHeAR3gC54AFKCCgX3oCh4f4rByIhrxAKYRDBVOgF54AIwCe3eAGdoUBUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AJngG8AHeAR3gC54AFKCCgX3oCh4f4rByIhrxAKYRDBVOgF54AIwCe3JAQDOwKGkTBoigO3woOfGojxAF%2BQgKAGnghqgS%2FJFPZPlXrN23vD1gAHpk021I5e8L7%2BwDYUuvqGxma21hYOns6uGlpQwd5%2BARZZoTkRtpxAA)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem commutation_2 {p q : Prop} :
+    p ∧ q ↔ q ∧ p := by
+  constructor
+  · rintro ⟨hp, hq⟩
+    constructor
+    · exact hq
+    · exact hp
+  · rintro ⟨hq, hp⟩
+    constructor
+    · exact hp
+    · exact hq
+
+/-!
+---
+
+### Commutation (3) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AZngG8AHeAR3gC54AFKCCgX3oCh4f4AKKoBTCGgEp4wvrWEUxdALzwARgE9u8AM7QoqoA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AZngG8AHeAR3gC54AFKCCgX3oCh4f4AKKoBTCGgEp4wvrWEUxdALzwARgE9uSAgGdgUNImDQ1AdvhQc%2BbRHiAL8hDVCEAGaEKAGnggK9p9UCX5Gp7I%2BFo6ega88MZgAB6Yeu6ejoTU%2FhHw0bHA7naJFEYmZhbWHl5JbrYlFH7hgcG6%2BlApkTFx5TmNac2ZxYnJQA)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem commutation_3 {p q : Prop} :
+    (p ↔ q) ↔ (q ↔ p) := by
+  constructor
+  · rintro ⟨hq_of_p, hp_of_q⟩
+    constructor
+    · exact hp_of_q
+    · exact hq_of_p
+  · rintro ⟨hp_of_q, hq_of_p⟩
+    constructor
+    · exact hq_of_p
+    · exact hp_of_q
+
+/-!
+---
+
+### Association (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvDRQo2oA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvHQFkwKAFd0waDoDtdTPkMRRIKgB94IWi5BSdfKwBswAGbAANzw%2FkHe%2FGAAHoimrhSRfoEh1gDmIMCRfDFxwK7USemZ2fC58Z6W1rZsoiKO8B7U0h5e%2FPDJEe05sRWJ7VZQmBmp4VndZb35bkVDI6FzJRPl01DcQA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 22px; }
+</style>
+-/
+
+theorem association_1 {p q r : Prop} :
+    p ∨ (q ∨ r) ↔ (p ∨ q) ∨ r := by
+  constructor
+  · rintro (hp | hq | hr)
+    · left; left
+      exact hp
+    · left; right
+      exact hq
+    · right
+      exact hr
+  · rintro ((hp | hq) | hr)
+    · left
+      exact hp
+    · right; left
+      exact hq
+    · right; right
+      exact hr
+
+/-!
+---
+
+### Association (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvDRQo2oA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvHQFkwKAFd0waDoDtdTPkMR4gC%2FIQFADTwQ1NyCiBL8h189fANjU3N%2BeCswAA9EU0dnL2o%2FcMiYuO9La1s2RydXdySvX39dfUMTMygS1Njgdwpq%2BGja%2BM93YqA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem association_2 {p q r : Prop} :
+    p ∧ (q ∧ r) ↔ (p ∧ q) ∧ r := by
+  constructor
+  · rintro ⟨hp, hq, hr⟩
+    constructor
+    · exact ⟨hp, hq⟩
+    · exact hr
+  · rintro ⟨⟨hp, hq⟩, hr⟩
+    constructor
+    · exact hp
+    · exact ⟨hq, hr⟩
+
+/-!
+---
+
+### Distribution (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeKmhRDQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeAGMi6KDmPBoRgO0NkhDBHiAL8hBUANPBD0APj5QgJfkRgL2ADZgAGbAoYJgAB4AhlZuHt6%2BIYLw9pgA5iCx2QKJKcBpXoFZOQ5OHOLulZnwAY0ZwTJx9qaE5pbWUHFh8KWpHkM1kTETJcljtF0mZhj9NsU1o%2BXj67nIBUXrI3Nbg0A)
+
+<style scoped>
+section { font-size: 22px; }
+</style>
+-/
+
+theorem distribution_1 {p q r : Prop} :
+    p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r) := by
+  constructor
+  · rintro ⟨hp, hq | hr⟩
+    · left
+      exact ⟨hp, hq⟩
+    · right
+      exact ⟨hp, hr⟩
+  · rintro (⟨hp, hq⟩ | ⟨hp, hr⟩)
+    · constructor
+      · exact hp
+      · left
+        exact hq
+    · constructor
+      · exact hp
+      · right
+        exact hr
+
+/-!
+---
+
+### Distribution (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeKmhRDQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeAGMi6KDmPBoRgO0NkhDBHEgaAH3iAL8hC0ANPAgUICX5DJGAvZgAB4AhlbeAHSOADaBVAFJhKluweHwkbHxXpmMvhmOpSF2Dk4c3m7wnmVpAOSNgVWC%2BfDJYABmwHkC0XHAaXn2vQND8CPxbhM9%2FYNdw4Vjbi2LmADmICurc2M%2B%2Fh25QA%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem distribution_2 {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  constructor
+  · rintro (hp | ⟨hq, hr⟩)
+    · exact ⟨.inl hp, .inl hp⟩
+    · exact ⟨.inr hq, .inr hr⟩
+  · rintro ⟨hp | hq, hp' | hr⟩
+    · left
+      exact hp
+    · left
+      exact hp
+    · left
+      exact hp'
+    · right
+      exact ⟨hq, hr⟩
+
+/-!
+## Implication and Equivalence
+
+<!-- _class: title -->
+
+---
+
+### Double Negation 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATCBXARgGzAfQHZgHMBDYASwl3gG8AHeALngAUoIaBfBgKHl%2FjsAphPAA1wuvQC88NAE8e8AM7QocoA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATCBXARgGzAfQHZgHMBDYASwl3gG8AHeALngAUoIaBfBgKHl%2FjsAphPAA1wuvQC88NAE8e8AMYUAzsCgoFwaPIDt8UrjUR4IOiFwRg2GvN5EaNDDJMWrNvvDAAPIppPv4PQMjF0s8MIDeWWwFImUwZX8GfltAzx8%2FU1S9bwAzIgxlCFS7BydQq1drEvTfYH8uIA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem double_negation {p : Prop} :
+    p ↔ ¬¬p := by
+  constructor
+  · intro hp hnot_p
+    apply hnot_p
+    exact hp
+  · intro hnot_not_p
+    by_cases hp : p
+    · exact hp
+    · exfalso
+      apply hnot_not_p
+      exact hp
+
+/-!
+---
+
+### Transposition 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoEMB2BnADhdBLYuEq8A3pvAI7wBc8AClBJgL40BQ8n8AFOYEmElAJTxAKYQ8ANVQHjMw6gF54AIwCeHeOmhQ1QA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoEMB2BnADhdBLYuEq8A3pvAI7wBc8AClBJgL40BQ8n8AFOYEmElAJTxAKYQ8ANVQHjMw6gF54AIwCeHeAGMi6JAFcNwaOoDt8XKiQR4ICgH0IAM1vkQqCMFtUQmdZ2SZMABsVazcPCl94fyCQm3snHy54MAAPZANrRPhTc0tQ92d42zDPTMjVWw1kdDB0aypaCKTTVPTgesiWlIdkQPQISL8A4PyPTCKSpqTs5LSMm0GZ1vmfIA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem transposition {p q : Prop} :
+    (p → q) ↔ (¬q → ¬p) := by
+  constructor
+  · intro hq_of_p hnot_q hp
+    apply hnot_q
+    apply hq_of_p
+    exact hp
+  · intro hnot_p_of_not_q hp
+    by_cases hq : q
+    · exact hq
+    · exfalso
+      apply hnot_p_of_not_q
+      · exact hq
+      · exact hp
+
+/-!
+---
+
+### Material Implication 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALzwARgE8B8AM7QouoA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALzwARgE8B8ElQDOwKAFcSwaHoDt8dJRMR4IBjggAzHAT2CdOMoZghs70rN5C8LYYAOYgwD5CSARE2s6uHl4JgmAAHkgWIQm2WGDu8RHZeQUg4ZHwGA6cIiCUEMBe8AA%2BadI1RfC57tiGEFnwSSnOre21Ebn5wIURtvPVDHxAA)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem material_implication {p q : Prop} :
+    (p → q) ↔ ¬p ∨ q := by
+  constructor
+  · intro hq_of_p
+    by_cases hp : p
+    · right
+      apply hq_of_p
+      exact hp
+    · left
+      exact hp
+  · rintro (hnot_p | hq) hp
+    · exfalso
+      apply hnot_p
+      exact hp
+    · exact hq
+
+/-!
+---
+
+### Material Equivalence (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHARngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BICTCefEDkRJPZrmCjgF54AIwCeo%2BAGdoUc0A%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHARngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BICTCefEDkRJPZrmCjgF54AIwCeo%2BFQgUAzsCiEqwaBYDt8DBXsR4gC%2FIQ%2BDgQAGY4zAA08CDMQaH4gJfkFmJWtvaOzlBJ8O5gAB5ITlGBIWFZOfmF0bE4%2BG4e6F58fgHVEVExJQlZKXYOTi7i2fB5BcBFrWXDFWNVncJAA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem material_equivalence_1 {p q : Prop} :
+    (p ↔ q) ↔ (p → q) ∧ (q → p) := by
+  constructor
+  · rintro ⟨hq_of_p, hp_of_q⟩
+    constructor
+    · exact hq_of_p
+    · exact hp_of_q
+  · rintro ⟨hq_of_p, hp_of_q⟩
+    constructor
+    · exact hq_of_p
+    · exact hp_of_q
+
+/-!
+---
+
+### Material Equivalence (2) 🏛️: `→` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0DkRAuWAKImkAazfH1LuAXngAjAJ7j4GCsAHxAF%2BQh8OCADMcTADTwIEyePviAl%2BR2NjhUSADOYLGBLDxMdgDt8FhgXsB2EmAAHkhUwK5BAe4hvkkREhkYAOYguZLwVBAUsU6EJdB58BmFxaVB%2FRnojs7u%2FflFJUnSQVWc7oqioqCQMAjIqBjYeESk5NS0DMxQbBzcfALCYq0y8FqmelKGz8amak%2FyplwWGx2BxOCDSNz%2BQLheAAHzKFAgwF8FQRSPCazqbQ6XSgPWAfVa40mYJwAG54EN5tNCfAJqD4GSKXMRqlMe1Ot1elAxrTiUlyZTSkhLLFCFAACYLECo3w8ulTfAC5nwYWiiVQwIy%2FDrTbQOCIFBoTC4AjEMhZU70K4KG78QQiLj9X7aeDyJ4vXQGIwmZQAuwASS8XgAdPKwbsjQdTccLTR6IwWBH9iajubKHHzkxuUA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem material_equivalence_2_mp {p q : Prop} :
+    (p ↔ q) → (p ∧ q) ∨ (¬p ∧ ¬q) := by
+  rintro ⟨hq_of_p, hp_of_q⟩
+  by_cases hp : p
+  · left
+    exact ⟨hp, hq_of_p hp⟩
+  · right
+    constructor
+    · exact hp
+    · intro hq
+      exact hp (hp_of_q hq)
+
+/-!
+---
+
+### Material Equivalence (2) 🏛️: `←` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0DkRAuWAKImkAazfH1LuAXngAjAJ7j4GCsAHxAF%2BQh8OCADMcTADTwIEyePviAl%2BR2NjhUSADOYLGBLDxMdgDt8FhgXsB2EmAAHkhUwK5BAe4hvkkREhkYAOYguZLwVBAUsU6EJdB58BmFxaVB%2FRnojs7u%2FflFJUnSQVWc7oqioqCQMAjIqBjYeESk5NS0DMxQbBzcfALCYq0y8FqmelKGz8amak%2FyplwWGx2BxOCDSNz%2BQLheAAHzKFAgwF8FQRSPCazqbQ6XSgPWAfVa40mYJwAG54EN5tNCfAJqD4GSKXMRqlMe1Ot1elAxrTiUlyZTSkhLLFCFAACYLECo3w8ulTfAC5nwYWiiVQwIy%2FDrTbQOCIFBoTC4AjEMhZU70K4KG78QQiLj9X7aeDyJ4vXQGIwmZQAuwASS8XgAdPKwbsjQdTccLTR6IwWBH9iajubKHHzkxuUA%3D%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem material_equivalence_2_mpr {p q : Prop} :
+    (p ∧ q) ∨ (¬p ∧ ¬q) → (p ↔ q) := by
+  rintro (⟨hp, hq⟩ | ⟨hnot_p, hnot_q⟩)
+  · constructor
+    · intro _; exact hq
+    · intro _; exact hp
+  · constructor
+    · intro hp; exact absurd hp hnot_p
+    · intro hq; exact absurd hq hnot_q
+
+/-!
+---
+
+Put both directions together:
+-/
+
+theorem material_equivalence_2 {p q : Prop} :
+    (p ↔ q) ↔ (p ∧ q) ∨ (¬p ∧ ¬q) :=
+  Iff.intro material_equivalence_2_mp material_equivalence_2_mpr
+
+/-!
+---
+
+### Material Equivalence (3) 🏛️: `→` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0AURPAA1S%2BIHIiads0LlXALzwARgE9x8DBWAD4gC%2FIQ%2BHBABmOJgBp4ECYvX3xAS%2FJ7WxwqJABnMDiglh4mewB2%2BDAADyQqYDcAOnQKLGTA4oooaQ9Qv2TFSIlMqggKOOdCfOh7Zod0AHMQYF7JEucIIPxRiRy8guCakJ8cTg9FUcysMG8RyUk5%2FOTRUVBIGARkVAxsPCJScmpaBmZq9gVuPgFhMX2ZeC0umUhikxgBplU6ng8j0FmsdgkjgmbmCXigOAoEGAq0CIEx2OW6Ii9la7U63SgGXg4xcwVGUFiCSSeKxfjRq3gAHd0KAgvj6gAfKabLK5I5IKxxQhQAAmyT5rLS%2B0yhwW0z6NMmHnpjMSyXZ%2FM43N5iyFLOx6skKrFCyVVtF83gEqlsqmCotJzO0DgiBQaEwuAIxDI2ye9DYHE%2B%2FEEIi4o3%2BMOU8n%2BgL0ILBWlh5nsAElvN5Ksirv7bkGHqGaPRGCxizdA%2FcQ5RKy8mJSgA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem material_equivalence_3_mp {p q : Prop} :
+    (p ↔ q) → (p ∨ ¬q) ∧ (¬p ∨ q) := by
+  rintro ⟨hq_of_p, hp_of_q⟩
+  by_cases hp : p
+  · exact ⟨.inl hp, .inr (hq_of_p hp)⟩
+  · constructor
+    · right
+      intro hq
+      exact hp (hp_of_q hq)
+    · left
+      exact hp
+
+/-!
+---
+
+### Material Equivalence (3) 🏛️: `←` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0AURPAA1S%2BIHIiads0LlXALzwARgE9x8DBWAD4gC%2FIQ%2BHBABmOJgBp4ECYvX3xAS%2FJ7WxwqJABnMDiglh4mewB2%2BDAADyQqYDcAOnQKLGTA4oooaQ9Qv2TFSIlMqggKOOdCfOh7Zod0AHMQYF7JEucIIPxRiRy8guCakJ8cTg9FUcysMG8RyUk5%2FOTRUVBIGARkVAxsPCJScmpaBmZq9gVuPgFhMX2ZeC0umUhikxgBplU6ng8j0FmsdgkjgmbmCXigOAoEGAq0CIEx2OW6Ii9la7U63SgGXg4xcwVGUFiCSSeKxfjRq3gAHd0KAgvj6gAfKabLK5I5IKxxQhQAAmyT5rLS%2B0yhwW0z6NMmHnpjMSyXZ%2FM43N5iyFLOx6skKrFCyVVtF83gEqlsqmCotJzO0DgiBQaEwuAIxDI2ye9DYHE%2B%2FEEIi4o3%2BMOU8n%2BgL0ILBWlh5nsAElvN5Ksirv7bkGHqGaPRGCxizdA%2FcQ5RKy8mJSgA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem material_equivalence_3_mpr {p q : Prop} :
+    (p ∨ ¬q) ∧ (¬p ∨ q) → (p ↔ q) := by
+  rintro ⟨hp_or_not_q, hnot_p_or_q⟩
+  constructor
+  · intro hp
+    rcases hnot_p_or_q with hnot_p | hq
+    · exact absurd hp hnot_p
+    · exact hq
+  · intro hq
+    rcases hp_or_not_q with hp | hnot_q
+    · exact hp
+    · exact absurd hq hnot_q
+
+/-!
+---
+
+Put both directions together:
+-/
+
+theorem material_equivalence_3 {p q : Prop} :
+    (p ↔ q) ↔ (p ∨ ¬q) ∧ (¬p ∨ q) :=
+  Iff.intro material_equivalence_3_mp material_equivalence_3_mpr
+
+/-!
+---
+
+### Exportation [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7UBQ8H8AFCYOREZ8QEmEFAJRDuJYV3LCoIsVQC88AEYBPdvADO0KBqA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHawCGwCWEB28A3ivAI7xTwBc8AClBCgL7UBQ8H8AFCYOREZ8QEmEFAJRDuJYV3LCoIsVQC88AEYBPdvGx5gDeCCgB9CADNDKQxjwATQ%2BRAkQpTRhQoANmv1HT5yzbtNAGN8AGddAFcg4GhNAHbEJAxo%2FRR4xOTgfWcgA%3D%3D)
+-/
+
+theorem exportation {p q r : Prop} :
+    (p ∧ q → r) → (p → (q → r)) := by
+  intro hr_of_p_and_q hp hq
+  apply hr_of_p_and_q
+  constructor
+  · exact hp
+  · exact hq
+
+/-!
+---
+
+### Importation [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLWAHawCGxEQHbwG8V4BHeKeALngAUoIUBfKgKHnfgApjAkwi7L5QAlEPh9u8QOREpMeVGUAvPABGATzbwAztCjqgA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLWAHawCGxEQHbwG8V4BHeKeALngAUoIUBfKgKHnfgApjAkwi7L5QAlEPh9u8QOREpMeVGUAvPABGATzblEuYPXggoAfQgAzAyiOmygC%2FIQKADR6SgS%2FINGFCgA2qvYZNmLBiQaAO3wYAAeGADGwHooIWGRMY4sQA%3D)
+-/
+
+theorem importation {p q r : Prop} :
+    (p → (q → r)) → (p ∧ q → r) := by
+  rintro hr_of_p_of_q ⟨hp, hq⟩
+  apply hr_of_p_of_q
+  · exact hp
+  · exact hq
+
+/-!
+## Idempotence and Contradiction
+
+<!-- _class: title -->
+
+---
+
+### Idempotence of Disjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYHKIDOAVgK57CITbwDea8AXPAApQRoBfTgCh4Y%2BO0AphBPiAKIhkcAvPABGAT1HwK0KBqA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYHKIDOAVgK57CITbwDea8AXPAApQRoBfTgCh4Y%2BO0AphBPiAKIhkcAvPABGAT1HxcTCsCg1cwaJoDtSbHojwQaTWIA2YYsDvwwADwCGh67bFmoRAs%2BeAAKG3gAH18ASlczD29gX3i3Lx8bYSA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem idempotence_of_disjunction {p : Prop} :
+    p ↔ p ∨ p := by
+  constructor
+  · intro hp
+    left
+    exact hp
+  · rintro (hp | hp)
+    · exact hp
+    · exact hp
+
+/-!
+---
+
+### Idempotence of Conjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYG4TYBWArnsIhfAN5rwBc8AClBGgL7sAUPBHxWgFMIx8QOREUtgF54AIwCew%2BAGdoUNUA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYG4TYBWArnsIhfAN5rwBc8AClBGgL7sAUPBHxWgFMIx8QOREUtgF54AIwCew%2BOWwBnYFGq5g0dQHak2XRHgg06kZp16DR0fFNgAHgEMDVmy7dePtYm8FCI5jzwgBfk1gA08ASAl%2BS28B7ewL6CQA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem idempotence_of_conjunction {p : Prop} :
+    p ↔ p ∧ p := by
+  constructor
+  · intro hp
+    constructor
+    · exact hp
+    · exact hp
+  · rintro ⟨hp, _⟩
+    exact hp
+
+/-!
+---
+
+### Law of Excluded Middle 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBjANgVwCZiwfVgEsss0x4BvAB3gC54AFKCKgXzoCh5v4bAKIngAamrQC88AEYBPLvADO0KDKA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBjANgVwCZiwfVgEsss0x4BvAB3gC54AFKCKgXzoCh5v4bAKIngAamrQC88AEYBPLpKl4UAQwDOYZfBAjesgO3wyAM2CzuyRSmAaqu%2BFEIBzEMZ6Ik5y5o5A)
+-/
+
+theorem excluded_middle {p : Prop} :
+    p ∨ ¬p := by
+  by_cases hp : p
+  · left
+    exact hp
+  · right
+    exact hp
+
+/-!
+---
+
+### Law of Non-Contradiction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CiD6BjFwoEMAmAlusASvAN4AO8AXPAApQSUC%2BtAUPF%2FADUAU1QOREvSgEpaAXngAjAJ6d4AZ2hR5QA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CiD6BjFwoEMAmAlusASvAN4AO8AXPAApQSUC%2BtAUPF%2FADUAU1QOREvSgEpaAXngAjAJ6d4UAomwR4gC%2FIQlADTwQyYKkqBL8gU5KlADay9BowrAAPHMT2V2QA%3D%3D%3D)
+-/
+
+theorem non_contradiction {p : Prop} :
+    ¬(p ∧ ¬p) := by
+  rintro ⟨hp, hnot_p⟩
+  apply hnot_p
+  exact hp
+
+/-!
+---
+
+### Explosion [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHANhAzgSwgO3gG8V4BHeALngAUoIUBfSgKHjfhMHIieAGpMCTCMpQC88AEYBPVvEzQoUoA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeAHANhAzgSwgO3gG8V4BHeALngAUoIUBfSgKHjfhMHIieAGpMCTCMpQC88AEYBPVvCjY8wOvEAX5CBQAaeCDwRgAfRSBL8mnIAZgEM0mCNLMp0Ezdr0pjSMwGNgml0A%3D)
+-/
+
+theorem explosion {p q : Prop} :
+    p ∧ ¬p → q := by
+  rintro ⟨hp, hnot_p⟩
+  exfalso
+  apply hnot_p
+  exact hp
+
