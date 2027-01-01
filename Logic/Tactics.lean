@@ -9,162 +9,170 @@ Tactics
 -/
 
 /-!
-## Why Tactics?
+## Contents
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+1. [Tactic Mode: `by`](#tactic-mode-by)
+2. [`exact`](#exact)
+3. [`constructor`](#constructor)
+4. [`assumption`](#assumption)
+5. [`apply`](#apply)
+6. [`refine`](#refine)
+7. [`intro`](#intro)
+8. [Case Analysis](#case-analysis)
+9. [`rintro`](#rintro)
+10. [Automation](#automation)
+11. [Summary](#summary)
+12. [Predicate Logic](#predicate-logic)
+
+**[Appendix](#appendix)**: [Basic Examples](#propositional-logic-basic-examples) · [Laws of Propositional Logic](#laws-of-propositional-logic)
+
+## Tactic Mode: `by`
 
 Writing every proof term by hand gets painful when proofs become complex.
 
-*Tactics* are tools that build these terms for us, step by step.
+**Tactics** are tools that build these terms for us, step by step.
 
 They are enabled with the `by` keyword.
 
+[↩ Contents](#contents)
+
 ---
 
-Consider the proof sketch [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4AZ0IYMkoA%3D)
+### Assumptions and goal [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AM75cuIUA)
 
 -/
 
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
   sorry
 
 /-!
----
 
-Position your cursor just before the `sorry`, and you will get the state
-of the proof in the infoview, with the list of assumptions and the goal.
-Here, we see
+Position your cursor just before the `sorry`: the infoview displays the state of
+the proof.
+
+---
 
 ```lean4
-p q r : Prop
-⊢ p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)
+p q : Prop
+hp : p
+hq : q
+⊢ p ∧ q
 ```
 
+  - Before `⊢`, the **assumptions**: what we have.
+
+  - After `⊢`, the **goal**: what we want to prove.
+
+Each tactic transforms this state. The proof is over when there is no goal left.
+
 ---
 
-  - **assumptions:** `p`, `q` and `r` are (any) propositions,
+### `sorry`
 
-  - **goal:** `p ∨ q ∧ r ↔ (p ∨ q) ∧ (p ∨ r)`.
+`sorry` is a tactic that closes any goal, by cheating!
+
+Lean accepts the proof, with a warning: "declaration uses `sorry`".
+
+It's very handy as a placeholder: write the structure of the proof first, then
+replace the `sorry`s one by one.
+
+## `exact`
+
+If you have a term whose type is the goal, the proof is over: give this term to
+`exact`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvvABQAWK6UAlGvOQLzwBGAngFDzyhgDGALvGVasu0OEhQBHGtjyFS5WtVJT0E6hXiByIngqGLdp3B94gC%2FIyAGgETAl%2BSsgA%3D%3D%3D)
 
 -/
 
-/-!
----
+example {p : Prop} (hp : p) : p := by
+  exact hp
 
-If you happen to have a term of the goal type, your proof is over: just
-use the tactic `exact` followed by this term:
-
----
-
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  exact Iff.intro
-    fun hp_or_q_and_r =>
-      match hp_or_q_and_r with
-      | Or.inl hp => ⟨Or.inl hp, Or.inl hp⟩
-      | Or.inr hq_and_r =>
-        have ⟨hq, hr⟩ := hq_and_r
-        ⟨Or.inr hq, Or.inr hr⟩
-    fun hp_or_q_and_p_or_r =>
-      have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
-      match hp_or_q with
-      | Or.inl hp => Or.inl hp
-      | Or.inr hq =>
-        match hp_or_r with
-        | Or.inl hp => Or.inl hp
-        | Or.inr hr => Or.inr ⟨hq, hr⟩
-
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  exact ⟨hp, hq⟩
 
 /-!
+
+[↩ Contents](#contents)
+
 ---
 
-Not very useful here: we already had the full term! But it shows that `by` and
-`exact` are inverses of each other:
+`by` and `exact` are inverses of each other:
 
   - `by` lets you use tactics where a term is expected,
 
   - `exact` lets you use a term where a tactic is expected.
 
 So at any point of a tactic proof, you can go back to terms with `exact`.
--/
 
-/-!
----
+## `constructor`
 
-Now, since our final goal has the structure `a ↔ b`,
-we know that there it is sufficient to have proofs of
-
-- `a → b` and
-- `b → a`,
-
-since we can then apply the theorem `Iff.intro` to these proofs.
-
----
-
-We may ask Lean to reduce the current proof to the proof
-of the two subgoals with the `apply` tactic. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8AM6EMGSdONmLkoA%3D%3D)
+If the goal is a structure, such as `p ∧ q` or `p ↔ q`, `constructor` replaces
+it with one **subgoal** per field. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvigwS%2BJXgBaA%2FADm%2BMDGprN23Q0PGzFpoKA%3D%3D)
 
 -/
 
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · sorry
-  · sorry
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · exact hp -- goal: p
+  · exact hq -- goal: q
 
 /-!
+
+[↩ Contents](#contents)
+
 ---
 
-Now the first `sorry` is associated to the proof
+After `constructor`, there are two goals:
 
 ```lean4
-p q r : Prop
-⊢ p ∨ q ∧ r → (p ∨ q) ∧ (p ∨ r)
+case left
+p q : Prop
+hp : p
+hq : q
+⊢ p
 ```
 
-and the second one to:
+---
 
 ```lean4
-p q r : Prop
-⊢ (p ∨ q) ∧ (p ∨ r) → p ∨ q ∧ r
+case right
+p q : Prop
+hp : p
+hq : q
+⊢ q
 ```
+
+---
+
+### Equivalence [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeailuvVEzfICmEamALzwARgE8AUPHgBjfADsAzgBdcAVxnL8uKfADt8UGE3xK6ALTn4Ac3xgYPeql0GjJliks27DgZwlAA%3D%3D%3D)
+
+An equivalence is also a structure: prove one implication, then the other.
+
 -/
 
+example {p q : Prop} (hpq : p → q) (hqp : q → p) : p ↔ q := by
+  constructor
+  · exact hpq -- goal: p → q
+  · exact hqp -- goal: q → p
+
 /-!
----
-
-### Do we need the `sorry`s?
-
-In term mode, we do: `Iff.intro` needs two arguments. Without them, we don't have
-a term of the right type.
-
-In tactic mode, a proof can be left unfinished. Lean runs what you wrote, and
-then tells you what is missing.
-
----
-
-```lean
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
--- ❌ unsolved goals
---   case mp : p ∨ q ∧ r → (p ∨ q) ∧ (p ∨ r)
---   case mpr : (p ∨ q) ∧ (p ∨ r) → p ∨ q ∧ r
-```
-
-`sorry` is a tactic that closes any goal, by cheating! The error becomes a mere
-warning: we can postpone this subgoal and work on the other one.
 
 ---
 
 ### Do we need the dots?
 
-No! The tactics work on the *first* goal; when it is closed, the next one becomes
-the first:
+No! Tactics work on the *first* goal; when it is closed, the next one becomes
+the first: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4oMEviU1GrQ0FA%3D%3D)
 
 -/
 
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  sorry -- closes the first subgoal
-  sorry -- closes the second one
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  exact hp
+  exact hq
 
 /-!
 
@@ -182,22 +190,90 @@ single subgoal:
 
 ---
 
-### 💡 Subgoals are assumptions
+### Do we need to deal with every subgoal?
 
-When you `apply` a theorem, its *conclusion* has to match the goal. What is
-left to prove, the **subgoals**, are the *assumptions* of the theorem:
+Yes, but not immediately! If you forget some of them, Lean tells you what is
+missing:
+
+```lean
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · exact hp
+-- ❌ unsolved goals: case right ⊢ q
+```
+
+Add `· sorry` to postpone the second subgoal: the error becomes a mere warning.
+
+---
+
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNVa4YPYBQ8%2F8FIHIiCuhFccAXngAjAJ594AZ0IYMCoA%3D)
+
+Prove with `constructor` and `exact`:
+
+```lean
+example {p q r : Prop} (hp : p) (hq : q) (hr : r) :
+    p ∧ (q ∧ r) := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNVa4YPYBQ8%2F8FIHIiCuhFccAXngAjAJ594AY0IA7AM4AXDAFclmwhkUB2%2BKDD741E8rVbd%2Bw4v6nzlps%2Fivw7o0A)
 
 -/
 
-#check Iff.intro
--- Iff.intro {a b : Prop}
---   (mp : a → b)  -- subgoal 1
---   (mpr : b → a) -- subgoal 2
---   : a ↔ b       -- goal
+example {p q r : Prop} (hp : p) (hq : q) (hr : r) :
+    p ∧ (q ∧ r) := by
+  constructor
+  · exact hp
+  · constructor
+    · exact hq
+    · exact hr
 
 /-!
 
-No assumption, no subgoal: the proof is over!
+## `assumption`
+
+If the goal is one of the assumptions, `assumption` finds it for you.
+No need to name it! [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvhgpU%2BdBkBLSfAC0J%2BADMDEgCZT4lNZu279RiafNXb9hoKA%3D%3D)
+
+-/
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · assumption -- finds hp
+  · assumption -- finds hq
+
+/-!
+
+[↩ Contents](#contents)
+
+---
+
+`assumption` only looks for the *exact* goal, it doesn't reason:
+
+```lean
+example {p q : Prop} (hp : p) : p ∨ q := by
+  assumption
+-- ❌ Tactic `assumption` failed
+```
+
+There is a proof of `p` among the assumptions, but no proof of `p ∨ q`.
+
+## `apply`
+
+If the goal is `q` and you have a proof `hpq : p → q`, `apply hpq` changes the
+goal to `p`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRmXrXyBJhGnVowLzwBGAngCh48MFFh94DeAFpp8AHbAA7vADm%2BMDGpD4oMAGMALpKgCgA%3D%3D%3D)
+
+-/
+
+example {p q : Prop} (hp : p) (hpq : p → q) : q := by
+  apply hpq -- new goal: p
+  exact hp
+
+/-!
+
+[↩ Contents](#contents)
 
 ---
 
@@ -205,12 +281,165 @@ No assumption, no subgoal: the proof is over!
 
 `apply` starts from the **goal**, not from what you already know:
 
-  - "I want `b`. I have a theorem `a → b`. So it is enough to prove `a`."
+  - "I want `q`. I have a proof of `p → q`. So it is enough to prove `p`."
 
 It replaces the goal with new ones; your assumptions are left untouched.
 
 A proof with `apply` thus reads in reverse order: from the conclusion, back to
 the assumptions.
+
+---
+
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQXXq3yBJhGg1alruuxg2wAoeKMw4AvPABGATxHwAzoQwZ5QA%3D%3D)
+
+Prove with `apply` and `exact`:
+
+```lean
+example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
+    r := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQXXq3yBJhGg1alruuxg2wAoeKMw4AvPABGATxHwwUWLPiVu8ALSb4AO2AB3eAHNCYGLwVKVaqOm17DJsxfhQFoMAGMALraFAA%3D)
+
+-/
+
+example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
+    r := by
+  apply hqr -- new goal: q
+  apply hpq -- new goal: p
+  exact hp
+
+/-!
+
+---
+
+### Apply a theorem
+
+`apply` also works with theorems. Their *conclusion* has to match the goal; what
+is left to prove, the **subgoals**, are their *assumptions*:
+
+-/
+
+#check And.intro
+-- And.intro {a b : Prop}
+--   (left : a)  -- subgoal 1
+--   (right : b) -- subgoal 2
+--   : a ∧ b     -- goal
+
+/-!
+
+No assumption, no subgoal: the proof is over!
+
+---
+
+So, for a conjunction, `apply And.intro` does the same thing as `constructor`: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48MFFj94AQQB2AEwB0ASxkAXAsPgB2%2BKDABjVfEqadew8dSCgA%3D)
+
+-/
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  apply And.intro
+  · exact hp
+  · exact hq
+
+/-!
+
+---
+
+### Provide some arguments
+
+`apply` looks at the goal to guess the arguments of the theorem. But sometimes,
+it's not enough. For example, to prove `a ≤ c` with:
+
+-/
+
+#check Nat.le_trans
+-- Nat.le_trans {n m k : ℕ} : n ≤ m → m ≤ k → n ≤ k
+
+/-!
+
+the goal tells Lean that `n` is `a` and `k` is `c`. But what is the middle
+point `m`?
+
+---
+
+Lean can't guess it. After `apply Nat.le_trans`, the goals are:
+
+```lean4
+⊢ a ≤ ?m
+⊢ ?m ≤ c
+⊢ Nat
+```
+
+`?m` is a *metavariable*: a value still to be found. And the last goal asks you
+to provide it!
+
+---
+
+### Name the argument [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzuQiCm4%2BAHb4oMBkLwq6ALQ34AcwD2YGLwapDJsxatt4do4ubmh8mKJAA%3D%3D)
+
+You know that the middle point should be `b`. So tell it to Lean:
+
+-/
+
+example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  apply Nat.le_trans (m := b)
+  · exact hab -- goal: a ≤ b
+  · exact hbc -- goal: b ≤ c
+
+/-!
+
+---
+
+### Or give a proof [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCroAtPvgbgAd3gBzAPZgYHPpnHxQYDIV1tRQA)
+
+With `hab : a ≤ b` as the first proof, Lean deduces that `m` is `b`.
+Only the second proof is left:
+
+-/
+
+example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  apply Nat.le_trans hab -- new goal: b ≤ c
+  exact hbc
+
+/-!
+
+---
+
+### Extreme case: give everything [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCrpWGUUA%3D)
+
+Then there is no goal left. `apply` does the same thing as `exact`:
+
+-/
+
+example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  apply Nat.le_trans hab hbc
+
+/-!
+
+So everything that you can do with `exact`, you can do with `apply`.
+But `exact` is clearer: it says that the proof is over.
+
+---
+
+### `left` and `right` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJSbwqAURGpgLzwBGAngFDzxgosLvADyuAHQBLAHYx4AWgXwZwAO7wA5vjAxqfeKDABjAC7xKPHkehwkKdFjyESFKgzrV4zR%2B24G4ADNzJRV1LR09BgMjMwsoHiA%3D%3D)
+
+To prove `p ∨ q`, apply one of the constructors `Or.inl` and `Or.inr`.
+The tactics `left` and `right` are shortcuts:
+
+-/
+
+example {p q : Prop} (hp : p) : p ∨ q := by
+  apply Or.inl -- new goal: p
+  exact hp
+
+example {p q : Prop} (hp : p) : p ∨ q := by
+  left -- new goal: p
+  exact hp
+
+/-!
 
 ---
 
@@ -222,8 +451,8 @@ But they may be harder to prove than the goal ... or even impossible!
 -/
 
 example {p q : Prop} (hq : q) : p ∨ q := by
-  apply Or.inl -- new goal: p
-  sorry        -- 😱 stuck!
+  left  -- new goal: p
+  sorry -- 😱 stuck!
 
 /-!
 
@@ -237,670 +466,85 @@ hq : q
 ⊢ p
 ```
 
-`apply Or.inl` was legal, but it was the wrong choice. Lean won't warn you!
+`left` was legal, but it was the wrong choice. Lean won't warn you!
 
----
+When you are stuck, go back and try something else: here, `right`.
 
-When you are stuck, go back and try something else:
+## `refine`
 
--/
-
-example {p q : Prop} (hq : q) : p ∨ q := by
-  apply Or.inr -- new goal: q
-  exact hq
-
-/-!
-
----
-
-Since here `Iff.intro` was actually the unique constructor of a known type,
-we could even have used the `constructor` tactic instead:
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  constructor
-  · sorry
-  · sorry
-
-/-!
----
-
-Now in the first subproof the goal is a function type:
-
-```lean4
-p ∨ q ∧ r → (p ∨ q) ∧ (p ∨ r)
-```
-
-To prove it, we need a function that turns any proof of `p ∨ q ∧ r` into a proof
-of `(p ∨ q) ∧ (p ∨ r)`.
-
----
-
-We can transfer its input argument, the proof of `p ∨ q ∧ r`, into our assumptions with `intro`
-followed by the name that we want to give the assumption. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGc7GSdOMfDD8JIA%3D%3D%3D)
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    sorry
-  · sorry
-
-/-!
----
-
-The state of the first subgoal now is:
-
-```lean4
-p q r : Prop
-hp_or_q_and_r : p ∨ q ∧ r
-⊢ (p ∨ q) ∧ (p ∨ r)
-```
-
-Since the goal is an `And` which has a unique constructor, we can use the same
-trick as before:
-
----
-
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    apply And.intro
-    · sorry
-    · sorry
-  · sorry
-
-/-!
-
----
-
-The new subproofs are:
-
-```lean4
-p q r : Prop
-hp_or_q_and_r : p ∨ q ∧ r
-⊢ p ∨ q
-```
-
-and
-
-```lean4
-p q r : Prop
-hp_or_q_and_r : p ∨ q ∧ r
-⊢ p ∨ r
-```
-
----
-
-In both cases we could do some pattern matching on the `Or` terms with `match`
-but in this context we can also use the (similar) `cases` tactic. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3eAB3DR0LTxCAHxMtGDj4QQA%2BeEi7DEkQ3PysC0dnNyxS8srqkPComLjbe0bkrHTM7Ok87UKrYrKKjCrR%2BHGteoHm6ba5juNZ%2BaA%3D%3D)
-
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    apply And.intro
-    · cases hp_or_q_and_r with
-      | inl hp => sorry
-      | inr hq_and_r => sorry
-    · cases hp_or_q_and_r with
-      | inl hp => sorry
-      | inr hq_and_r => sorry
-  · sorry
-
-/-!
----
-
-### ⚠️ `cases` is not `match`
-
-The alternatives of `cases … with` look like `match` patterns,
-but they are not as general. Each one is
-  - a bare constructor name (`inl`, not `Or.inl`),
-  - followed by plain names for its arguments.
-
----
-
-### What `cases` does better
-
-Both `match` and `cases` substitute the scrutinee in the goal and
-in the assumptions that depend on it, but `cases` also
-
-  - removes it from the context and
-  - tags the new subgoals (with the constructor name).
-
----
-
-### Full case analysis with `cases`
-
-Using `cases … with` on the proofs of `∨`, and `have` with the anonymous
-constructor on the proofs of `∧` (a single constructor). [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7vAA7ho6Fp7wAD4mWjBB8IIAfPC%2BdhiS0tJJ2lgWjs5uWJnx0hZgAG4IgBfkpQA0lhiAl%2BQ4wqVhFdXZuflGyWZBtvZl4cH2HgWW9U1WEw5tyyGd3eMhU24z7vE%2B%2FoHrk1ExcfNFKWmZgxh58dcl6FXz3n4B27PnsQPXqSs6SyOQewyuyRKlRBQwkQA%3D%3D%3D)
-
----
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    cases hp_or_q_and_r with
-    | inl hp => sorry
-    | inr hq_and_r =>
-      have ⟨hq, hr⟩ := hq_and_r
-      sorry
-  · intro hp_or_q_and_p_or_r
-    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
-    cases hp_or_q with
-    | inl hp => sorry
-    | inr hq =>
-      cases hp_or_r with
-      | inl hp => sorry
-      | inr hr => sorry
-
-/-!
----
-
-Consider the 5 subproofs with `sorry`.
-
----
-
-Subproof 1 of 5:
-
-```lean4
-case mp.inl
-p q r : Prop
-hp : p
-⊢ (p ∨ q) ∧ (p ∨ r)
-```
-
----
-
-Subproof 2 of 5:
-
-```lean4
-case mp.inr
-p q r : Prop
-hq_and_r : q ∧ r
-hq : q
-hr : r
-⊢ (p ∨ q) ∧ (p ∨ r)
-```
-
----
-
-Subproof 3 of 5:
-
-```lean4
-case mpr.inl
-p q r : Prop
-hp_or_q_and_p_or_r : (p ∨ q) ∧ (p ∨ r)
-hp_or_r : p ∨ r
-hp : p
-⊢ p ∨ q ∧ r
-```
-
----
-
-Subproof 4 of 5:
-
-```lean4
-case mpr.inr.inl
-p q r : Prop
-hp_or_q_and_p_or_r : (p ∨ q) ∧ (p ∨ r)
-hq : q
-hp : p
-⊢ p ∨ q ∧ r
-```
-
----
-
-Subproof 5 of 5:
-
-```lean4
-case mpr.inr.inr
-p q r : Prop
-hp_or_q_and_p_or_r : (p ∨ q) ∧ (p ∨ r)
-hq : q
-hr : r
-⊢ p ∨ q ∧ r
-```
-
----
-
-In each case it's now pretty easy to build an explicit term of the required
-type. That would lead to:
-
----
-
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    cases hp_or_q_and_r with
-    | inl hp => exact ⟨Or.inl hp, Or.inl hp⟩
-    | inr hq_and_r =>
-      have ⟨hq, hr⟩ := hq_and_r
-      exact ⟨Or.inr hq, Or.inr hr⟩
-  · intro hp_or_q_and_p_or_r
-    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
-    cases hp_or_q with
-    | inl hp => exact Or.inl hp
-    | inr hq =>
-      cases hp_or_r with
-      | inl hp => exact Or.inl hp
-      | inr hr => exact Or.inr ⟨hq, hr⟩
-
-/-!
----
-
-### `cases` without `with`
-
-We can also simply write `cases hp_or_q_and_r`, without the `with` clause.
-Lean still creates one subgoal per constructor of `Or`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3TxDjSLsMSRC0%2BAyMLNT0zOyjPJKJIA%3D%3D%3D)
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    apply And.intro
-    · cases hp_or_q_and_r
-      · sorry
-      · sorry
-    · sorry
-  · sorry
-
-/-!
----
-
-Lean picks the names of the new assumptions itself:
-
-```lean4
-case mp.left.inl
-p q r : Prop
-h✝ : p
-⊢ p ∨ q
-```
-
-```lean4
-case mp.left.inr
-p q r : Prop
-h✝ : q ∧ r
-⊢ p ∨ q
-```
-
----
-
-The `✝` marks an *inaccessible* name: it shows up in the infoview,
-but you cannot refer to it in your proof.
-
-(The `case` tags record where each subgoal comes from:
-`mp` from `Iff.intro`, `left` from `And.intro`, `inl` and `inr` from `cases`.)
-
----
-
-### `rename_i`
-
-The `rename_i` tactic names the inaccessible assumptions of the
-current goal. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwBjMABnYEjLGzsHJ1d3TxDjDGAtSGBrDTjUkPhIuwxJQtDMTOzcy0dnNw9ykOKMUtTjFraKzskgA)
-
----
-
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    apply And.intro
-    · cases hp_or_q_and_r
-      · rename_i hp
-        sorry
-      · rename_i hq_and_r
-        sorry
-    · sorry
-  · sorry
-
-/-!
----
-
-Now the assumptions can be used:
-
-```lean4
-case mp.left.inl
-p q r : Prop
-hp : p
-⊢ p ∨ q
-```
-
-```lean4
-case mp.left.inr
-p q r : Prop
-hq_and_r : q ∧ r
-⊢ p ∨ q
-```
--/
-
-/-!
----
-
-### Full proof with `cases` and `rename_i`
-
-Using `cases` without `with` and `rename_i` on the proofs of `∨`, and `have`
-with the anonymous constructor on the proofs of `∧`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6QGMwAZ2C%2BljZ2Dk6u7p5GmMBakMDWGkGR0qBgXjrwgBfkAPIYmlowQQA08Ln5hVaAl%2BSRxhgxcQmWjs5uHtLtlmAAbgiZFqglFhiVOML9Ya3J8KnpWWXaWP0l81qLwwbGpkRBtvbN4cH2be0W3b1Wuw6Dh%2B4jQjsh%2B243x95%2BAQ97NdGxEPGJVimMwyKwqUG%2BdV%2B%2FyaUx8%2FkCFxCr3atXqf0agI6HWBpTy2jBU1RUIxyOx4FmKywfQGlnWQA%3D%3D%3D)
-
----
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    cases hp_or_q_and_r
-    · rename_i hp
-      exact ⟨Or.inl hp, Or.inl hp⟩
-    · rename_i hq_and_r
-      have ⟨hq, hr⟩ := hq_and_r
-      exact ⟨Or.inr hq, Or.inr hr⟩
-  · intro hp_or_q_and_p_or_r
-    have ⟨hp_or_q, hp_or_r⟩ := hp_or_q_and_p_or_r
-    cases hp_or_q
-    · rename_i hp
-      exact Or.inl hp
-    · rename_i hq
-      cases hp_or_r
-      · rename_i hp
-        exact Or.inl hp
-      · rename_i hr
-        exact Or.inr ⟨hq, hr⟩
-
-/-!
----
-
-### `rcases`
-
-The `rcases` tactic ("recursive cases") performs the case analysis
-*and* destructures the new assumptions in a single step,
-according to a pattern:
-
-  - `|` separates the alternatives, one per constructor of `Or`,
-
-  - `⟨hq, hr⟩` destructures the proof of `q ∧ r`
-    (anonymous constructor notation).
-
----
-
-With the pattern `hp | ⟨hq, hr⟩`, we get [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6bPnwAgq81dfWlpYwwAYzAAZ2Aoyxs7BydXd3gAdw0dC3j4AB94QAvyC1QAGksMQEvyTxDjKLsMSRCa%2BDqMBura%2BsajFq6JIA%3D%3D%3D)
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    apply And.intro
-    · rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
-      · sorry
-      · sorry
-    · sorry
-  · sorry
-
-/-!
----
-
-The subgoals are:
-
-```lean4
-case mp.left.inl
-p q r : Prop
-hp : p
-⊢ p ∨ q
-```
-
-```lean4
-case mp.left.inr
-p q r : Prop
-hq : q
-hr : r
-⊢ p ∨ q
-```
-
----
-
-### Full proof with `rcases`
-
-A single `rcases` per assumption replaces the nested `cases` and `have`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wqAURPABTqDkRJgJTyAphLVWi4zZxi9gC88AEYBPAFDx4YKLDHwAkgDNlAOgCWAOwAuRKfADt8bXsLwAFlAD6hDNdTWwWgCbWMB6RgDGYAM7AfpY2dg5Oru7wAO4aOhbB8AA%2B8IAX5BaoADSWGICX5J5G8KBg3jqpAPIYmlowwVkVVTVWedLSxkUl5ZXaWOl1XVo9uQbGpkTBtvaOzm4h9h4tmL4BQVYTYdPWs5ExcalWSZaZwQDkBxZDC23gHfXajVD5V8Wlt9XBj4XXL%2F33xx%2Ft3yqWDSR3OeSAA%3D)
-
-Note that the second direction now has 4 subgoals instead of 3:
-`rcases` splits both proofs of `∨`, even when `hp` alone would be enough.
-
----
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  apply Iff.intro
-  · intro hp_or_q_and_r
-    rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
-    · exact ⟨Or.inl hp, Or.inl hp⟩
-    · exact ⟨Or.inr hq, Or.inr hr⟩
-  · intro hp_or_q_and_p_or_r
-    rcases hp_or_q_and_p_or_r with ⟨hp | hq, hp' | hr⟩
-    · exact Or.inl hp
-    · exact Or.inl hp
-    · exact Or.inl hp'
-    · exact Or.inr ⟨hq, hr⟩
-
-/-!
----
-
-### `rintro` = `intro` + `rcases`
-
-`rintro pat` introduces an assumption and destructures it right away:
-it is `intro h` followed by `rcases h with pat`.
-
----
-
-For example, in our proof with `rcases`,
-
-```lean
-intro hp_or_q_and_r
-rcases hp_or_q_and_r with hp | ⟨hq, hr⟩
-```
-
-becomes
-
-```lean
-rintro (hp | ⟨hq, hr⟩)
-```
-
----
-
-Note the parentheses: `rintro` can introduce several assumptions at once
-(`rintro pat₁ pat₂ …`), so a pattern with a top-level `|` must be
-parenthesized.
-
----
-
-With `rintro`, `constructor` instead of `apply Iff.intro`, and `.inl` as a
-shortcut for `Or.inl` (Lean infers the namespace from the expected type),
-we end up with a rather short proof:
-
----
-
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  constructor
-  · rintro (hp | ⟨hq, hr⟩)
-    · exact ⟨.inl hp, .inl hp⟩
-    · exact ⟨.inr hq, .inr hr⟩
-  · rintro ⟨hp | hq, hp' | hr⟩
-    · exact .inl hp
-    · exact .inl hp
-    · exact .inl hp'
-    · exact .inr ⟨hq, hr⟩
-
-/-!
----
-
-### Automation
-
-All the cases look alike: choose the proper side of the `∨`, then use the
-assumptions. Can we let Lean do that for us?
-
-We need three new tools:
-
-  - `assumption`: search the goal among the assumptions,
-
-  - `first`: try several tactics,
-
-  - `<;>`: run a tactic on all the subgoals.
-
----
-
-### `assumption`
-
-It closes the goal if it is one of the assumptions. No need to name it!
-
--/
-
-example {p q : Prop} (hq : q) : p ∨ q := by
-  apply Or.inr
-  assumption -- finds hq
-
-/-!
-
-But we still have to choose between `Or.inl` and `Or.inr` ourselves.
-
----
-
-### `first`
-
-`first | tac₁ | tac₂` runs `tac₁`; if it fails, it undoes its effects and runs
-`tac₂` instead.
-
--/
-
-example {p q : Prop} (hq : q) : p ∨ q := by
-  first
-  | apply Or.inl; assumption -- fails: no proof of p
-  | apply Or.inr; assumption -- works!
-
-/-!
-
-Lean now makes (and fixes) the wrong choices for us!
-
----
-
-### `<;>`
-
-`tac₁ <;> tac₂` runs `tac₁`, then `tac₂` on *every* subgoal that it produces:
+`refine` is like `exact`, but the term may have holes `?_`.
+Each hole becomes a new goal. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48XMABmASwB2CQBfklADTwA%2FAH1Al%2BTwAtNviyA7vADm%2BMDCbD4oMAGMALvAaCgA%3D%3D%3D)
 
 -/
 
 example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
-  constructor <;> assumption
+  refine ⟨hp, ?_⟩ -- new goal: q
+  exact hq
 
 /-!
 
----
-
-It replaces:
-
-```lean
-constructor
-· assumption
-· assumption
-```
+[↩ Contents](#contents)
 
 ---
 
-### First implication
+`refine` is very general. With the right term, it can replace
+
+| Tactic        | With `refine`        |
+|---------------|----------------------|
+| `exact hp`    | `refine hp`          |
+| `constructor` | `refine ⟨?_, ?_⟩`    |
+| `apply hpq`   | `refine hpq ?_`      |
+| `left`        | `refine Or.inl ?_`   |
+
+---
+
+### Skip the easy parts [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNWpYvyBJhJg9gCh4w%2BCkDkRGngTOAXngAjAJ5DMwAGYBLAHYJAF%2BTUANPCZGA%2FAH1Al%2BTwAtDfg6A7vADmhMDFwYVYKLEXGHCqgYADGAC6BAkA%3D%3D)
+
+Use it to give what you already know, and only keep the interesting subgoals:
 
 -/
 
-example {p q r : Prop} : p ∨ (q ∧ r) → (p ∨ q) ∧ (p ∨ r) := by
-  rintro (hp | ⟨hq, hr⟩) <;> constructor <;>
-  first
-  | apply Or.inl; assumption
-  | apply Or.inr; assumption
+example {p q r : Prop} (hp : p) (hq : q) (hqr : q → r) :
+    p ∧ q ∧ r := by
+  refine ⟨hp, hq, ?_⟩ -- new goal: r
+  apply hqr
+  exact hq
 
 /-!
 
-`rintro` yields 2 cases, `constructor` splits each of them in 2, and `first`
-deals with the 4 resulting subgoals.
+## `intro`
 
----
-
-### Second implication
-
-To prove `p ∨ (q ∧ r)`, the right side needs an extra `constructor`:
+If the goal is an implication `p → q`, `intro hp` adds `hp : p` to the
+assumptions; the new goal is `q`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhGfIBREamAvPAEYCeAUPPAJYB2ALgXgALFAFpRwlFigAaeD2AB3eAHN8YGNJpoO8OADM%2Bu0GADGfSWyA%3D)
 
 -/
 
-example {p q r : Prop} : (p ∨ q) ∧ (p ∨ r) → p ∨ (q ∧ r) := by
-  rintro ⟨hp | hq, hp' | hr⟩ <;>
-  first
-  | apply Or.inl; assumption
-  | apply Or.inr; constructor <;> assumption
+example {p q : Prop} : p → p ∨ q := by
+  intro hp -- hp : p, new goal: p ∨ q
+  left
+  exact hp
 
 /-!
 
----
-
-### Putting it all together
-
-<style scoped>
-section { font-size: 30px; }
-</style>
--/
-
-example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
-  constructor
-  · rintro (hp | ⟨hq, hr⟩) <;> constructor <;>
-    first
-    | apply Or.inl; assumption
-    | apply Or.inr; assumption
-  · rintro ⟨hp | hq, hp' | hr⟩ <;>
-    first
-    | apply Or.inl; assumption
-    | apply Or.inr; constructor <;> assumption
-
-/-!
-## Propositional Logic, Revisited
-
-Many proofs of the propositional logic slides get simpler with tactics.
-
-Let's do some of them again!
+[↩ Contents](#contents)
 
 ---
 
-### `left` and `right`
+### Why does it work?
 
-When the goal is `a ∨ b`, choose the side that you want to prove:
-
-  - `left` is `apply Or.inl`,
-
-  - `right` is `apply Or.inr`.
-
----
+A proof of `p → q` is a function: given any proof of `p`, it produces a proof of
+`q`. So `intro hp` is the tactic version of `fun hp => …`:
 
 -/
 
-example {p q : Prop} : p ∨ q → q ∨ p := by
-  intro hp_or_q
-  cases hp_or_q with
-  | inl hp =>
-    right
-    exact hp
-  | inr hq =>
-    left
-    exact hq
+example {p q : Prop} : p → p ∨ q :=
+  fun hp => Or.inl hp
 
 /-!
 
 ---
 
-### `intro`, `apply` and `assumption`
-
-`intro` can name several assumptions at once:
+### Several assumptions at once [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKg5ERryBJhJgJQOUqPqMYvYC88AIwCeAKHjwAlgDsALkXgALDAH1CAM2VRlYKQBNl6BSgWox8MFFhDFK9Zu16D8ALTP4U4AHd4Ac0JgYXBo0MwBjQikAZzkAV1CZQgwzAHb4UDB4xSgUtPBMkxEgA%3D%3D%3D)
 
 -/
 
@@ -915,50 +559,18 @@ example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
 
 ---
 
-The last two subgoals are already among the assumptions: here too, `assumption`
-can find them for us.
-
--/
-
-example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
-  intro hr_of_p_and_q hp hq
-  apply hr_of_p_and_q
-  constructor
-  · assumption
-  · assumption
-
-/-!
-
----
-
-### Prove a negation: `intro`
+### Prove a negation: `intro` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeQHb4AuA%2BtfADWpMsvFBgC88AEYBPAFDx4ASxbsC8SvI0BaTfBbAA7vADm%2BMDCwAxMwGdgc%2BGCiwpatl3TbdB46fNp7js5qVBrwnnqGJmY09qBgAMbswTJAA%3D)
 
 `¬p` is defined as `p → False`: to prove it, assume `p` with `intro`,
 then prove `False`.
 
 -/
 
-example {p : Prop} : ¬(p ∧ ¬p) := by
-  intro hp_and_not_p
-  sorry
-
-/-!
-
----
-
-```lean4
-p : Prop
-hp_and_not_p : p ∧ ¬p
-⊢ False
-```
-
-`rintro` can also destructure the assumption on the fly:
-
--/
-
-example {p : Prop} : ¬(p ∧ ¬p) := by
-  rintro ⟨hp, hnot_p⟩
-  exact hnot_p hp
+example {p q : Prop} (hpq : p → q) (hnot_q : ¬q) : ¬p := by
+  intro hp     -- new goal: False
+  apply hnot_q -- new goal: q
+  apply hpq    -- new goal: p
+  exact hp
 
 /-!
 
@@ -966,17 +578,10 @@ example {p : Prop} : ¬(p ∧ ¬p) := by
 
 ### Use a negation: `apply`
 
-If the goal is `False` and `hnot_p : ¬p`, then `apply hnot_p` changes
-the goal to `p`:
+As we have just seen, if the goal is `False` and `hnot_q : ¬q`, then
+`apply hnot_q` changes the goal to `q`.
 
--/
-
-example {p : Prop} : ¬(p ∧ ¬p) := by
-  rintro ⟨hp, hnot_p⟩
-  apply hnot_p -- new goal: p
-  exact hp
-
-/-!
+Indeed, `hnot_q` is a proof of `q → False`!
 
 ---
 
@@ -991,7 +596,7 @@ example {p : Prop} : p → ¬¬p := by
 
 ---
 
-### 🔓
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLzwBGAngFDzwCWAdgC67wAWKfpxzcA%2BlFbwwUWIwEjxktqDABjbgMlA%3D)
 
 `¬¬p` is `¬p → False`, so we can also introduce `hnot_p`:
 
@@ -1004,36 +609,229 @@ example {p : Prop} : p → ¬¬p := by
 
 /-!
 
----
+## Case Analysis
 
-### 🧩 Contraposition [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKgSYRoCU81ZANetY1HRgLzwBGAngCh48AM75cuQUA%3D)
+How do we use an *assumption* such as `h : p ∨ q` or `h : p ∧ q`?
 
-Prove with the same tactics:
-
-```lean
-example {p q : Prop} : (p → q) → (¬q → ¬p) := by
-  sorry
-```
+[↩ Contents](#contents)
 
 ---
 
-### 🔓
+  - `cases … with`, `cases` and `rename_i`,
 
-We work *backwards*, from the goal to the assumptions:
+  - `rcases` and `obtain`,
+
+  - `exfalso` and `contradiction`, when there is no case at all,
+
+  - `by_cases`, for excluded middle.
+
+---
+
+### `cases … with` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfEoB3AJYAXcv3gAfeDIB2MSSjYA%2BeAFoD2qlCUDcMgObk55%2BKDCC52pao25J6PYePl0WKj2cABmdgICjs5evEA%3D%3D%3D)
+
+One case for each constructor of `Or`: in each of them, prove the goal.
+
+<style scoped>
+section { font-size: 32px; }
+</style>
 
 -/
 
-example {p q : Prop} : (p → q) → (¬q → ¬p) := by
-  intro hq_of_p hnot_q hp
-  apply hnot_q  -- new goal: q
-  apply hq_of_p -- new goal: p
-  exact hp
+example {p q : Prop} (h : p ∨ q) : q ∨ p := by
+  cases h with
+  | inl hp => -- hp : p
+    right
+    exact hp
+  | inr hq => -- hq : q
+    left
+    exact hq
 
 /-!
 
 ---
 
-### `exfalso`
+### Conjunctions, too [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoOREaAlFenShgLzwBGAngFDzwAxmADOwEfEoB3AJYAXcv3gAfeDIB2cgpJTl0bAHzxQYQXPiAL8j0AaHYEvyXkA%3D%3D%3D)
+
+`And` has a single constructor `intro`, with two arguments: there is a single
+case, and we get a proof of each side.
+
+-/
+
+example {p q : Prop} (h : p ∧ q) : q ∧ p := by
+  cases h with
+  | intro hp hq => exact ⟨hq, hp⟩
+
+/-!
+
+---
+
+### ⚠️ `cases` is not `match`
+
+The alternatives of `cases … with` look like `match` patterns,
+but they are not as general. Each one is
+  - a bare constructor name (`inl`, not `Or.inl`),
+  - followed by plain names for its arguments.
+
+---
+
+### `cases` without `with`
+
+Lean still creates one subgoal per constructor: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfHL94Advi4AlgHNyAF2kDRIgK7RVC%2FADtpcuADN1AzSJ16DxoA%3D%3D%3D)
+
+-/
+
+example {p q : Prop} (h : p ∨ q) : q ∨ p := by
+  cases h
+  · right
+    assumption
+  · left
+    assumption
+
+/-!
+
+---
+
+But Lean picks the names of the new assumptions itself:
+
+```lean4
+case inl
+p q : Prop
+h✝ : p
+⊢ q ∨ p
+```
+
+The `✝` marks an *inaccessible* name: it shows up in the infoview,
+but you cannot refer to it in your proof. `exact h✝` won't work!
+
+(But `assumption` can find it, since it doesn't need any name.)
+
+---
+
+### `rename_i` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfHL94Advi5gAO0jAA%2BgEtJUaQNzqA5uQAuO%2BKDCCjW6XIXKIazeVSm4AMxMCB5y5JdA%3D%3D)
+
+It names the inaccessible assumptions of the current goal:
+
+-/
+
+example {p q : Prop} (h : p ∨ q) : q ∨ p := by
+  cases h
+  · rename_i hp
+    right
+    exact hp
+  · rename_i hq
+    left
+    exact hq
+
+/-!
+
+---
+
+### `rcases` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzxcAYzABnYKPiUA7gEsALpXIoAPlNT94AdsGyA5uXmaBoMEPlSomnXABmRgSfDn1vIA)
+
+`rcases h with pattern` also makes one subgoal per case, and the pattern names
+the new assumptions. For `Or`, separate the cases with `|`:
+
+-/
+
+example {p q : Prop} (h : p ∨ q) : q ∨ p := by
+  rcases h with hp | hq
+  · right
+    exact hp
+  · left
+    exact hq
+
+/-!
+
+---
+
+For `And`, use the anonymous constructor `⟨ ⟩`: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoOREaAlFenShgLzwBGAngFDzxcAYzABnYKPiUA7gEsALpUAX5OSgAaKakCX5P3igwQ%2BfBWoNqnUA%3D%3D)
+
+-/
+
+example {p q : Prop} (h : p ∧ q) : q ∧ p := by
+  rcases h with ⟨hp, hq⟩
+  exact ⟨hq, hp⟩
+
+/-!
+
+---
+
+### `rcases` is *recursive* [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFjvCoBREF6g5ESYCUrN9mOAvPAEYBPAFDxMAYzABnYFPjUA7gEsALtUooAPvEAX5AH0ANPIyBL8ngBac%2FD00FCACaEAdgHIV8J8GD20o%2BAHb4OAAzFT8xUDBxdw0%2FQIwlAHNKMLEI8GjjYSA)
+
+Patterns can be nested, to split everything in a single step:
+
+-/
+
+example {p q r : Prop} (h : p ∨ (q ∧ r)) : p ∨ r := by
+  rcases h with hp | ⟨_, hr⟩ -- _ : we don't need q
+  · left
+    exact hp
+  · right
+    exact hr
+
+/-!
+
+---
+
+### `obtain` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoOREaAlFenShgLzwBGAngFDzx8nAC5gAlgDt4gC%2FJyUADTxyqQJfkmDuX7xQYAMbCZyxXJW8gA)
+
+Same patterns as `rcases`, but written in the order of `have`:
+
+-/
+
+example {p q : Prop} (h : p ∧ q) : q ∧ p := by
+  obtain ⟨hp, hq⟩ := h
+  exact ⟨hq, hp⟩
+
+/-!
+
+It is mostly used when there is a single case.
+
+---
+
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFjvCoOREF6gFESYCUrOAUPDxfWhxbl%2BGDtgC88AEYBPbvADOhDBjlA%3D%3D)
+
+Prove with `rcases` or `cases`:
+
+```lean
+example {p q r : Prop} (h : p ∧ (q ∨ r)) :
+    (p ∧ q) ∨ (p ∧ r) := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFjvCoOREF6gFESYCUrOAUPDxfWhxbl%2BGDtgC88AEYBPbpgDGYAM7Bl8agHcAlgBdqgC%2FJKUADQb0AHw0ZAl%2BTyA7fDgAzXfJ6gwC3fCOnzdjyOGNoA5pRuvPCe3r7GZpS2nEA%3D%3D%3D)
+
+-/
+
+example {p q r : Prop} (h : p ∧ (q ∨ r)) :
+    (p ∧ q) ∨ (p ∧ r) := by
+  rcases h with ⟨hp, hq | hr⟩
+  · left
+    exact ⟨hp, hq⟩
+  · right
+    exact ⟨hp, hr⟩
+
+/-!
+
+---
+
+### No case at all: `False` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvvABQAWAZmvAGJgwDOwAlJSqgLzwBGAngFDzwAxmAZ145XkA%3D%3D%3D)
+
+`False` has no constructor, so there is no case to deal with. The proof is over,
+whatever the goal is!
+
+-/
+
+example {p : Prop} (hf : False) : p := by
+  cases hf
+
+/-!
+
+---
+
+### `exfalso` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnkB2%2BALgPpXwA1tmamAvPABGATwBQ8eKABmYGAGd8k5fAC0q%2BA2AB3eAHN8crADE584BPhgosEfEYt2ajVt0Gj8KJdBgAxs3svIA%3D%3D%3D)
 
 From falsehood, anything follows: whatever the goal is, `exfalso` replaces it
 with `False`.
@@ -1041,15 +839,15 @@ with `False`.
 -/
 
 example {p q : Prop} (hp : p) (hnot_p : ¬p) : q := by
-  exfalso -- new goal: False
-  apply hnot_p
+  exfalso      -- new goal: False
+  apply hnot_p -- new goal: p
   exact hp
 
 /-!
 
 ---
 
-### `contradiction`
+### `contradiction` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnkB2%2BALgPpXwA1tmamAvPABGATwBQ8eAGN8DZrjAATAJZTmy2WLGhIsBMl55CJCgDNeAMTAwAzsDrUBw8ZJlyFKtRoZigA%3D)
 
 It closes any goal when the assumptions are obviously contradictory:
 
@@ -1058,68 +856,294 @@ It closes any goal when the assumptions are obviously contradictory:
 example {p q : Prop} (hp : p) (hnot_p : ¬p) : q := by
   contradiction
 
-example {p : Prop} : False → p := by
-  intro hf
+example {p : Prop} (hf : False) : p := by
   contradiction
 
 /-!
 
 ---
 
-### `by_cases`
+### `by_cases` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoEmEaAlGeQORUA1tDV6GAvPACMAngCh4goQH0AxmADOwOfHIosUMfADt8UGGkAXZcpTwAtKeNV147boPLWKsxadYOIoA%3D%3D)
 
-The law of excluded middle, as a tactic: `by_cases hp : p` creates two subgoals,
-one with `hp : p`, the other with `hp : ¬p`.
+The law of excluded middle, as a tactic: one case where `p` is true, one case
+where it is false.
+
+-/
+
+example {p q : Prop} (h : p → q) (h' : ¬p → q) : q := by
+  by_cases hp : p
+  · exact h hp  -- hp : p
+  · exact h' hp -- hp : ¬p
+
+/-!
 
 ---
 
-### 🧩 Double negation elimination [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADXEqBJhPCqgLzwBGAngFDzwDOOWWLQA)
+### 🧩 Double negation elimination [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvvABQAWAdjgC4D6FNK6ANY1AJRrwMC88ARgJ4AoePADOOLFiFA%3D)
 
 Prove with `by_cases`:
 
 ```lean
-example {p : Prop} : ¬¬p → p := by
+example {p : Prop} (hnot_not_p : ¬¬p) : p := by
   sorry
 ```
 
 ---
 
-### 🔓
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvvABQAWAdjgC4D6FNK6ANY1AJRrwMC88ARgJ4AoeH37UAxmADOwKfBINOw%2BAHb4oMOMryoyteJxlKWMABMAllvOH4AWls6OLeGDKn5dWlWqLmuoA%3D%3D%3D)
 
 -/
 
-example {p : Prop} : ¬¬p → p := by
-  intro hnot_not_p
+example {p : Prop} (hnot_not_p : ¬¬p) : p := by
   by_cases hp : p
   · exact hp
   · contradiction -- hp : ¬p and hnot_not_p : ¬¬p
 
 /-!
 
+## `rintro`
+
+`rintro pattern` is `intro h` followed by `rcases h with pattern`.
+
+So, instead of: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqDkRGvIEmEVlKGAvPAEYCeAUPPAJYB2AFwLwAFl3i4AxmADOwGaPgB3HgJHxAF%2BQioAGlGpAl%2BTjQYSQM0jUe7UY4nocJCnRY8hElgpVa6epmbs4rj8QvgWuvpG3CZmFlaiUEZAA)
+
+-/
+
+example {p q : Prop} : p ∧ q → q ∧ p := by
+  intro h
+  rcases h with ⟨hp, hq⟩
+  exact ⟨hq, hp⟩
+
+/-!
+
+[↩ Contents](#contents)
+
 ---
+
+you can write:
+
+-/
+
+example {p q : Prop} : p ∧ q → q ∧ p := by
+  rintro ⟨hp, hq⟩
+  exact ⟨hq, hp⟩
+
+/-!
+
+---
+
+### ⚠️ Parentheses [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqAURGvIEmEVlKGAvPAEYCeAUPPLgJYB2AFwLwAFAAsUAH3jjUASi7wA7T14BzcYKXdQYAMaDZUJargAzbd13hDs1ByA%3D)
+
+`rintro` can introduce several assumptions at once (`rintro pat₁ pat₂ …`).
+So a pattern with a top-level `|` must be parenthesized:
+
+-/
+
+example {p q : Prop} : p ∨ q → q ∨ p := by
+  rintro (hp | hq)
+  · right
+    exact hp
+  · left
+    exact hq
+
+/-!
+
+---
+
+### 🧩 Law of non-contradiction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADUAUKg5EQlQCUaAvPAEYCeAUPPAM45ZbtA%3D)
+
+Prove with `rintro`:
+
+```lean
+example {p : Prop} : ¬(p ∧ ¬p) := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvADUAUKg5EQlQCUaAvPAEYCeAUPPFgJYB2ALrniAL8gAWUADTxRvHPwD6UQJfkHeGCiwW02QqirQYAMb9peoA)
+
+A negation is an implication, so `rintro` works, too:
+
+-/
+
+example {p : Prop} : ¬(p ∧ ¬p) := by
+  rintro ⟨hp, hnot_p⟩
+  apply hnot_p
+  exact hp
+
+/-!
+
+## Automation
+
+When all the cases look alike, let Lean do the work for you!
+
+  - `tac₁ <;> tac₂`: run a tactic on all the subgoals,
+
+  - `first`: try several tactics,
+
+  - `grind`: let Lean find the proof.
+
+[↩ Contents](#contents)
+
+---
+
+### `<;>` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvhgpU%2BdBkBLSWs3bd%2BoxMGDQkWAmScseQiQpV4teozQtP7Jx4BNXFpOUVlXHgAHgBuAD4tHT0oQ2MgA%3D%3D)
+
+`tac₁ <;> tac₂` runs `tac₁`, then `tac₂` on *every* subgoal that it produces:
+
+-/
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · assumption
+  · assumption
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor <;> assumption
+
+/-!
+
+---
+
+### `first` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFulqgJSbwqAURGpgLzwBGAngFDzwAzAJa4AzgBc%2B8AD7w4A8QG54YUaICu0cUPwA7fgFoDgsEJiisu%2FAwL4B8OwymzcQgObklKtZqja98EbwAO74uADWogCEPEA%3D%3D%3D)
+
+`first | tac₁ | tac₂` runs `tac₁`; if it fails, it undoes its effects and runs
+`tac₂` instead.
+
+-/
+
+example {p q : Prop} (hq : q) : p ∨ q := by
+  first
+  | left; assumption  -- fails: no proof of p
+  | right; assumption -- works!
+
+/-!
+
+Lean now makes (and fixes) the wrong choices for us!
+
+---
+
+### `<;>` and `first` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzxcAYzABnYKPiUA7gEsALpXIoAPlPQAeANwA%2BfvABms3KPn61cA%2FK3wxogK7R5s%2FADtzg2QHNy126IcnF3cgA%3D%3D)
+
+In the first case, we need `right`; in the second one, `left`.
+Let Lean find out:
+
+-/
+
+example {p q : Prop} (h : p ∨ q) : q ∨ p := by
+  rcases h with hp | hq <;>
+  first
+  | left; assumption
+  | right; assumption
+
+/-!
+
+---
+
+### 🧩 Distribution [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL44BQ8V8KgFETwAU6g5ESYCU8gKYSN1oesNeGDtgC88AEYBPSvADOhDBhlA%3D%3D%3D)
+
+Now with everything that you have learned:
+
+```lean
+example {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  sorry
+```
+
+---
+
+### 🔓 Without automation [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL44BQ8V8KgFETwAU6g5ESYCU8gKYSN1oesNeGDtgC88AEYBPSvADGhAHYBnAC4YArnNWEMsgO2YAlovWFGACxQAfeIAvyC6gA08CxkCX5G1lVDoMNvsAOhMYVygXYMVQq3dveF9wALtIrEcIk1SPA2NTInsreFs0sIByQtcs6nj4PwDI6Kg4hP9VeHqwpprE1varEs7anoz85wrYoA)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+example {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  constructor
+  · rintro (hp | ⟨hq, hr⟩)
+    · exact ⟨.inl hp, .inl hp⟩
+    · exact ⟨.inr hq, .inr hr⟩
+  · rintro ⟨hp | hq, hp' | hr⟩
+    · exact .inl hp
+    · exact .inl hp
+    · exact .inl hp'
+    · exact .inr ⟨hq, hr⟩
+
+/-!
+
+---
+
+### 🔓 With automation [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL44BQ8V8KgFETwAU6g5ESYCU8gKYSN1oesNeGDtgC88AEYBPSvADGhAHYBnAC4YArnNWEMsgO2YAlovWFGACxQAfeIAvyC6gA08CxkCX5BwA8AbgB88kpqmtq68L5%2BslQAZkYYalHwtnDRqj7wYMrKGtCqRkqJthhGAOYWaRlZOVB5BVSGxaZE9lZJrs6uUADkbW7u4f6JsfGqhfApFZnZufmKY8VlFQoq6lo6WBGV0zWz5EA%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+
+-/
+
+example {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  constructor
+  · rintro (hp | ⟨hq, hr⟩) <;> constructor <;>
+    first
+    | left; assumption
+    | right; assumption
+  · rintro ⟨hp | hq, hp' | hr⟩ <;>
+    first
+    | left; assumption
+    | right; constructor <;> assumption
+
+/-!
+
+---
+
+### 🔓 With `grind` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL44BQ8V8KgFETwAU6g5ESYCU8gKYSN1oesNeGDtgC88AEYBPSvADmGAJYA7ACbkgA%3D)
+
+`grind` is a powerful, general-purpose tactic. It can prove this on its own:
+
+-/
+
+example {p q r : Prop} :
+    p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  grind
+
+/-!
+
+But it doesn't tell you *why* the result is true!
+
+## Summary
 
 ### Prove a goal
 
-| Goal           | Tactic                     |
-|----------------|----------------------------|
-| `p → q`, `¬p`  | `intro`, `rintro`          |
-| `p ∧ q`, `p ↔ q` | `constructor`            |
-| `p ∨ q`        | `left`, `right`            |
-| anything       | `exact`, `apply`, `assumption` |
+| Goal             | Tactic                                   |
+|------------------|------------------------------------------|
+| `p → q`, `¬p`    | `intro`, `rintro`                        |
+| `p ∧ q`, `p ↔ q` | `constructor`                            |
+| `p ∨ q`          | `left`, `right`                          |
+| anything         | `exact`, `assumption`, `apply`, `refine` |
+
+[↩ Contents](#contents)
 
 ---
 
 ### Use an assumption `h`
 
-| Assumption     | Tactic                     |
-|----------------|----------------------------|
-| `p → q`, `¬p`  | `apply h`                  |
-| `p ∧ q`, `p ∨ q` | `cases h`, `rcases h`    |
-| `False`        | `contradiction`, `cases h` |
+| Assumption       | Tactic                            |
+|------------------|-----------------------------------|
+| `p → q`, `¬p`    | `apply h`                         |
+| `p ∧ q`          | `cases h`, `rcases h`, `obtain`   |
+| `p ∨ q`          | `cases h`, `rcases h`             |
+| `False`          | `cases h`, `contradiction`        |
 
 ## Predicate Logic
 
 Tactics also help with the quantifiers `∀` and `∃`.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1328,6 +1352,8 @@ example {α : Type} (s t : Set α) :
 
 Appendix
 ================================================================================
+
+[↩ Contents](#contents)
 -/
 
 /-!
@@ -1338,6 +1364,8 @@ step by step, without automation.
 
 For each of them, follow 🧩 to try it yourself in the playground, and 🔓 to play
 with the solution.
+
+[↩ Contents](#contents)
 
 ---
 
@@ -1452,6 +1480,8 @@ tactics.
 📖 Source: [Propositional logic][wp-laws], Wikipedia.
 
 [wp-laws]: https://en.wikipedia.org/wiki/Propositional_logic#List_of_classically_valid_argument_forms
+
+[↩ Contents](#contents)
 
 ## Rules of Inference
 
