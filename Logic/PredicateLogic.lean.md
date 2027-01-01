@@ -122,8 +122,20 @@ example {α : Type} {p q : α → Prop} :
 
 ---
 
-Its only constructor `Exists.intro` takes a *witness* `w`
-and a proof that `w` satisfies the predicate:
+Its only constructor `Exists.intro` takes
+
+- a *witness* `w`, and
+
+- a proof that `w` satisfies the predicate.
+
+
+```lean4
+#check Exists.intro
+-- Exists.intro.{u} {α : Sort u} {p : α → Prop}
+--   (w : α) (h : p w) : Exists p
+```
+
+---
 
 ```lean4
 example : ∃ n : Nat, n + 1 = 3 :=
@@ -136,6 +148,43 @@ the anonymous constructor notation:
 ```lean4
 example : ∃ n : Nat, n + 1 = 3 :=
   ⟨2, rfl⟩
+```
+
+---
+
+A proof of `∃ x : α, p x` is:
+
+a pair `⟨w, h⟩`, with `w : α` and `h : p w`.
+
+This pair is *dependent*: the type of its second component changes with the
+value of the first one.
+
+```lean4
+example : ∃ n : Nat, n + 1 = 3 :=
+  ⟨2, (rfl : 2 + 1 = 3)⟩
+```
+
+---
+
+### `∀` and `∃`, side by side
+
+|               | `∀ x : α, p x` | `∃ x : α, p x` |
+|---------------|----------------|----------------|
+| dependent     | function       | pair           |
+| term          | `fun x => h`   | `⟨w, h⟩`       |
+| where         | `h : p x`      | `h : p w`      |
+| not dependent | `p → q`        | `p ∧ q`        |
+
+---
+
+Conjunction `p ∧ q` is the special case of `∃` where `q` does not depend on the
+proof of `p`, like `p → q` for `∀`:
+
+```lean4
+example {p q : Prop} : (p ∧ q) ↔ (∃ _ : p, q) :=
+  Iff.intro
+    (fun ⟨hp, hq⟩ => ⟨hp, hq⟩)
+    (fun ⟨hp, hq⟩ => ⟨hp, hq⟩)
 ```
 
 ---
@@ -185,13 +234,13 @@ example {α : Type} {p q : α → Prop} :
 
 ## Quantifiers and negation
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTryqBJhPAAoBOA9lIWgFDyvwAUANYMBE8IANPGIgAlPEAphPEAARH0Gdh6ALwt4AZ1rVq2JkA%3D%3D)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC8y%2BDmhRuioA%3D%3D%3D)
 
 Prove that "there is no `x` such that `p x`" means
 "for every `x`, not `p x`".
 
 ```lean
-example {α : Type} {p : α → Prop} :
+theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
     (¬∃ x, p x) ↔ ∀ x, ¬p x :=
   sorry
 ```
@@ -201,7 +250,7 @@ example {α : Type} {p : α → Prop} :
 ### 🔓
 
 ```lean4
-example {α : Type} {p : α → Prop} :
+theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
     (¬∃ x, p x) ↔ ∀ x, ¬p x :=
   Iff.intro
     (fun hnot_ex => fun x => fun hpx => hnot_ex ⟨x, hpx⟩)
@@ -210,13 +259,13 @@ example {α : Type} {p : α → Prop} :
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTryqBJhPAAoBOA9lIWgFDyvwAUANYABE8IANPGIgAlPAqBgIj6DOw9AF4W8AM61q1bEyA%3D%3D)
+### 🧩 [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC8i%2BGmhRO8oA%3D)
 
 And the other way around: if not every `x` satisfies `p`,
 is there an `x` that does not?
 
 ```lean
-example {α : Type} {p : α → Prop} :
+theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :
     (¬∀ x, p x) → ∃ x, ¬p x :=
   sorry
 ```
@@ -228,18 +277,55 @@ example {α : Type} {p : α → Prop} :
 Not constructively: knowing that `∀ x, p x` is absurd
 does not tell us *which* `x` fails.
 
-With classical logic (a proof by contradiction), it works:
+With classical logic (the law of excluded middle `Classical.em`), it works:
 
 ---
 
+<style scoped>
+section { font-size: 30px; }
+</style>
+
 ```lean4
-example {α : Type} {p : α → Prop} :
+theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :
     (¬∀ x, p x) → ∃ x, ¬p x :=
   fun hnot_all =>
-    Classical.byContradiction fun hnot_ex =>
-      hnot_all fun x =>
-        Classical.byContradiction fun hnot_px =>
-          hnot_ex ⟨x, hnot_px⟩
+    match Classical.em (∃ x, ¬p x) with
+    | Or.inl hex => hex
+    | Or.inr hnot_ex =>
+      have hall : ∀ x, p x := fun x =>
+        match Classical.em (p x) with
+        | Or.inl hpx => hpx
+        | Or.inr hnot_px => absurd ⟨x, hnot_px⟩ hnot_ex
+      absurd hall hnot_all
+```
+
+---
+
+### 🔓 Alternate proof [▶️](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC8y%2BAEkSAOiyJgs5yrVEAK6I8CD06BjwDgB88EEhkTFxwaG8ibFhKBHwgBfk%2BqkYgJfkxn7q8aHUVFGx5TkA7gYgvHWF1RU08HWpdSWKoJAwCOHhYFRYCIwiHDJyCvAadvCSU04q5Zlo4SIxpbAUwADGIPAAwlQUODhYB9TucIadWKClAD7wAPJQnohVTW1Nrw%2BXy8UFCWzaFAARjhAlAACZgrIiDZ0JGKPrgaD3TC4fCotAQUjhchQSoAciYrA4PH4Qkmogk0lk8nYpU01nyRlMkh0%2BUWkTYq2SIRRlWqpWGWVG42FiLQmHFqlUIAoADcwHL8agplYbPN%2BY5SkqRtg8ARiKQSZV8e5YMiTUbNWLyukkFkRmMEGoUeCTIogA%3D%3D%3D)
+
+The raw proof uses excluded middle twice, each time to get rid of a double
+negation. Let's make it a lemma:
+
+```lean4
+theorem not_not_elim {p : Prop} : ¬¬p → p :=
+  fun hnot_not_p =>
+    match Classical.em p with
+    | Or.inl hp => hp
+    | Or.inr hnot_p => absurd hnot_p hnot_not_p
+```
+
+---
+
+With this lemma and `not_exists_iff_forall_not`, the proof becomes:
+
+```lean4
+theorem exists_not_of_not_forall' {α : Type} {p : α → Prop} :
+    (¬∀ x, p x) → ∃ x, ¬p x :=
+  fun hnot_all =>
+    not_not_elim fun hnot_ex =>
+      have hnot_not_p : ∀ x, ¬¬p x :=
+        not_exists_iff_forall_not.mp hnot_ex
+      hnot_all fun x => not_not_elim (hnot_not_p x)
 ```
 
 ## Sets
