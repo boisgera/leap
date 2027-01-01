@@ -26,9 +26,8 @@ section { font-size: 30px; }
 9. [`rintro`](#rintro)
 10. [Automation](#automation)
 11. [Summary](#summary)
-12. [Predicate Logic](#predicate-logic)
 
-**[Appendix](#appendix)**: [Basic Examples](#propositional-logic-basic-examples) · [Laws of Propositional Logic](#laws-of-propositional-logic)
+**[Appendix](#appendix)**: [Basic Examples](#propositional-logic-basic-examples) · [Laws of Propositional Logic](#laws-of-propositional-logic) · [Predicate Logic](#predicate-logic)
 
 ## Tactic Mode: `by`
 
@@ -443,6 +442,32 @@ example {p q : Prop} (hp : p) : p ∨ q := by
 
 ---
 
+### `exists` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88YUsz8AoiACWAZzzCAdIPR4ATgHt4AJngBaFRmAB3eAHM5YGMmVlKNWu3gyAZjFatQkWAmRpMyXIWInqdBvBYWoCJiSqxAA)
+
+To prove `∃ n, p n`, provide a witness `w`. The new goal is `p w`:
+
+-/
+
+example : ∃ n : Nat, n + 1 = 3 := by
+  apply Exists.intro 2 -- new goal: 2 + 1 = 3
+  rfl
+
+/-!
+
+---
+
+`exists` is a shortcut that also tries to prove the new goal. If it is simple
+enough, you are done!
+
+-/
+
+example : ∃ n : Nat, n + 1 = 3 := by
+  exists 2
+
+/-!
+
+---
+
 ### ⚠️ Sufficient, not necessary
 
 The subgoals are *sufficient* conditions: if you prove them, you are done.
@@ -556,6 +581,25 @@ example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
   · exact hq
 
 /-!
+
+---
+
+### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyAARPAHYA08K7RaHAJSYAUPHH02XHkP50p3dO2EYAvPABGATzHwAluzyV4DXvAC05jsADu8AOYUwMLEt1gosLSYkWr7WwcnFxl2d08Yb1MRIA%3D%3D%3D)
+
+A proof of `∀ x, p x` is also a function! So `intro` introduces the variable,
+just as it does for the assumptions:
+
+-/
+
+example {p q : Nat → Prop} (h : ∀ n, p n → q n) :
+    (∀ n, p n) → (∀ n, q n) := by
+  intro hp n -- new goal: q n
+  apply h    -- new goal: p n
+  apply hp
+
+/-!
+
+And `apply` uses a `∀`: Lean finds the right value of `n`.
 
 ---
 
@@ -751,6 +795,22 @@ For `And`, use the anonymous constructor `⟨ ⟩`: [▶️](https://live.lean-l
 example {p q : Prop} (h : p ∧ q) : q ∧ p := by
   rcases h with ⟨hp, hq⟩
   exact ⟨hq, hp⟩
+
+/-!
+
+---
+
+### `rcases` and `∃` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyDARPAHYA08K78g5ERoOASmZsuPDpgC88AEYBPAFDx4ZAMZgAzsC3wmAdwCWeJoAvyCQyipAl%2BTwAtPf3XmvAUPYr4oI1rx7PVVAwdQIrVAA6OAAzPCUgA%3D%3D)
+
+A proof of `∃ n, p n` is a (dependent) pair, so the pattern is the same as
+for `And`. We get a witness `n` and a proof of `p n`:
+
+-/
+
+example {p q : Nat → Prop} (h : ∃ n, p n ∧ q n) : ∃ n, p n := by
+  rcases h with ⟨n, hpq⟩ -- hpq : p n ∧ q n
+  exists n
+  exact hpq.left
 
 /-!
 
@@ -1117,13 +1177,19 @@ But it doesn't tell you *why* the result is true!
 
 ## Summary
 
+<style scoped>
+section { font-size: 32px; }
+</style>
+
 ### Prove a goal
 
 | Goal             | Tactic                                   |
 |------------------|------------------------------------------|
 | `p → q`, `¬p`    | `intro`, `rintro`                        |
+| `∀ x, p x`       | `intro`                                  |
 | `p ∧ q`, `p ↔ q` | `constructor`                            |
 | `p ∨ q`          | `left`, `right`                          |
+| `∃ x, p x`       | `exists`                                 |
 | anything         | `exact`, `assumption`, `apply`, `refine` |
 
 [↩ Contents](#contents)
@@ -1135,217 +1201,12 @@ But it doesn't tell you *why* the result is true!
 | Assumption       | Tactic                            |
 |------------------|-----------------------------------|
 | `p → q`, `¬p`    | `apply h`                         |
+| `∀ x, p x`       | `apply h`                         |
 | `p ∧ q`          | `cases h`, `rcases h`, `obtain`   |
 | `p ∨ q`          | `cases h`, `rcases h`             |
+| `∃ x, p x`       | `cases h`, `rcases h`, `obtain`   |
 | `False`          | `cases h`, `contradiction`        |
 
-## Predicate Logic
-
-Tactics also help with the quantifiers `∀` and `∃`.
-
-[↩ Contents](#contents)
-
----
-
-### Prove a `∀`: `intro`
-
-`intro` introduces the variable, just as for implications:
--/
-
-example {α : Type} {p q : α → Prop} :
-    (∀ x, p x ∧ q x) → ∀ x, p x := by
-  intro h x
-  exact (h x).left
-
-/-!
----
-
-### Use and prove a `∃`: `rintro` and `exists`
-
-`rintro` (or `rcases`) destructures a proof of `∃`, and `exists` provides the
-witness:
--/
-
-example {α : Type} {p q : α → Prop} :
-    (∃ x, p x ∧ q x) → ∃ x, p x := by
-  rintro ⟨w, hpw, _⟩
-  exists w
-
-/-!
----
-
-### 🧩 `∃` and `∨` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIMBE8IAGnjEQ8QBREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D)
-
-Prove with tactics that `∃` distributes over `∨`:
-
-```lean
-example {α : Type} {p q : α → Prop} :
-    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
-  sorry
-```
-
----
-
-### 🔓
--/
-
-example {α : Type} {p q : α → Prop} :
-    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
-  constructor
-  · rintro ⟨w, hpw | hqw⟩
-    · exact .inl ⟨w, hpw⟩
-    · exact .inr ⟨w, hqw⟩
-  · rintro (⟨w, hpw⟩ | ⟨w, hqw⟩)
-    · exact ⟨w, .inl hpw⟩
-    · exact ⟨w, .inr hqw⟩
-
-/-!
----
-
-### More examples
-
-Let's do all the examples of the Predicate Logic slides again!
-
-For each of them, follow 🧩 to try it yourself in the playground, and 🔓 to play
-with the solution.
-
----
-
-### Use a `∀`: apply it to a value [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDKADGgC88AEYBPAFDx4AZ1LFiUoA) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDKADGgC88AEYBPAFDx4YKLHHxakoA%3D%3D%3D)
--/
-
-example {p : Nat → Prop} (h : ∀ n, p n) : p 0 := by
-  apply h
-
-/-!
----
-
-### Prove a `∀`, by definition [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuegAIngOyfAcmALgDQbwDU8ADPALzGI0BGAngFDzwDOA9gE7ctA%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuegAIngOyfAcmALgDQbwDU8ADPALzGI0BGAngFDzwCW6eATgPYat43AGYxmQA)
--/
-
-example : ∀ n : Nat, n + 0 = n := by
-  intro n
-  rfl
-
-/-!
----
-
-### `∀` and `∧` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBjBgDsAzgBc6AVxPWGdYwHb4AS3O2G8ABbGHGZWtg5OLpzw7l4%2B%2FIGcoGCO3H7SAHRwAGbW8dHejHGRHInJXKlaaXQeAOZ%2BORzuVfm%2BgBfkflBCfiSAl%2BSFnME29o7OufAl1v4io%2BP%2BmqxAA%3D%3D)
-
-<style scoped>
-section { font-size: 26px; }
-</style>
--/
-
-example {α : Type} {p q : α → Prop} :
-    (∀ x, p x ∧ q x) ↔ (∀ x, p x) ∧ (∀ x, q x) := by
-  constructor
-  · intro h
-    constructor
-    · intro x
-      exact (h x).left
-    · intro x
-      exact (h x).right
-  · rintro ⟨hp, hq⟩ x
-    constructor
-    · exact hp x
-    · exact hq x
-
-/-!
----
-
-### Provide a witness [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88AzgPYBOvbIA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88oAlgM54%2FwATKyA)
--/
-
-example : ∃ n : Nat, n + 1 = 3 := by
-  exists 2
-
-/-!
----
-
-### `∧` is a special case of `∃` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKg5ERoCU8gKYTmDARPAPqlQA0tmAvPACMAngCh48AM75cuUUA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKg5ERoCU8gKYTmDARPAPqlQA0tmAvPACMAngCh48AMb4AdgGcALrgCuE%2Bflxj4Advi4AltMX54gC%2FIAFl3hnUgS%2FJN40HoWyrUTTv2GCpi92t3xcSk5RRU1DUDteFAwVVd7KJi46xEgA%3D%3D)
--/
-
-example {p q : Prop} : (p ∧ q) ↔ (∃ _ : p, q) := by
-  constructor
-  · rintro ⟨hp, hq⟩
-    exists hp
-  · rintro ⟨hp, hq⟩
-    constructor
-    · exact hp
-    · exact hq
-
-/-!
----
-
-### `¬∃` is `∀ ¬` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8HNChugA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8AMYREeKAFcPYGh3AHb4LERgWXgQenQMXRjeDHcVCl5eKm4YuMxU%2BExcfF1Q%2BCgIqIgY6ip4QAvyAHcDEF4GwEvyfPTM7JAa%2BAb8zApApIGgA%3D%3D)
-
-<style scoped>
-section { font-size: 30px; }
-</style>
--/
-
-theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
-    (¬∃ x, p x) ↔ ∀ x, ¬p x := by
-  constructor
-  · intro hnot_ex x hpx
-    apply hnot_ex
-    exists x
-  · rintro hall ⟨w, hpw⟩
-    apply hall w
-    exact hpw
-
-/-!
----
-
-### `¬∀` is `∃ ¬` 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8NNChOgA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8FDmDT4IPARrVnjrABjSjQwNE9kYXNdeCttZwB2xCRKQOAIpETkoho0CGclSm5uak5PbyxfApc3D0zlB04gkLDPbiRhA2qk5FT0kHbu7Nz8hsLi0ozqpWR0THigA%3D)
-
-<style scoped>
-section { font-size: 26px; }
-</style>
--/
-
-theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :
-    (¬∀ x, p x) → ∃ x, ¬p x := by
-  intro hnot_all
-  by_cases hex : ∃ x, ¬p x
-  · exact hex
-  · exfalso
-    apply hnot_all
-    intro x
-    by_cases hpx : p x
-    · exact hpx
-    · exfalso
-      apply hex
-      exists x
-
-/-!
----
-
-### Inclusion of sets: `intro` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIriAwol1CAvHCxitu6FGtA) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIriAwol1CAvHCxitcKMAB2MKBDis4gC%2FJUNADRwA%2BoCX5HAAtMGucIAQRKYG8MAKblEKgORE4VEwNmxI9PBejEA%3D%3D%3D)
--/
-
-example {α : Type} (s t : Set α) :
-    s ∩ t ⊆ s := by
-  rintro x ⟨hs, _⟩ -- x ∈ s ∩ t is x ∈ s ∧ x ∈ t
-  exact hs
-
-/-!
----
-
-### Equality of sets: `ext` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVt3Qo1oA%3D) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVrht4rOAFpHcAHakA7nADmEJOmEHQAgiXTgDeEAUwjhg010beghXGhgoAFd6GGgbAHa4KGBXFIg4QAvyVBoAGjhUGEBL8httNiQM0pqq8vrtXPzCqGKymHaaTp0mlrLK6rrGIA%3D%3D%3D)
--/
-
-example {α : Type} (s t : Set α) :
-    s ∩ t = t ∩ s := by
-  ext x -- new goal: x ∈ s ∩ t ↔ x ∈ t ∩ s
-  constructor
-  · rintro ⟨hs, ht⟩
-    exact ⟨ht, hs⟩
-  · rintro ⟨ht, hs⟩
-    exact ⟨hs, ht⟩
-
-/-!
 ---
 
 <!-- _class: title -->
@@ -2261,3 +2122,210 @@ theorem explosion {p q : Prop} :
   exfalso
   apply hnot_p
   exact hp
+
+/-!
+## Predicate Logic
+
+Tactics also help with the quantifiers `∀` and `∃`.
+
+[↩ Contents](#contents)
+
+---
+
+### Prove a `∀`: `intro`
+
+`intro` introduces the variable, just as for implications:
+-/
+
+example {α : Type} {p q : α → Prop} :
+    (∀ x, p x ∧ q x) → ∀ x, p x := by
+  intro h x
+  exact (h x).left
+
+/-!
+---
+
+### Use and prove a `∃`: `rintro` and `exists`
+
+`rintro` (or `rcases`) destructures a proof of `∃`, and `exists` provides the
+witness:
+-/
+
+example {α : Type} {p q : α → Prop} :
+    (∃ x, p x ∧ q x) → ∃ x, p x := by
+  rintro ⟨w, hpw, _⟩
+  exists w
+
+/-!
+---
+
+### 🧩 `∃` and `∨` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIMBE8IAGnjEQ8QBREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D)
+
+Prove with tactics that `∃` distributes over `∨`:
+
+```lean
+example {α : Type} {p q : α → Prop} :
+    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
+  sorry
+```
+
+---
+
+### 🔓
+-/
+
+example {α : Type} {p q : α → Prop} :
+    (∃ x, p x ∨ q x) ↔ (∃ x, p x) ∨ (∃ x, q x) := by
+  constructor
+  · rintro ⟨w, hpw | hqw⟩
+    · exact .inl ⟨w, hpw⟩
+    · exact .inr ⟨w, hqw⟩
+  · rintro (⟨w, hpw⟩ | ⟨w, hqw⟩)
+    · exact ⟨w, .inl hpw⟩
+    · exact ⟨w, .inr hqw⟩
+
+/-!
+---
+
+### More examples
+
+Let's do all the examples of the Predicate Logic slides again!
+
+For each of them, follow 🧩 to try it yourself in the playground, and 🔓 to play
+with the solution.
+
+---
+
+### Use a `∀`: apply it to a value [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDKADGgC88AEYBPAFDx4AZ1LFiUoA) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDKADGgC88AEYBPAFDx4YKLHHxakoA%3D%3D%3D)
+-/
+
+example {p : Nat → Prop} (h : ∀ n, p n) : p 0 := by
+  apply h
+
+/-!
+---
+
+### Prove a `∀`, by definition [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuegAIngOyfAcmALgDQbwDU8ADPALzGI0BGAngFDzwDOA9gE7ctA%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuegAIngOyfAcmALgDQbwDU8ADPALzGI0BGAngFDzwCW6eATgPYat43AGYxmQA)
+-/
+
+example : ∀ n : Nat, n + 0 = n := by
+  intro n
+  rfl
+
+/-!
+---
+
+### `∀` and `∧` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBjBgDsAzgBc6AVxPWGdYwHb4AS3O2G8ABbGHGZWtg5OLpzw7l4%2B%2FIGcoGCO3H7SAHRwAGbW8dHejHGRHInJXKlaaXQeAOZ%2BORzuVfm%2BgBfkflBCfiSAl%2BSFnME29o7OufAl1v4io%2BP%2BmqxAA%3D%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+example {α : Type} {p q : α → Prop} :
+    (∀ x, p x ∧ q x) ↔ (∀ x, p x) ∧ (∀ x, q x) := by
+  constructor
+  · intro h
+    constructor
+    · intro x
+      exact (h x).left
+    · intro x
+      exact (h x).right
+  · rintro ⟨hp, hq⟩ x
+    constructor
+    · exact hp x
+    · exact hq x
+
+/-!
+---
+
+### Provide a witness [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88AzgPYBOvbIA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88oAlgM54%2FwATKyA)
+-/
+
+example : ∃ n : Nat, n + 1 = 3 := by
+  exists 2
+
+/-!
+---
+
+### `∧` is a special case of `∃` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKg5ERoCU8gKYTmDARPAPqlQA0tmAvPACMAngCh48AM75cuUUA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwAUKg5ERoCU8gKYTmDARPAPqlQA0tmAvPACMAngCh48AMb4AdgGcALrgCuE%2Bflxj4Advi4AltMX54gC%2FIAFl3hnUgS%2FJN40HoWyrUTTv2GCpi92t3xcSk5RRU1DUDteFAwVVd7KJi46xEgA%3D%3D)
+-/
+
+example {p q : Prop} : (p ∧ q) ↔ (∃ _ : p, q) := by
+  constructor
+  · rintro ⟨hp, hq⟩
+    exists hp
+  · rintro ⟨hp, hq⟩
+    constructor
+    · exact hp
+    · exact hq
+
+/-!
+---
+
+### `¬∃` is `∀ ¬` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8HNChugA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8AMYREeKAFcPYGh3AHb4LERgWXgQenQMXRjeDHcVCl5eKm4YuMxU%2BExcfF1Q%2BCgIqIgY6ip4QAvyAHcDEF4GwEvyfPTM7JAa%2BAb8zApApIGgA%3D%3D)
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
+    (¬∃ x, p x) ↔ ∀ x, ¬p x := by
+  constructor
+  · intro hnot_ex x hpx
+    apply hnot_ex
+    exists x
+  · rintro hall ⟨w, hpw⟩
+    apply hall w
+    exact hpw
+
+/-!
+---
+
+### `¬∀` is `∃ ¬` 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8NNChOgA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8FDmDT4IPARrVnjrABjSjQwNE9kYXNdeCttZwB2xCRKQOAIpETkoho0CGclSm5uak5PbyxfApc3D0zlB04gkLDPbiRhA2qk5FT0kHbu7Nz8hsLi0ozqpWR0THigA%3D)
+
+<style scoped>
+section { font-size: 26px; }
+</style>
+-/
+
+theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :
+    (¬∀ x, p x) → ∃ x, ¬p x := by
+  intro hnot_all
+  by_cases hex : ∃ x, ¬p x
+  · exact hex
+  · exfalso
+    apply hnot_all
+    intro x
+    by_cases hpx : p x
+    · exact hpx
+    · exfalso
+      apply hex
+      exists x
+
+/-!
+---
+
+### Inclusion of sets: `intro` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIriAwol1CAvHCxitu6FGtA) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIriAwol1CAvHCxitcKMAB2MKBDis4gC%2FJUNADRwA%2BoCX5HAAtMGucIAQRKYG8MAKblEKgORE4VEwNmxI9PBejEA%3D%3D%3D)
+-/
+
+example {α : Type} (s t : Set α) :
+    s ∩ t ⊆ s := by
+  rintro x ⟨hs, _⟩ -- x ∈ s ∩ t is x ∈ s ∧ x ∈ t
+  exact hs
+
+/-!
+---
+
+### Equality of sets: `ext` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVt3Qo1oA%3D) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVrht4rOAFpHcAHakA7nADmEJOmEHQAgiXTgDeEAUwjhg010beghXGhgoAFd6GGgbAHa4KGBXFIg4QAvyVBoAGjhUGEBL8httNiQM0pqq8vrtXPzCqGKymHaaTp0mlrLK6rrGIA%3D%3D%3D)
+-/
+
+example {α : Type} (s t : Set α) :
+    s ∩ t = t ∩ s := by
+  ext x -- new goal: x ∈ s ∩ t ↔ x ∈ t ∩ s
+  constructor
+  · rintro ⟨hs, ht⟩
+    exact ⟨ht, hs⟩
+  · rintro ⟨ht, hs⟩
+    exact ⟨hs, ht⟩
