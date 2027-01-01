@@ -2231,4 +2231,3 @@ theorem explosion {p q : Prop} :
   exfalso
   apply hnot_p
   exact hp
-
