@@ -721,21 +721,27 @@ example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
 
 ---
 
-`refine` is very general. With the right term, it can replace
+### `refine` or `apply`? [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRmXrXyBJhGnVowLzwBGAngCh48MFFh94DeAFpp8QEVE8KEPigwAYwAuk5QLXQ4SFIxwFi9KkroUoJlK1Ts0mbvxW5gAMwCWAOwRSAPwA%2BjJyisrCalo6AkA%3D)
 
-| Tactic        | With `refine`        |
-|---------------|----------------------|
-| `exact hp`    | `refine hp`          |
-| `constructor` | `refine ⟨?_, ?_⟩`    |
-| `apply hpq`   | `refine hpq ?_`      |
-| `left`        | `refine Or.inl ?_`   |
-| `exists 2`    | `refine ⟨2, ?_⟩`     |
+Both may leave some subgoals. But with `apply`, Lean finds out what is missing.
+With `refine`, you have to show every hole:
+
+
+```lean4
+example {p q : Prop} (hp : p) (hpq : p → q) : q := by
+  apply hpq -- ⊢ p
+  exact hp
+
+example {p q : Prop} (hp : p) (hpq : p → q) : q := by
+  refine hpq ?_ -- ⊢ p
+  exact hp
+```
+
 
 ---
 
-### Skip the easy parts [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNWpYvyBJhJg9gCh4w%2BCkDkRGngTOAXngAjAJ5DMwAGYBLAHYJAF%2BTUANPCZGA%2FAH1Al%2BTwAtDfiAiokwqwUWIuMcVoMAGMALp4CQA%3D%3D%3D)
-
-Use it to give what you already know, and only keep the interesting subgoals:
+In return, the term can have any shape. With `⟨ ⟩`, give what you already know,
+and only keep the interesting subgoals: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNWpYvyBJhJg9gCh4w%2BCkDkRGngTOAXngAjAJ5DMwAGYBLAHYJAF%2BTUANPCZGA%2FAH1Al%2BTwAtDfiAiokwqwUWIuMcVoMAGMALp4CQA%3D%3D%3D)
 
 
 ```lean4
@@ -746,6 +752,32 @@ example {p q r : Prop} (hp : p) (hq : q) (hqr : q → r) :
   exact hq
 ```
 
+
+(`apply ⟨hp, hq, ?_⟩` fails: Lean does not know which type `⟨ ⟩` should build.)
+
+---
+
+You can also start with a function, and combine everything in a single step: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFulqgJSbwqBJhA%2FIOREamAvPAEYCeAKHjxcwAGYBLAHYIxAVynxyKTgD54gC%2FJlAGngB%2BAPqBL8ngBaU%2FEBFRGiHxQYAMYAXJagFA%3D)
+
+
+```lean4
+example {p q : Prop} (hq : q) : p → p ∧ q := by
+  refine fun hp => ⟨hp, ?_⟩ -- ⊢ q
+  exact hq
+```
+
+
+Here, `refine` does the work of `intro`, `constructor` and `exact`.
+
+---
+
+To sum up:
+
+  - Use `apply` when you know **which theorem** to use. \
+    Lean deals with the arguments.
+
+  - Use `refine` when you know **what the proof looks like**. \
+    You write it, except for a few holes.
 
 ## Case Analysis
 
