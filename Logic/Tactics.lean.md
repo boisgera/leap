@@ -859,6 +859,8 @@ and get its arguments.
 
 ---
 
+  - `match`, as in term proofs,
+
   - `cases … with`, `cases` and `rename_i`,
 
   - `rcases` and `obtain`,
@@ -869,9 +871,46 @@ and get its arguments.
 
 ---
 
+### `match`, again [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwIYAC4BjSpQDuAS2Hl%2B8AD7wA8rgB00gHYx45FGwB88ALQm9ragoG5pAc3LDr8UGFHCLC5Ws1bce9CNTc3J0LFRnOAAzJwEBV3cA3iA%3D%3D%3D)
+
+As in a term proof, but with tactics:
+
+
+```lean4
+example {p q : Prop} (h : p ∨ q) : q ∨ p := by
+  match h with
+  | Or.inl hp => -- hp : p
+    right
+    exact hp
+  | Or.inr hq => -- hq : q
+    left
+    exact hq
+```
+
+
+---
+
+### Nested patterns [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFjvCoOREF6gFESYCUrOAUPDxfWhxbl%2BGDtgC88AEYBPbvAhgALgGNq1AO4BLJZXkAfeIAvySlAA08APIYAdFoB2MeJVSBL8njiAfPJ5wAZko%2B8KBgKkrGphYurgYR5la2DliUGO5eQRhaAOaUgbzB4GFxUamcQA%3D)
+
+
+```lean4
+example {p q r : Prop} (h : p ∧ (q ∨ r)) :
+    (p ∧ q) ∨ (p ∧ r) := by
+  match h with
+  | ⟨hp, Or.inl hq⟩ =>
+    left
+    exact ⟨hp, hq⟩
+  | ⟨hp, Or.inr hr⟩ =>
+    right
+    exact ⟨hp, hr⟩
+```
+
+
+---
+
 ### `cases … with` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfEoB3AJYAXcv3gAfeDIB2MSSjYA%2BeAFoD2qlCUDcMgObk55%2BKDCC52pao25J6PYePl0WKj2cABmdgICjs5evEA%3D%3D%3D)
 
-One case for each constructor of `Or`:
+Very similar! Just `inl` instead of `Or.inl`:
 
 
 ```lean4
@@ -903,12 +942,13 @@ example {p q : Prop} (h : p ∧ q) : q ∧ p := by
 
 ---
 
-### ⚠️ `cases` is not `match`
+### `cases … with` or `match`?
 
-The alternatives of `cases … with` look like `match` patterns,
-but they are not as general. Each one is
-  - a bare constructor name (`inl`, not `Or.inl`),
-  - followed by plain names for its arguments.
+As you like, they are very similar! Only the patterns differ a bit:
+
+  - With `cases`, a constructor name and names for its arguments: `inl hp`.
+
+  - With `match`, any pattern, even a nested one: `⟨hp, Or.inl hq⟩`.
 
 ---
 
