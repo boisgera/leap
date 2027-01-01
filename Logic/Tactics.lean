@@ -89,7 +89,11 @@ So at any point of a tactic proof, you can go back to terms with `exact`.
 ---
 
 Now, since our final goal has the structure `a ↔ b`,
-we know that there it is sufficient to have proofs of `a → b` and `b → a`,
+we know that there it is sufficient to have proofs of
+
+- `a → b` and
+- `b → a`,
+
 since we can then apply the theorem `Iff.intro` to these proofs.
 
 ---
@@ -123,6 +127,57 @@ p q r : Prop
 -/
 
 /-!
+---
+
+### Do we need the `sorry`s?
+
+In term mode, we do: `Iff.intro` needs two arguments. Without them, we don't have
+a term of the right type.
+
+In tactic mode, a proof can be left unfinished. Lean runs what you wrote, and
+then tells you what is missing.
+
+---
+
+```lean
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+-- ❌ unsolved goals
+--   case mp : p ∨ q ∧ r → (p ∨ q) ∧ (p ∨ r)
+--   case mpr : (p ∨ q) ∧ (p ∨ r) → p ∨ q ∧ r
+```
+
+`sorry` is a tactic that closes any goal, by cheating! The error becomes a mere
+warning: we can postpone this subgoal and work on the other one.
+
+---
+
+### Do we need the dots?
+
+No! The tactics work on the *first* goal; when it is closed, the next one becomes
+the first:
+
+-/
+
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  apply Iff.intro
+  sorry -- closes the first subgoal
+  sorry -- closes the second one
+
+/-!
+
+---
+
+But the dots `·` (type `\.`) are good practice. Each one *focuses* on a
+single subgoal:
+
+  - the infoview only displays this subgoal,
+
+  - the structure of the proof is visible,
+
+  - Lean complains at the right place if the subgoal is not closed
+    at the end of the block.
+
 ---
 
 ### 💡 Subgoals are assumptions
@@ -681,6 +736,132 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
     · exact .inr ⟨hq, hr⟩
 
 /-!
+---
+
+### Automation
+
+All the cases look alike: choose the proper side of the `∨`, then use the
+assumptions. Can we let Lean do that for us?
+
+We need three new tools:
+
+  - `assumption`: search the goal among the assumptions,
+
+  - `first`: try several tactics,
+
+  - `<;>`: run a tactic on all the subgoals.
+
+---
+
+### `assumption`
+
+It closes the goal if it is one of the assumptions. No need to name it!
+
+-/
+
+example {p q : Prop} (hq : q) : p ∨ q := by
+  apply Or.inr
+  assumption -- finds hq
+
+/-!
+
+But we still have to choose between `Or.inl` and `Or.inr` ourselves.
+
+---
+
+### `first`
+
+`first | tac₁ | tac₂` runs `tac₁`; if it fails, it undoes its effects and runs
+`tac₂` instead.
+
+-/
+
+example {p q : Prop} (hq : q) : p ∨ q := by
+  first
+  | apply Or.inl; assumption -- fails: no proof of p
+  | apply Or.inr; assumption -- works!
+
+/-!
+
+Lean now makes (and fixes) the wrong choices for us!
+
+---
+
+### `<;>`
+
+`tac₁ <;> tac₂` runs `tac₁`, then `tac₂` on *every* subgoal that it produces:
+
+-/
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor <;> assumption
+
+/-!
+
+---
+
+It replaces:
+
+```lean
+constructor
+· assumption
+· assumption
+```
+
+---
+
+### First implication
+
+-/
+
+example {p q r : Prop} : p ∨ (q ∧ r) → (p ∨ q) ∧ (p ∨ r) := by
+  rintro (hp | ⟨hq, hr⟩) <;> constructor <;>
+  first
+  | apply Or.inl; assumption
+  | apply Or.inr; assumption
+
+/-!
+
+`rintro` yields 2 cases, `constructor` splits each of them in 2, and `first`
+deals with the 4 resulting subgoals.
+
+---
+
+### Second implication
+
+To prove `p ∨ (q ∧ r)`, the right side needs an extra `constructor`:
+
+-/
+
+example {p q r : Prop} : (p ∨ q) ∧ (p ∨ r) → p ∨ (q ∧ r) := by
+  rintro ⟨hp | hq, hp' | hr⟩ <;>
+  first
+  | apply Or.inl; assumption
+  | apply Or.inr; constructor <;> assumption
+
+/-!
+
+---
+
+### Putting it all together
+
+<style scoped>
+section { font-size: 30px; }
+</style>
+-/
+
+example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
+  constructor
+  · rintro (hp | ⟨hq, hr⟩) <;> constructor <;>
+    first
+    | apply Or.inl; assumption
+    | apply Or.inr; assumption
+  · rintro ⟨hp | hq, hp' | hr⟩ <;>
+    first
+    | apply Or.inl; assumption
+    | apply Or.inr; constructor <;> assumption
+
+/-!
 ## Propositional Logic, Revisited
 
 Many proofs of the propositional logic slides get simpler with tactics.
@@ -732,8 +913,8 @@ example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
 
 ---
 
-If the goal is already among the assumptions, `assumption` finds it for you.
-You don't even need to know its name:
+The last two subgoals are already among the assumptions: here too, `assumption`
+can find them for us.
 
 -/
 
