@@ -31,7 +31,7 @@ section { font-size: 30px; }
 
 ## Tactic Mode: `by`
 
-Writing every proof term by hand gets painful when proofs become complex.
+Writing every proof term by hand gets difficult when proofs become complex.
 
 **Tactics** are tools that build these terms for us, step by step.
 
@@ -66,7 +66,9 @@ hq : q
 
   - After `⊢`, the **goal**: what we want to prove.
 
-Each tactic transforms this state. The proof is over when there is no goal left.
+Each tactic transforms this state.
+
+The proof is over when there is no goal left.
 
 ---
 
@@ -109,14 +111,16 @@ So at any point of a tactic proof, you can go back to terms with `exact`.
 ## `constructor`
 
 If the goal is a structure, such as `p ∧ q` or `p ↔ q`, `constructor` replaces
-it with one **subgoal** per field. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvigwS%2BJXgBaA%2FADm%2BMDGprN23Q0PGzFpoKA%3D%3D)
+it with one **subgoal** per field. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvgBaLfEBFRPChqRoMEviU1mnfrTH4p8w0FA%3D%3D)
 
 
 ```lean4
 example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
   constructor
-  · exact hp -- goal: p
-  · exact hq -- goal: q
+  · -- ⊢ p
+    exact hp
+  · -- ⊢ q
+    exact hq
 ```
 
 
@@ -146,7 +150,7 @@ hq : q
 
 ---
 
-### Equivalence [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeailuvVEzfICmEamALzwARgE8AUPHgBjfADsAzgBdcAVxnL8uKfADt8UGE3xK6ALTn4Ac3xgYPeql0GjJliks27DgZwlAA%3D%3D%3D)
+### Equivalence [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeailuvVEzfICmEamALzwARgE8AUPHgBjfADsAzgBdcAVxnL8uKfADt8ALSH4gIqJ4dNLumgwm%2BJVS6DxswM7X4t%2ByygSgA%3D%3D%3D)
 
 An equivalence is also a structure: prove one implication, then the other.
 
@@ -154,8 +158,10 @@ An equivalence is also a structure: prove one implication, then the other.
 ```lean4
 example {p q : Prop} (hpq : p → q) (hqp : q → p) : p ↔ q := by
   constructor
-  · exact hpq -- goal: p → q
-  · exact hqp -- goal: q → p
+  · -- ⊢ p → q
+    exact hpq
+  · -- ⊢ q → p
+    exact hqp
 ```
 
 
@@ -262,12 +268,12 @@ There is a proof of `p` among the assumptions, but no proof of `p ∨ q`.
 ## `apply`
 
 If the goal is `q` and you have a proof `hpq : p → q`, `apply hpq` changes the
-goal to `p`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRmXrXyBJhGnVowLzwBGAngCh48MFFh94DeAFpp8AHbAA7vADm%2BMDGpD4oMAGMALpKgCgA%3D%3D%3D)
+goal to `p`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRmXrXyBJhGnVowLzwBGAngCh48MFFh94DeAFpp8QEVE8KEPigwAYwAuk5UA%3D)
 
 
 ```lean4
 example {p q : Prop} (hp : p) (hpq : p → q) : q := by
-  apply hpq -- new goal: p
+  apply hpq -- ⊢ p
   exact hp
 ```
 
@@ -301,14 +307,14 @@ example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
 
 ---
 
-### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQXXq3yBJhGg1alruuxg2wAoeKMw4AvPABGATxHwwUWLPiVu8ALSb4AO2AB3eAHNCYGLwVKVaqOm17DJsxfhQFoMAGMALraFAA%3D)
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQXXq3yBJhGg1alruuxg2wAoeKMw4AvPABGATxHwwUWLPiVu8ALSb4gIqI0CpSrVR02vfCgLQYAMYAXE0KA)
 
 
 ```lean4
 example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
     r := by
-  apply hqr -- new goal: q
-  apply hpq -- new goal: p
+  apply hqr -- ⊢ q
+  apply hpq -- ⊢ p
   exact hp
 ```
 
@@ -377,7 +383,7 @@ to provide it!
 
 ---
 
-### Name the argument [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzuQiCm4%2BAHb4oMBkLwq6ALQ34AcwD2YGLwapDJsxatt4do4ubmh8mKJAA%3D%3D)
+### Name the argument [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzuQiCm4%2BAHb4AWlPxARUSS%2BaQxNBgMheFVSGT5q2lsZ78R2dXNlEgA%3D)
 
 You know that the middle point should be `b`. So tell it to Lean:
 
@@ -385,14 +391,16 @@ You know that the middle point should be `b`. So tell it to Lean:
 ```lean4
 example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
   apply Nat.le_trans (m := b)
-  · exact hab -- goal: a ≤ b
-  · exact hbc -- goal: b ≤ c
+  · -- ⊢ a ≤ b
+    exact hab
+  · -- ⊢ b ≤ c
+    exact hbc
 ```
 
 
 ---
 
-### Or give a proof [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCroAtPvgbgAd3gBzAPZgYHPpnHxQYDIV1tRQA)
+### Or give a proof [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCroAtPviAiojR9M4%2BKDAZCutqKA%3D%3D)
 
 With `hab : a ≤ b` as the first proof, Lean deduces that `m` is `b`.
 Only the second proof is left:
@@ -400,7 +408,7 @@ Only the second proof is left:
 
 ```lean4
 example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
-  apply Nat.le_trans hab -- new goal: b ≤ c
+  apply Nat.le_trans hab -- ⊢ b ≤ c
   exact hbc
 ```
 
@@ -423,7 +431,7 @@ But `exact` is clearer: it says that the proof is over.
 
 ---
 
-### `left` and `right` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJSbwqAURGpgLzwBGAngFDzxgosLvADyuAHQBLAHYx4AWgXwZwAO7wA5vjAxqfeKDABjAC7xKPHkehwkKdFjyESFKgzrV4zR%2B24G4ADNzJRV1LR09BgMjMwsoHiA%3D%3D)
+### `left` and `right` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJSbwqAURGpgLzwBGAngFDzxgosLvADyuAHQBLAHYx4AWgXxARUQM%2B8UGADGAF3iUePLdDhIU6LHkIkKVBnWrxml9tw1wAZvqWr1%2FLT0DKB4gA)
 
 To prove `p ∨ q`, apply one of the constructors `Or.inl` and `Or.inr`.
 The tactics `left` and `right` are shortcuts:
@@ -431,25 +439,25 @@ The tactics `left` and `right` are shortcuts:
 
 ```lean4
 example {p q : Prop} (hp : p) : p ∨ q := by
-  apply Or.inl -- new goal: p
+  apply Or.inl -- ⊢ p
   exact hp
 
 example {p q : Prop} (hp : p) : p ∨ q := by
-  left -- new goal: p
+  left -- ⊢ p
   exact hp
 ```
 
 
 ---
 
-### `exists` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88YUsz8AoiACWAZzzCAdIPR4ATgHt4AJngBaFRmAB3eAHM5YGMmVlKNWu3gyAZjFatQkWAmRpMyXIWInqdBvBYWoCJiSqxAA)
+### `exists` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88YUsz8AoiACWAZzzCAdIPR4ATgHt4AJngBaFfEBFREtIVqddvBkAzGK1ahIsBMjSZkuQsTKUa9REzYdQIsUtZA%3D)
 
 To prove `∃ n, p n`, provide a witness `w`. The new goal is `p w`:
 
 
 ```lean4
 example : ∃ n : Nat, n + 1 = 3 := by
-  apply Exists.intro 2 -- new goal: 2 + 1 = 3
+  apply Exists.intro 2 -- ⊢ 2 + 1 = 3
   rfl
 ```
 
@@ -476,7 +484,7 @@ But they may be harder to prove than the goal ... or even impossible!
 
 ```lean4
 example {p q : Prop} (hq : q) : p ∨ q := by
-  left  -- new goal: p
+  left  -- ⊢ p
   sorry -- 😱 stuck!
 ```
 
@@ -498,12 +506,12 @@ When you are stuck, go back and try something else: here, `right`.
 ## `refine`
 
 `refine` is like `exact`, but the term may have holes `?_`.
-Each hole becomes a new goal. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48XMABmASwB2CQBfklADTwA%2FAH1Al%2BTwAtNviyA7vADm%2BMDCbD4oMAGMALvAaCgA%3D%3D%3D)
+Each hole becomes a new goal. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48XMABmASwB2CQBfklADTwA%2FAH1Al%2BTwAtNviAiojTD4oMAGMALvAaCgA%3D%3D)
 
 
 ```lean4
 example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
-  refine ⟨hp, ?_⟩ -- new goal: q
+  refine ⟨hp, ?_⟩ -- ⊢ q
   exact hq
 ```
 
@@ -523,7 +531,7 @@ example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
 
 ---
 
-### Skip the easy parts [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNWpYvyBJhJg9gCh4w%2BCkDkRGngTOAXngAjAJ5DMwAGYBLAHYJAF%2BTUANPCZGA%2FAH1Al%2BTwAtDfg6A7vADmhMDFwYVYKLEXGHCqgYADGAC6BAkA%3D%3D)
+### Skip the easy parts [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNWpYvyBJhJg9gCh4w%2BCkDkRGngTOAXngAjAJ5DMwAGYBLAHYJAF%2BTUANPCZGA%2FAH1Al%2BTwAtDfiAiokwqwUWIuMcVoMAGMALp4CQA%3D%3D%3D)
 
 Use it to give what you already know, and only keep the interesting subgoals:
 
@@ -531,7 +539,7 @@ Use it to give what you already know, and only keep the interesting subgoals:
 ```lean4
 example {p q r : Prop} (hp : p) (hq : q) (hqr : q → r) :
     p ∧ q ∧ r := by
-  refine ⟨hp, hq, ?_⟩ -- new goal: r
+  refine ⟨hp, hq, ?_⟩ -- ⊢ r
   apply hqr
   exact hq
 ```
@@ -540,12 +548,12 @@ example {p q r : Prop} (hp : p) (hq : q) (hqr : q → r) :
 ## `intro`
 
 If the goal is an implication `p → q`, `intro hp` adds `hp : p` to the
-assumptions; the new goal is `q`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhGfIBREamAvPAEYCeAUPPAJYB2ALgXgALFAFpRwlFigAaeD2AB3eAHN8YGNJpoO8OADM%2Bu0GADGfSWyA%3D)
+assumptions; the new goal is `q`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhGfIBREamAvPAEYCeAUPPAJYB2ALgXgALFAFpRwlFhSAioiq1UHeHABmfJaDABjPpLZA%3D)
 
 
 ```lean4
 example {p q : Prop} : p → p ∨ q := by
-  intro hp -- hp : p, new goal: p ∨ q
+  intro hp -- hp : p ⊢ p ∨ q
   left
   exact hp
 ```
@@ -569,13 +577,13 @@ example {p q : Prop} : p → p ∨ q :=
 
 ---
 
-### Several assumptions at once [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKg5ERryBJhJgJQOUqPqMYvYC88AIwCeAKHjwAlgDsALkXgALDAH1CAM2VRlYKQBNl6BSgWox8MFFhDFK9Zu16D8ALTP4U4AHd4Ac0JgYXBo0MwBjQikAZzkAV1CZQgwzAHb4UDB4xSgUtPBMkxEgA%3D%3D%3D)
+### Several assumptions at once [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKg5ERryBJhJgJQOUqPqMYvYC88AIwCeAKHjwAlgDsALkXgALDAH1CAM2VRlYKQBNl6BSgWox8MFFhDFK9Zu16D8ALTP4gIqJ4NNGYDGhKQBnOQBXXxlCDDMAdvhQMHDFKBi48ESTESA%3D)
 
 
 ```lean4
 example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
   intro hr_of_p_and_q hp hq
-  apply hr_of_p_and_q -- new goal: p ∧ q
+  apply hr_of_p_and_q -- ⊢ p ∧ q
   constructor
   · exact hp
   · exact hq
@@ -584,7 +592,7 @@ example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
 
 ---
 
-### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyAARPAHYA08K7RaHAJSYAUPHH02XHkP50p3dO2EYAvPABGATzHwAluzyV4DXvAC05jsADu8AOYUwMLEt1gosLSYkWr7WwcnFxl2d08Yb1MRIA%3D%3D%3D)
+### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyAARPAHYA08K7RaHAJSYAUPHH02XHkP50p3dO2EYAvPABGATzHwAluzyV4DXvAC05%2BICKiAe11gosLSYkWrt3g6cwXpkUA%3D%3D)
 
 A proof of `∀ x, p x` is also a function! So `intro` introduces the variable,
 just as it does for the assumptions:
@@ -593,8 +601,8 @@ just as it does for the assumptions:
 ```lean4
 example {p q : Nat → Prop} (h : ∀ n, p n → q n) :
     (∀ n, p n) → (∀ n, q n) := by
-  intro hp n -- new goal: q n
-  apply h    -- new goal: p n
+  intro hp n -- ⊢ q n
+  apply h    -- ⊢ p n
   apply hp
 ```
 
@@ -603,7 +611,7 @@ And `apply` uses a `∀`: Lean finds the right value of `n`.
 
 ---
 
-### Prove a negation: `intro` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeQHb4AuA%2BtfADWpMsvFBgC88AEYBPAFDx4ASxbsC8SvI0BaTfBbAA7vADm%2BMDCwAxMwGdgc%2BGCiwpatl3TbdB46fNp7js5qVBrwnnqGJmY09qBgAMbswTJAA%3D)
+### Prove a negation: `intro` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeQHb4AuA%2BtfADWpMsvFBgC88AEYBPAFDx4ASxbsC8SvI0BaTfEBFRPABiYGAGdgc%2BGCiwpatl3Ta9aC1ZtqqG%2BE%2F1QLoMABjdg8ZIA%3D%3D%3D)
 
 `¬p` is defined as `p → False`: to prove it, assume `p` with `intro`,
 then prove `False`.
@@ -611,9 +619,9 @@ then prove `False`.
 
 ```lean4
 example {p q : Prop} (hpq : p → q) (hnot_q : ¬q) : ¬p := by
-  intro hp     -- new goal: False
-  apply hnot_q -- new goal: q
-  apply hpq    -- new goal: p
+  intro hp     -- ⊢ False
+  apply hnot_q -- ⊢ q
+  apply hpq    -- ⊢ p
   exact hp
 ```
 
@@ -891,7 +899,7 @@ example {p : Prop} (hf : False) : p := by
 
 ---
 
-### `exfalso` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnkB2%2BALgPpXwA1tmamAvPABGATwBQ8eKABmYGAGd8k5fAC0q%2BA2AB3eAHN8crADE584BPhgosEfEYt2ajVt0Gj8KJdBgAxs3svIA%3D%3D%3D)
+### `exfalso` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnkB2%2BALgPpXwA1tmamAvPABGATwBQ8eKABmYGAGd8k5fAC0q%2BICKieADE584BPhgosEfEYt2ajdqhHQYAMbML9oA%3D%3D%3D)
 
 From falsehood, anything follows: whatever the goal is, `exfalso` replaces it
 with `False`.
@@ -899,8 +907,8 @@ with `False`.
 
 ```lean4
 example {p q : Prop} (hp : p) (hnot_p : ¬p) : q := by
-  exfalso      -- new goal: False
-  apply hnot_p -- new goal: p
+  exfalso      -- ⊢ False
+  apply hnot_p -- ⊢ p
   exact hp
 ```
 
@@ -1306,12 +1314,12 @@ example {p : Prop} : False → p := by
 
 ---
 
-### *Ex falso quodlibet* [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMSxARgJ4BQ88GA9gE7O1A%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMSxARgJ4BQ88AlgHYAuATgPbwAWAZnfFC90GLgFox8JsADu8AOYd0yNJmADQYAMYse%2FIA%3D%3D%3D)
+### *Ex falso quodlibet* [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMSxARgJ4BQ88GA9gE7O1A%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAxMMDODBJhPADPALzwCMSxARgJ4BQ88AlgHYAuATgPbwAWAZnfFC90GLgFox8QEVEqEcAGgwAYxY9%2BQA%3D%3D%3D)
 
 ```lean4
 example : False → 0 = 1 := by
   intro hf
-  exfalso -- new goal: False
+  exfalso -- ⊢ False
   exact hf
 ```
 
@@ -2316,12 +2324,12 @@ example {α : Type} (s t : Set α) :
 
 ---
 
-### Equality of sets: `ext` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVt3Qo1oA%3D) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVrht4rOAFpHcAHakA7nADmEJOmEHQAgiXTgDeEAUwjhg010beghXGhgoAFd6GGgbAHa4KGBXFIg4QAvyVBoAGjhUGEBL8httNiQM0pqq8vrtXPzCqGKymHaaTp0mlrLK6rrGIA%3D%3D%3D)
+### Equality of sets: `ext` [🧩](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVt3Qo1oA%3D) [🔓](https://live.lean-lang.org/#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0ARFJHAZQFMYcAhJAZ2AGMAoR0gDyXHVLgG9BG4DgAuOABUAnmFIBfOAAoaceMLLw%2BASiGM42uAsCURIrgBeQwYWCTWMVrht4rOAFpHcQEVEcB4AgiXXAPxAKYQecN7wZjb0EAB2NDBQAK70MNA2AO1wUMCRsRBwgBfkqDQANHCoMICX5DbabEiJeaXFBRXaaRlZUDn5MA00TTrVtflFJeWMQA%3D%3D%3D)
 
 ```lean4
 example {α : Type} (s t : Set α) :
     s ∩ t = t ∩ s := by
-  ext x -- new goal: x ∈ s ∩ t ↔ x ∈ t ∩ s
+  ext x -- ⊢ x ∈ s ∩ t ↔ x ∈ t ∩ s
   constructor
   · rintro ⟨hs, ht⟩
     exact ⟨ht, hs⟩
