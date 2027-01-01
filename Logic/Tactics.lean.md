@@ -70,8 +70,14 @@ example {p q r : Prop} : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := by
 
 ---
 
-Yes, this is not very useful here... Note how `exact` is somehow the "inverse"
-of the `by` keyword, much like `return` is the inverse of `do`.
+Not very useful here: we already had the full term! But it shows that `by` and
+`exact` are inverses of each other:
+
+  - `by` lets you use tactics where a term is expected,
+
+  - `exact` lets you use a term where a tactic is expected.
+
+So at any point of a tactic proof, you can go back to terms with `exact`.
 
 ---
 
@@ -107,6 +113,25 @@ and the second one to:
 p q r : Prop
 ⊢ (p ∨ q) ∧ (p ∨ r) → p ∨ q ∧ r
 ```
+
+---
+
+### 💡 Subgoals are assumptions
+
+When you `apply` a theorem, its *conclusion* has to match the goal. What is
+left to prove, the **subgoals**, are the *assumptions* of the theorem:
+
+
+```lean4
+#check Iff.intro
+-- Iff.intro {a b : Prop}
+--   (mp : a → b)  -- subgoal 1
+--   (mpr : b → a) -- subgoal 2
+--   : a ↔ b       -- goal
+```
+
+
+No assumption, no subgoal: the proof is over!
 
 ---
 
