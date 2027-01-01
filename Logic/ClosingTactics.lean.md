@@ -43,7 +43,8 @@ Here are four more, which do some work for you: `rfl`, `decide`, `trivial` and
 
 ## `rfl`
 
-`rfl` proves that `a = b` when both sides *compute* to the same value: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAmeBqV8C88AsSuARgJ4BQ88ATgGYxlmiSwIDeUS8AClQPZQBfTh0AphPA6Ji5SrXpA%3D)
+`rfl` proves that `a = b` when both sides are **definitionally equal**.
+(Roughly: when they reduce to the same value.) [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAueAmeBqV8C88AsSuARgJ4BQ88ATgGYxlmiSwIDeUS8AClQPZQBfTh0AphPA6Ji5SrXpA%3D)
 
 ```lean4
 example : 2 + 2 = 4 := by
@@ -71,8 +72,7 @@ example : 2 + 2 = 4 := by rfl
 example : 2 + 2 = 4 := rfl
 ```
 
-Remember (see the *Equality and Reductions* slides): "compute to the same value"
-means **definitionally equal**.
+(See the *Equality and Reductions* slides for more on definitional equality.)
 
 ---
 
@@ -311,7 +311,7 @@ it deal with the details.
 
 | Tactic          | Closes the goal when                       |
 |-----------------|--------------------------------------------|
-| `rfl`           | both sides compute to the same value       |
+| `rfl`           | both sides are definitionally equal        |
 | `decide`        | an algorithm finds that it is true         |
 | `trivial`       | one simple tactic is enough                |
 | `grind`         | it finds a contradiction (many steps)      |
