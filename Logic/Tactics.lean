@@ -17,11 +17,11 @@ section { font-size: 30px; }
 
 1. [Tactic Mode: `by`](#tactic-mode-by)
 2. [`exact`](#exact)
-3. [`constructor`](#constructor)
-4. [`assumption`](#assumption)
+3. [`assumption`](#assumption)
+4. [`intro`](#intro)
 5. [`apply`](#apply)
-6. [`refine`](#refine)
-7. [`intro`](#intro)
+6. [Constructors](#constructors): `constructor`, `left`, `right`, `exists`
+7. [`refine`](#refine)
 8. [Case Analysis](#case-analysis)
 9. [`rintro`](#rintro)
 10. [Automation](#automation)
@@ -108,164 +108,15 @@ example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
 
 So at any point of a tactic proof, you can go back to terms with `exact`.
 
-## `constructor`
-
-<style scoped>
-section { font-size: 34px; }
-</style>
-
-If the goal is a type with a **single constructor**, such as `p ∧ q` or `p ↔ q`,
-`constructor` applies it: each argument becomes a **subgoal**. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvgBaLfEBFRPChqRoMEviU1mnfrTH4p8w0FA%3D%3D)
-
--/
-
-example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
-  constructor
-  · -- ⊢ p
-    exact hp
-  · -- ⊢ q
-    exact hq
-
-/-!
-
-[↩ Contents](#contents)
-
----
-
-After `constructor`, there are two goals:
-
-```lean4
-case left
-p q : Prop
-hp : p
-hq : q
-⊢ p
-```
-
----
-
-```lean4
-case right
-p q : Prop
-hp : p
-hq : q
-⊢ q
-```
-
----
-
-### Equivalence [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeailuvVEzfICmEamALzwARgE8AUPHgBjfADsAzgBdcAVxnL8uKfADt8ALSH4gIqJ4dNLumgwm%2BJVS6DxswM7X4t%2ByygSgA%3D%3D%3D)
-
-`Iff` also has a single constructor: prove one implication, then the other.
-
--/
-
-example {p q : Prop} (hpq : p → q) (hqp : q → p) : p ↔ q := by
-  constructor
-  · -- ⊢ p → q
-    exact hpq
-  · -- ⊢ q → p
-    exact hqp
-
-/-!
-
----
-
-### Why a *single* constructor?
-
-Because there is no choice to make: there is only one way to build a proof.
-
-  - Structures, such as `And` and `Iff`, always have a single constructor.
-    They are the most common case.
-
-  - But they are not the only one: `True` and `∃` are not structures, and they
-    also have a single constructor.
-
-  - `p ∨ q` has two: you have to choose! (See `left` and `right`, later.)
-
----
-
-### Do we need the dots?
-
-No! Tactics work on the *first* goal; when it is closed, the next one becomes
-the first: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4oMEviU1GrQ0FA%3D%3D)
-
--/
-
-example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
-  constructor
-  exact hp
-  exact hq
-
-/-!
-
----
-
-But the dots `·` (type `\.`) are good practice. Each one *focuses* on a
-single subgoal:
-
-  - the infoview only displays this subgoal,
-
-  - the structure of the proof is visible,
-
-  - Lean complains at the right place if the subgoal is not closed
-    at the end of the block.
-
----
-
-### Do we need to deal with every subgoal?
-
-Yes, but not immediately! If you forget some of them, Lean tells you what is
-missing:
-
-```lean
-example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
-  constructor
-  · exact hp
--- ❌ unsolved goals: case right ⊢ q
-```
-
-Add `· sorry` to postpone the second subgoal: the error becomes a mere warning.
-
----
-
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNVa4YPYBQ8%2F8FIHIiCuhFccAXngAjAJ594AZ0IYMCoA%3D)
-
-Prove with `constructor` and `exact`:
-
-```lean
-example {p q r : Prop} (hp : p) (hq : q) (hr : r) :
-    p ∧ (q ∧ r) := by
-  sorry
-```
-
----
-
-### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNVa4YPYBQ8%2F8FIHIiCuhFccAXngAjAJ594AY0IA7AM4AXDAFclmwhkUB2%2BKDD741E8rVbd%2Bw4v6nzlps%2Fivw7o0A)
-
--/
-
-example {p q r : Prop} (hp : p) (hq : q) (hr : r) :
-    p ∧ (q ∧ r) := by
-  constructor
-  · exact hp
-  · constructor
-    · exact hq
-    · exact hr
-
-/-!
-
 ## `assumption`
 
 If the goal is one of the assumptions, `assumption` finds it for you.
-No need to name it! [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvhgpU%2BdBkBLSfAC0J%2BADMDEgCZT4lNZu279RiafNXb9hoKA%3D%3D)
+No need to name it! [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3WYC88ARgJ4BQ88MAGchAV2gAXAJb4AdvAC0C%2BADMpsgCZD4lXkA%3D%3D)
 
 -/
 
-example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
-  constructor
-  · assumption -- finds hp
-  · assumption -- finds hq
+example {p q : Prop} (hp : p) (hq : q) : p := by
+  assumption -- finds hp
 
 /-!
 
@@ -282,6 +133,99 @@ example {p q : Prop} (hp : p) : p ∨ q := by
 ```
 
 There is a proof of `p` among the assumptions, but no proof of `p ∨ q`.
+
+## `intro`
+
+If the goal is an implication `p → q`, `intro hp` adds `hp : p` to the
+assumptions; the new goal is `q`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmExaAvPAEYCeAUPPAJYB2ALrvABYoC0fHinQpARUTFG8UGADG7IfSA%3D%3D%3D)
+
+-/
+
+example {p : Prop} : p → p := by
+  intro hp -- hp : p ⊢ p
+  exact hp
+
+/-!
+
+[↩ Contents](#contents)
+
+---
+
+### Why does it work?
+
+A proof of `p → q` is a function: given any proof of `p`, it produces a proof of
+`q`. So `intro hp` is the tactic version of `fun hp => …`:
+
+-/
+
+example {p : Prop} : p → p :=
+  fun hp => hp
+
+/-!
+
+---
+
+### Several assumptions at once [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhGvJShgLzwBGAngFDzwCWAdgC4HwAFikHoAtGPiAiojLt4oMAGNeQqKyA)
+
+-/
+
+example {p q : Prop} : p → q → p := by
+  intro hp hq -- ⊢ p
+  exact hp
+
+/-!
+
+---
+
+### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8ByYAu9BJhPAAoBOA9lAL7wAUAFmvIABE8AdgDTwosCUDz7nGi3gBqeAEZeqALzwARgE8AUPHgBLFtjKt4AWl3xARUSDqwsZJXxQYAMa56p0RO5KgA%3D%3D)
+
+A proof of `∀ n, p n` is also a function! So `intro` introduces the variable:
+
+-/
+
+example {p : Nat → Prop} (h : ∀ n, p n) : ∀ n, p (n + 1) := by
+  intro n -- ⊢ p (n + 1)
+  exact h (n + 1)
+
+/-!
+
+---
+
+### Negation [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeQHb4AuA%2BtfADWpMsvFBgC88AEYBPAFDx4ASxbsC8SvAC0G%2BICKieADEwMAM7A58UGADG7NWy7oKVNVAYygA%3D)
+
+`¬p` is defined as `p → False`: to prove it, assume `p` with `intro`,
+then prove `False`.
+
+-/
+
+example {p q : Prop} (hpq : p → q) (hnot_q : ¬q) : ¬p := by
+  intro hp -- ⊢ False
+  exact hnot_q (hpq hp)
+
+/-!
+
+---
+
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhPABQVoCU8l6GAvPAEYCeAUPPAM75cuHkA%3D%3D%3D)
+
+Prove with `intro` and `exact`:
+
+```lean
+example {p q : Prop} : p → (p → q) → q := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhPABQVoCU8l6GAvPAEYCeAUPPAJYA7AC4F4ACxST0AWhnxARURpe8UGADGwiVHSTuQA%3D%3D)
+
+-/
+
+example {p q : Prop} : p → (p → q) → q := by
+  intro hp hpq -- ⊢ q
+  exact hpq hp
+
+/-!
 
 ## `apply`
 
@@ -313,26 +257,84 @@ the assumptions.
 
 ---
 
-### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQXXq3yBJhGg1alruuxg2wAoeKMw4AvPABGATxHwAzoQwZ5QA%3D%3D)
+### 🧩 Transitivity [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKgSYRoCU8tF6tGDTNmD2AvPAEYBPAFDx4AZ0IYMIoA%3D%3D)
 
-Prove with `apply` and `exact`:
+Prove with `intro`, `apply` and `exact`:
 
 ```lean
-example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
-    r := by
+example {p q r : Prop} : (p → q) → (q → r) → (p → r) := by
   sorry
 ```
 
 ---
 
-### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQXXq3yBJhGg1alruuxg2wAoeKMw4AvPABGATxHwwUWLPiVu8ALSb4gIqI0CpSrVR02vfCgLQYAMYAXE0KA)
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKgSYRoCU8tF6tGDTNmD2AvPAEYBPAFDx4ASwB2AFyLwAFlHTzUWRfAC0G%2BICKiTKPhgosQQtViLFrbrQGjJhUsuXreqAdBgAxtMfCgA%3D)
 
 -/
 
-example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
-    r := by
-  apply hqr -- ⊢ q
-  apply hpq -- ⊢ p
+example {p q r : Prop} : (p → q) → (q → r) → (p → r) := by
+  intro hpq hqr hp -- ⊢ r
+  apply hqr        -- ⊢ q
+  apply hpq        -- ⊢ p
+  exact hp
+
+/-!
+
+---
+
+### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyAARPAHYA08K7RaHAJSYAUPHH02XHkP50p3dO2EYAvPABGATzHwAluzyV4DXvAC05%2BICKiAe11gosLSYkWrt3g6cwXpkUA%3D%3D)
+
+`apply` also uses a `∀`. Lean finds the right value of the variable:
+
+-/
+
+example {p q : Nat → Prop} (h : ∀ n, p n → q n) :
+    (∀ n, p n) → (∀ n, q n) := by
+  intro hp n -- ⊢ q n
+  apply h    -- ⊢ p n
+  apply hp
+
+/-!
+
+---
+
+### Negation [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeQHb4AuA%2BtfADWpMsvFBgC88AEYBPAFDx4ASxbsC8SvI0BaTfEBFRPABiYGAGdgc%2BGCiwpatl3Ta9aC1ZtqqG%2BE%2F1QLoMABjdg8ZIA%3D%3D%3D)
+
+`hnot_q : ¬q` is a proof of `q → False`. So if the goal is `False`,
+`apply hnot_q` changes it to `q`:
+
+-/
+
+example {p q : Prop} (hpq : p → q) (hnot_q : ¬q) : ¬p := by
+  intro hp     -- ⊢ False
+  apply hnot_q -- ⊢ q
+  apply hpq    -- ⊢ p
+  exact hp
+
+/-!
+
+---
+
+### 🧩 Double negation introduction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLzwBGAngFDzwDOOWWLQA)
+
+Prove with `intro`, `apply` and `exact`:
+
+```lean
+example {p : Prop} : p → ¬¬p := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLzwBGAngFDzwCWAdgC67wAWKfpxzcA%2BlFbwwUWIwEjxktqDABjbgMlA%3D)
+
+`¬¬p` is `¬p → False`, so we can also introduce `hnot_p`:
+
+-/
+
+example {p : Prop} : p → ¬¬p := by
+  intro hp hnot_p
+  apply hnot_p
   exact hp
 
 /-!
@@ -341,12 +343,8 @@ example {p q r : Prop} (hp : p) (hpq : p → q) (hqr : q → r) :
 
 ### Apply a theorem
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
-`apply` also works with theorems. Their *conclusion* has to match the goal; what
-is left to prove, the **subgoals**, are their *assumptions*:
+Theorems work too: if the *conclusion* matches the goal, the *assumptions*
+become the **subgoals**:
 
 -/
 
@@ -362,16 +360,86 @@ No assumption, no subgoal: the proof is over!
 
 ---
 
-So, for a conjunction, `apply And.intro` does the same thing as `constructor`: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48MFFj94AQQB2AEwB0ASxkAXAsPgB2%2BKDABjVfEqadew8dSCgA%3D)
+### Several subgoals [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48MFFj94AQQB2AEwB0ASxkAXAsPgB2%2BAFpd8QEVE8KJpGgwAY1XxKmnfqNoz8C9dupBQA%3D%3D)
+
+`And.intro` has two assumptions, so there are two subgoals:
 
 -/
 
 example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
   apply And.intro
-  · exact hp
-  · exact hq
+  · -- ⊢ p
+    exact hp
+  · -- ⊢ q
+    exact hq
 
 /-!
+
+---
+
+After `apply And.intro`, there are two goals:
+
+```lean4
+case left
+p q : Prop
+hp : p
+hq : q
+⊢ p
+```
+
+---
+
+```lean4
+case right
+p q : Prop
+hp : p
+hq : q
+⊢ q
+```
+
+---
+
+### Do we need the dots?
+
+No! Tactics work on the *first* goal; when it is closed, the next one becomes
+the first: [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48MFFj94AQQB2AEwB0ASxkAXAsPigwAY1XxKm7XoOpBQA%3D%3D)
+
+-/
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  apply And.intro
+  exact hp
+  exact hq
+
+/-!
+
+---
+
+But the dots `·` (type `\.`) are good practice. Each one *focuses* on a
+single subgoal:
+
+  - the infoview only displays this subgoal,
+
+  - the structure of the proof is visible,
+
+  - Lean complains at the right place if the subgoal is not closed
+    at the end of the block.
+
+---
+
+### Do we need to deal with every subgoal?
+
+Yes, but not immediately! If you forget some of them, Lean tells you what is
+missing:
+
+```lean
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  apply And.intro
+  · exact hp
+-- ❌ unsolved goals: case right ⊢ q
+```
+
+Add `· sorry` to postpone the second subgoal: the error becomes a mere warning.
 
 ---
 
@@ -451,16 +519,123 @@ example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
 So everything that you can do with `exact`, you can do with `apply`.
 But `exact` is clearer: it says that the proof is over.
 
+## Constructors
+
+To prove `p ∧ q`, `p ∨ q`, `∃ n, p n`, etc., apply one of the constructors
+of the type: `And.intro`, `Or.inl`, `Exists.intro`, etc.
+
+This is so common that some tactics do it without having to name the constructor:
+
+  - `constructor`, `left`, `right` and `exists`.
+
+[↩ Contents](#contents)
+
+---
+
+### `constructor` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRnnpap3XyDkRGpgLzwBGAngCh48AMb4AdgGcALrgCuomflzD4AdvigwS%2BJTWbtuhoKA%3D)
+
+If the goal is a type with a **single constructor**, `constructor` applies it.
+Here, it does the same thing as `apply And.intro`:
+
+-/
+
+example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
+  constructor
+  · exact hp
+  · exact hq
+
+/-!
+
+---
+
+### Equivalence [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeailuvVEzfICmEamALzwARgE8AUPHgBjfADsAzgBdcAVxnL8uKfADt8ALSH4gIqJ4dNLumgwm%2BJVS6DxswM7X4t%2ByygSgA%3D%3D%3D)
+
+`Iff` also has a single constructor: prove one implication, then the other.
+
+-/
+
+example {p q : Prop} (hpq : p → q) (hqp : q → p) : p ↔ q := by
+  constructor
+  · -- ⊢ p → q
+    exact hpq
+  · -- ⊢ q → p
+    exact hqp
+
+/-!
+
+---
+
+### Why a *single* constructor?
+
+Because there is no choice to make: there is only one way to build a proof.
+
+  - Structures, such as `And` and `Iff`, always have a single constructor.
+    They are the most common case.
+
+  - But they are not the only one: `True` and `∃` are not structures, and they
+    also have a single constructor.
+
+  - `p ∨ q` has two: you have to choose!
+
+---
+
+### 🧩 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNVa4YPYBQ8%2F8FIHIiCuhFccAXngAjAJ594AZ0IYMCoA%3D)
+
+Prove with `constructor` and `exact`:
+
+```lean
+example {p q r : Prop} (hp : p) (hq : q) (hr : r) :
+    p ∧ (q ∧ r) := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL7wAUAFirlAJQWXq6oNVa4YPYBQ8%2F8FIHIiCuhFccAXngAjAJ594AY0IA7AM4AXDAFclmwhkUB2%2BKDD741E8rVbd%2Bw4v6nzlps%2Fivw7o0A)
+
+-/
+
+example {p q r : Prop} (hp : p) (hq : q) (hr : r) :
+    p ∧ (q ∧ r) := by
+  constructor
+  · exact hp
+  · constructor
+    · exact hq
+    · exact hr
+
+/-!
+
+---
+
+### 🧩 All together [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKg5ERryBJhJgJQOUqPqMYvYC88AIwCeAKHjwAzoQwZRQA%3D%3D%3D)
+
+Prove with `intro`, `apply`, `constructor` and `exact`:
+
+```lean
+example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
+  sorry
+```
+
+---
+
+### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKg5ERryBJhJgJQOUqPqMYvYC88AIwCeAKHjwAlgDsALkXgALDAH1CAM2VRlYKQBNl6BSgWox8MFFhDFK9Zu16D8ALTP4gIqJ4NNGYDGhKQBnOQBXXxlCDDMAdvhQMHDFKBi48ESTESA%3D)
+
+-/
+
+example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
+  intro hr_of_p_and_q hp hq
+  apply hr_of_p_and_q -- ⊢ p ∧ q
+  constructor
+  · exact hp
+  · exact hq
+
+/-!
+
 ---
 
 ### `left` and `right` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJSbwqAURGpgLzwBGAngFDzxgosLvADyuAHQBLAHYx4AWgXxARUQM%2B8UGADGAF3iUePLdDhIU6LHkIkKVBnWrxml9tw1wAZvqWr1%2FLT0DKB4gA)
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
-To prove `p ∨ q`, apply one of the constructors `Or.inl` and `Or.inr`.
-The tactics `left` and `right` are shortcuts:
+Shortcuts for `apply Or.inl` and `apply Or.inr`:
 
 -/
 
@@ -471,32 +646,6 @@ example {p q : Prop} (hp : p) : p ∨ q := by
 example {p q : Prop} (hp : p) : p ∨ q := by
   left -- ⊢ p
   exact hp
-
-/-!
-
----
-
-### `exists` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88YUsz8AoiACWAZzzCAdIPR4ATgHt4AJngBaFfEBFREtIVqddvBkAzGK1ahIsBMjSZkuQsTKUa9REzYdQIsUtZA%3D)
-
-To prove `∃ n, p n`, provide a witness `w`. The new goal is `p w`:
-
--/
-
-example : ∃ n : Nat, n + 1 = 3 := by
-  apply Exists.intro 2 -- ⊢ 2 + 1 = 3
-  rfl
-
-/-!
-
----
-
-`exists` is a shortcut that also tries to prove the new goal. If it is simple
-enough, you are done!
-
--/
-
-example : ∃ n : Nat, n + 1 = 3 := by
-  exists 2
 
 /-!
 
@@ -529,6 +678,32 @@ hq : q
 
 When you are stuck, go back and try something else: here, `right`.
 
+---
+
+### `exists` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEAuehgIngOyfAcmALgDQbwDU8AjPALzwDMSNARgJ4BQ88YUsz8AoiACWAZzzCAdIPR4ATgHt4AJngBaFfEBFREtIVqddvBkAzGK1ahIsBMjSZkuQsTKUa9REzYdQIsUtZA%3D)
+
+To prove `∃ n, p n`, provide a witness `w`. The new goal is `p w`:
+
+-/
+
+example : ∃ n : Nat, n + 1 = 3 := by
+  apply Exists.intro 2 -- ⊢ 2 + 1 = 3
+  rfl
+
+/-!
+
+---
+
+`exists` is a shortcut that also tries to prove the new goal. If it is simple
+enough, you are done!
+
+-/
+
+example : ∃ n : Nat, n + 1 = 3 := by
+  exists 2
+
+/-!
+
 ## `refine`
 
 `refine` is like `exact`, but the term may have holes `?_`.
@@ -554,6 +729,7 @@ example {p q : Prop} (hp : p) (hq : q) : p ∧ q := by
 | `constructor` | `refine ⟨?_, ?_⟩`    |
 | `apply hpq`   | `refine hpq ?_`      |
 | `left`        | `refine Or.inl ?_`   |
+| `exists 2`    | `refine ⟨2, ?_⟩`     |
 
 ---
 
@@ -568,126 +744,6 @@ example {p q r : Prop} (hp : p) (hq : q) (hqr : q → r) :
   refine ⟨hp, hq, ?_⟩ -- ⊢ r
   apply hqr
   exact hq
-
-/-!
-
-## `intro`
-
-If the goal is an implication `p → q`, `intro hp` adds `hp : p` to the
-assumptions; the new goal is `q`. [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL6bwqBJhGfIBREamAvPAEYCeAUPPAJYB2ALgXgALFAFpRwlFhSAioiq1UHeHABmfJaDABjPpLZA%3D)
-
--/
-
-example {p q : Prop} : p → p ∨ q := by
-  intro hp -- hp : p ⊢ p ∨ q
-  left
-  exact hp
-
-/-!
-
-[↩ Contents](#contents)
-
----
-
-### Why does it work?
-
-A proof of `p → q` is a function: given any proof of `p`, it produces a proof of
-`q`. So `intro hp` is the tactic version of `fun hp => …`:
-
--/
-
-example {p q : Prop} : p → p ∨ q :=
-  fun hp => Or.inl hp
-
-/-!
-
----
-
-### Several assumptions at once [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL47wAUKg5ERryBJhJgJQOUqPqMYvYC88AIwCeAKHjwAlgDsALkXgALDAH1CAM2VRlYKQBNl6BSgWox8MFFhDFK9Zu16D8ALTP4gIqJ4NNGYDGhKQBnOQBXXxlCDDMAdvhQMHDFKBi48ESTESA%3D)
-
--/
-
-example {p q r : Prop} : (p ∧ q → r) → (p → q → r) := by
-  intro hr_of_p_and_q hp hq
-  apply hr_of_p_and_q -- ⊢ p ∧ q
-  constructor
-  · exact hp
-  · exact hq
-
-/-!
-
----
-
-### Universal quantifier `∀` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8ByYAu8gSYTwAKATgPZQC%2B8AFABabyAARPAHYA08K7RaHAJSYAUPHH02XHkP50p3dO2EYAvPABGATzHwAluzyV4DXvAC05%2BICKiAe11gosLSYkWrt3g6cwXpkUA%3D%3D)
-
-<style scoped>
-section { font-size: 36px; }
-</style>
-
-A proof of `∀ x, p x` is also a function! So `intro` introduces the variable,
-just as it does for the assumptions:
-
--/
-
-example {p q : Nat → Prop} (h : ∀ n, p n → q n) :
-    (∀ n, p n) → (∀ n, q n) := by
-  intro hp n -- ⊢ q n
-  apply h    -- ⊢ p n
-  apply hp
-
-/-!
-
-And `apply` uses a `∀`: Lean finds the right value of `n`.
-
----
-
-### Prove a negation: `intro` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFlOlioEmEaAlGeQHb4AuA%2BtfADWpMsvFBgC88AEYBPAFDx4ASxbsC8SvI0BaTfEBFRPABiYGAGdgc%2BGCiwpatl3Ta9aC1ZtqqG%2BE%2F1QLoMABjdg8ZIA%3D%3D%3D)
-
-`¬p` is defined as `p → False`: to prove it, assume `p` with `intro`,
-then prove `False`.
-
--/
-
-example {p q : Prop} (hpq : p → q) (hnot_q : ¬q) : ¬p := by
-  intro hp     -- ⊢ False
-  apply hnot_q -- ⊢ q
-  apply hpq    -- ⊢ p
-  exact hp
-
-/-!
-
----
-
-### Use a negation: `apply`
-
-As we have just seen, if the goal is `False` and `hnot_q : ¬q`, then
-`apply hnot_q` changes the goal to `q`.
-
-Indeed, `hnot_q` is a proof of `q → False`!
-
----
-
-### 🧩 Double negation introduction [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLzwBGAngFDzwDOOWWLQA)
-
-Prove with `intro`, `apply` and `exact`:
-
-```lean
-example {p : Prop} : p → ¬¬p := by
-  sorry
-```
-
----
-
-### 🔓 [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8Bc8AKAnA9lAvmvCoEmE8ANeSqgLzwBGAngFDzwCWAdgC67wAWKfpxzcA%2BlFbwwUWIwEjxktqDABjbgMlA%3D)
-
-`¬¬p` is `¬p → False`, so we can also introduce `hnot_p`:
-
--/
-
-example {p : Prop} : p → ¬¬p := by
-  intro hp hnot_p
-  apply hnot_p
-  exact hp
 
 /-!
 
@@ -711,11 +767,7 @@ How do we use an *assumption* such as `h : p ∨ q` or `h : p ∧ q`?
 
 ### `cases … with` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfEoB3AJYAXcv3gAfeDIB2MSSjYA%2BeAFoD2qlCUDcMgObk55%2BKDCC52pao25J6PYePl0WKj2cABmdgICjs5evEA%3D%3D%3D)
 
-One case for each constructor of `Or`: in each of them, prove the goal.
-
-<style scoped>
-section { font-size: 32px; }
-</style>
+One case for each constructor of `Or`:
 
 -/
 
@@ -773,10 +825,6 @@ example {p q : Prop} (h : p ∨ q) : q ∨ p := by
 
 ---
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
 But Lean picks the names of the new assumptions itself:
 
 ```lean4
@@ -786,8 +834,7 @@ h✝ : p
 ⊢ q ∨ p
 ```
 
-The `✝` marks an *inaccessible* name: it shows up in the infoview,
-but you cannot refer to it in your proof. `exact h✝` won't work!
+The `✝` marks an *inaccessible* name: `exact h✝` won't work!
 
 (But `assumption` can find it, since it doesn't need any name.)
 
@@ -795,11 +842,7 @@ but you cannot refer to it in your proof. `exact h✝` won't work!
 
 ### `rename_i` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFpvCoBREaAlFenShgLzwBGAngFDzwAxmADOwEfHL94Advi5gAO0jAA%2BgEtJUaQNzqA5uQAuO%2BKDCCjW6XIXKIazeVSm4AMxMCB5y5JdA%3D%3D)
 
-<style scoped>
-section { font-size: 36px; }
-</style>
-
-It names the inaccessible assumptions of the current goal:
+It names the inaccessible assumptions:
 
 -/
 
@@ -1161,10 +1204,6 @@ example {p q r : Prop} :
 
 ### 🔓 Without automation [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL44BQ8V8KgFETwAU6g5ESYCU8gKYSN1oesNeGDtgC88AEYBPSvADGhAHYBnAC4YArnNWEMsgO2YAlovWFGACxQAfeIAvyC6gA08CxkCX5G1lVDoMNvsAOhMYVygXYMVQq3dveF9wALtIrEcIk1SPA2NTInsreFs0sIByQtcs6nj4PwDI6Kg4hP9VeHqwpprE1varEs7anoz85wrYoA)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
-
 -/
 
 example {p q r : Prop} :
@@ -1184,10 +1223,6 @@ example {p q r : Prop} :
 ---
 
 ### 🔓 With automation [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8BO8Bc8AKGA9lAL44BQ8V8KgFETwAU6g5ESYCU8gKYSN1oesNeGDtgC88AEYBPSvADGhAHYBnAC4YArnNWEMsgO2YAlovWFGACxQAfeIAvyC6gA08CxkCX5BwA8AbgB88kpqmtq68L5%2BslQAZkYYalHwtnDRqj7wYMrKGtCqRkqJthhGAOYWaRlZOVB5BVSGxaZE9lZJrs6uUADkbW7u4f6JsfGqhfApFZnZufmKY8VlFQoq6lo6WBGV0zWz5EA%3D)
-
-<style scoped>
-section { font-size: 30px; }
-</style>
 
 -/
 
@@ -1223,22 +1258,22 @@ But it doesn't tell you *why* the result is true!
 
 ## Summary
 
-<style scoped>
-section { font-size: 32px; }
-</style>
+The shape of the goal, or of the assumption, tells you which tactic to use.
+
+[↩ Contents](#contents)
+
+---
 
 ### Prove a goal
 
 | Goal             | Tactic                                   |
 |------------------|------------------------------------------|
-| `p → q`, `¬p`    | `intro`, `rintro`                        |
-| `∀ x, p x`       | `intro`                                  |
+| `p → q`, `¬p`, `∀ x, p x` | `intro`, `rintro`               |
 | `p ∧ q`, `p ↔ q` | `constructor`                            |
 | `p ∨ q`          | `left`, `right`                          |
 | `∃ x, p x`       | `exists`                                 |
 | anything         | `exact`, `assumption`, `apply`, `refine` |
 
-[↩ Contents](#contents)
 
 ---
 
@@ -1278,9 +1313,6 @@ with the solution.
 
 ### `True` and `∧` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLzwBGAngFDzwDO0U7boSDATY8XMABsAZmggzx0%2BAG8ADsXgAFKBBUBfeAAoQakioCU6tTRONWHbr3ZA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoFcwH0CGA7AJmpq8AXPACopjyDkRGRcQLzwBGAngFDzwDGEWAzgS7BoHeAHb4YAB4YhtVADoAlliQRRE6bODywy1VHVtQkGAmx4%2BYADYAzNBHtW78AN4AHYvAAKh9wF94AAoQTxJ3AEovTxowxlZRHn5BYSgNSRk5UPStLPc2IA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem true_and_true : True ∧ True := by
@@ -1450,9 +1482,6 @@ theorem disjunctive_syllogism {p q : Prop} :
 
 ### Constructive Dilemma [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AzsKBXRwCWAbmAPoAmeANnLAIbwDeADvAI7xTxrwBc8AClAiMAvjwBQ8SfAAUzQEmErAJTxA5EQyOCtMrWz4gCiJ2yhWwNduAXngAjAJ4TO0KHaA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCA7AzsKBXRwCWAbmAPoAmeANnLAIbwDeADvAI7xTxrwBc8AClAiMAvjwBQ8SfAAUzQEmErAJTxA5EQyOCtMrWz4gCiJ2yhWwNduAXngAjAJ4T2eFJgjxAF%2BQgWxCADNijADTwIGhevlCBIMwAPkFQgJfk9gDt8FTewPaSNIyMFDZBnj5%2BGfBgAB40uEGMSQ4A5iDpUvBZOXnBocRQxWUVwLFiQA%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem constructive_dilemma {p q r s : Prop} :
@@ -1470,9 +1499,6 @@ theorem constructive_dilemma {p q r s : Prop} :
 
 ### Destructive Dilemma [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMBnYUCuBjYBLAbmAPqK4A2csAhvAN4AO8AjvFPCvAFzwAKUE9AL5cAUPHHwAFI0BJhMwCU8QOREUtnJSKVkgDUtAFETxtG%2BHO2MD2tpwC88AEYBPMe2hQnQA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMBnYUCuBjYBLAbmAPqK4A2csAhvAN4AO8AjvFPCvAFzwAKUE9AL5cAUPHHwAFI0BJhMwCU8QOREUtnJSKVkgDUtAFETxtG%2BHO2MD2tpwC88AEYBPMa1wA7dBHiAL8hBMiEADMiegAaeBAUfyCoMJBXCGAiFgAfcPjElEBL8mcAdvgKAOBncTcPcPpi%2BCp6ejIHNISkyura%2Bt8o4MqwAA8qHHLclwBzECKJeFL%2BcKhmmrqGjNnW8MjAohnxnr7gaZEgA%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem destructive_dilemma {p q r s : Prop} :
@@ -1494,9 +1520,6 @@ theorem destructive_dilemma {p q r s : Prop} :
 
 ### Bidirectional Dilemma [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEAjAlgE2TAxsZEB2AhgDYD66RcsB8A3gA7wCO8U8AzvAFzwAKUEdAL5cAUPHHwAFA0BJhEwCU8QOREU1nLaKV0%2BIAoieABqN8Ocz37WnALxIAnmPbQodoA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEAjAlgE2TAxsZEB2AhgDYD66RcsB8A3gA7wCO8U8AzvAFzwAKUEdAL5cAUPHHwAFA0BJhEwCU8QOREU1nLaKV0%2BIAoieABqN8Ocz37WnALxIAnmJbI8wfvEAX5CEYkIAMxJ0ANPAgbF6%2BUIEgDAA%2BQXgQwCRsgJfk9gDt8BTewPbiBHR0RDZBnj5%2BOfBgAB4E2EF0aQ4A5iDZEvCOzhBBUOV5BUUgcQlsvfmFQSGlPW1VNcDdIkA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem bidirectional_dilemma {p q r s : Prop} :
@@ -1556,9 +1579,6 @@ theorem addition {p q : Prop} :
 
 ### Composition of Conjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0OXwCsBXfRXA%2BAb1XgEd4p4AueABSgRUAXx4AoeJPgAKVoCTCdgEp4gciIZ8zssAphOvgKOaqMu4BeeACMAnhPgZoUa0A) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0OXwCsBXfRXA%2BAb1XgEd4p4AueABSgRUAXx4AoeJPgAKVoCTCdgEp4gciIZ8zssAphOvgKOaqMu4BeeACMAnhKQEMwKNXrQbAds5Z8DiPEAX5CDZiMlQAGngQKCDCVEBL8nDUG0kKe0dnKET4dzAADwBDenDA0mj4jKy8goio1hAEyXdPb3CM5IcnYBcpTPhGwVKuyRz84BkQeMUAOgAbMBJgMp6vPtqMwYqR6THayagsAHMQeaA%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem composition_of_conjunction {p q r : Prop} :
@@ -1592,11 +1612,8 @@ theorem composition_of_disjunction_mp {p q r : Prop} :
 /-!
 ---
 
-### Composition of Disjunction 🏛️: `←` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALzwARgE8p8DNCi2gA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwMLXgG9V4BHeKeALngAFKBFQBfAQCh4s%2BAApOgJMJuASniAKIgXLe6lYvgqeWqOv4BeeACMAnjN5Z8wUQpBdiZTgB94IKB8JUdRBUewB2%2BAAbMBJge1kwAA8AQ0Zfd1JA31DZCKgsAHMQOLl4JNTgX39MzhCpKVBIGARkNEwcPCJMyhp6Rk6WVD4Obl4BYVEJaVKDI01dQ21FrnUtWYWLaztZR2cIX3tbQkRkjDAMbPGc%2BDyTs4uQS4B3HEe3eB8%2FeJuomJLS%2BC7FyEb4JFJpNzfPKFYqgwFOYFw8oQqDhX6xb5A%2FYhADk32RlWSVgwtCg5GyOOy9Ua0DgSBQ6GwTC6ZB6dAYzPYnB4fEEIjEkn433WK3m61M8EAKYRLOYmMzmewASRIJAAdFj6W0mQNulR2f1mKxWoyOsxdb0OQM0KigA%3D%3D)
+### `←` 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwPgG9V4BHeKeALngAKUCKgC%2BfAFDxp8ABTtASYScAlPEAURHMXdVgFMJN8JVw1RVvALzwARgE8p8DNCi2gA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCsAOEDOBLYWIDsB9CAM0IBMsMArAV30VwMLXgG9V4BHeKeALngAFKBFQBfAQCh4s%2BAApOgJMJuASniAKIgXLe6lYvgqeWqOv4BeeACMAnjN5Z8wUQpBdiZTgB94IKB8JUdRBUewB2%2BAAbMBJge1kwAA8AQ0Zfd1JA31DZCKgsAHMQOLl4JNTgX39MzhCpKVBIGARkNEwcPCJMyhp6Rk6WVD4Obl4BYVEJaVKDI01dQ21FrnUtWYWLaztZR2cIX3tbQkRkjDAMbPGc%2BDyTs4uQS4B3HEe3eB8%2FeJuomJLS%2BC7FyEb4JFJpNzfPKFYqgwFOYFw8oQqDhX6xb5A%2FYhADk32RlWSVgwtCg5GyOOy9Ua0DgSBQ6GwTC6ZB6dAYzPYnB4fEEIjEkn433WK3m61M8EAKYRLOYmMzmewASRIJAAdFj6W0mQNulR2f1mKxWoyOsxdb0OQM0KigA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem composition_of_disjunction_mpr {p q r : Prop} :
@@ -1629,9 +1646,6 @@ theorem composition_of_disjunction {p q r : Prop} :
 
 ### De Morgan's Theorem (1) 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF54AIwCe7eAGdoUVUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigjPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYOREFAJTxAKYTcygCiJulKgF54AIwCe7eAGMIOAM7AoAV3XBoagO3wAljj0R4IHBGAoSKXIhTk1HFSnVZtYNp2ZDQkXvDmUBYYIMDhHFY2dp6cnFgkJAA2ynYOTi5uHvHwYAAeWEbwgBfkICQANMmAl%2BTh5plgAGZxqRxlFcDBZvBR1gzwPPaOzvAAPrmT5CI19U0tJeWVE%2FkDqea9G3keyaxAA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem de_morgan_1 {p q : Prop} :
@@ -1654,9 +1668,6 @@ theorem de_morgan_1 {p q : Prop} :
 
 ### De Morgan's Theorem (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF54AIwCe7eAGdoUVUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATMB9W0DmBDAdigTPAN4AO8AjvAFzwAKUEJAvtQFDwfwA1AFGYBREFAJTxAKYTcygciJulKgF54AIwCe7eAGMIOAM7AoAV3XBoagO3wAljj0R4IHBGAoSKaCnJqOmnXsPGonvDmVjZ2JIEcWCQkADbKdg5OLm4enJwxYABmwBHwYAAeWEZhgcHWDHapafBRsfH2js6uUO65UBYYIDnVeYXFIFXm7eW2gBfkDUkANAmN5ICX5PA8IGQAPpVCpb1FwDNJJWnmBdu77pWsQA%3D)
 
-<style scoped>
-section { font-size: 22px; }
-</style>
 -/
 
 theorem de_morgan_2 {p q : Prop} :
@@ -1685,9 +1696,6 @@ theorem de_morgan_2 {p q : Prop} :
 
 ### Commutation (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF54AIwCe3eAGdoUBUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9ARngG8AHeAR3gC54AFKCCgX3oCh4f4rAKIhrxAKYRDBVOgF54AIwCe3JAQDOwKGkTBoigO3woOfGojwAFCCoAfeCGoBKRTz0GA5iGCPeYAB6ZNNik89ABswADMPXi9ff1tdfUNjM1t4awsHKOccN0io%2BB8%2FYBtqIPhQiM8eAtjAoA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem commutation_1 {p q : Prop} :
@@ -1709,9 +1717,6 @@ theorem commutation_1 {p q : Prop} :
 
 ### Commutation (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AJngG8AHeAR3gC54AFKCCgX3oCh4f4rByIhrxAKYRDBVOgF54AIwCe3eAGdoUBUA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AJngG8AHeAR3gC54AFKCCgX3oCh4f4rByIhrxAKYRDBVOgF54AIwCe3JAQDOwKGkTBoigO3woOfGojxAF%2BQgKAGnghqgS%2FJFPZPlXrN23vD1gAHpk021I5e8L7%2BwDYUuvqGxma21hYOns6uGlpQwd5%2BARZZoTkRtpxAA)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem commutation_2 {p q : Prop} :
@@ -1731,9 +1736,6 @@ theorem commutation_2 {p q : Prop} :
 
 ### Commutation (3) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AZngG8AHeAR3gC54AFKCCgX3oCh4f4AKKoBTCGgEp4wvrWEUxdALzwARgE9u8AM7QoqoA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBjCtYFdgENgEsIDsB9AZngG8AHeAR3gC54AFKCCgX3oCh4f4AKKoBTCGgEp4wvrWEUxdALzwARgE9uSAgGdgUNImDQ1AdvhQc%2BbRHiAL8hDVCEAGaEKAGnggK9p9UCX5Gp7I%2BFo6ega88MZgAB6Yeu6ejoTU%2FhHw0bHA7naJFEYmZhbWHl5JbrYlFH7hgcG6%2BlApkTFx5TmNac2ZxYnJQA)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem commutation_3 {p q : Prop} :
@@ -1753,9 +1755,6 @@ theorem commutation_3 {p q : Prop} :
 
 ### Association (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvDRQo2oA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9ARngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgCiJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvHQFkwKAFd0waDoDtdTPkMRRIKgB94IWi5BSdfKwBswAGbAANzw%2FkHe%2FGAAHoimrhSRfoEh1gDmIMCRfDFxwK7USemZ2fC58Z6W1rZsoiKO8B7U0h5e%2FPDJEe05sRWJ7VZQmBmp4VndZb35bkVDI6FzJRPl01DcQA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 22px; }
-</style>
 -/
 
 theorem association_1 {p q r : Prop} :
@@ -1781,9 +1780,6 @@ theorem association_1 {p q r : Prop} :
 
 ### Association (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvDRQo2oA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBDAzsiBjAlo4mIDsB9AJngG8AHeAR3ingC54AFKCCgX0YCh4%2F4qgciJ4AClrCoASniAUwlFCa0iYwC88AEYBPXvHQFkwKAFd0waDoDtdTPkMR4gC%2FIQFADTwQ1NyCiBL8h189fANjU3N%2BeCswAA9EU0dnL2o%2FcMiYuO9La1s2RydXdySvX39dfUMTMygS1Njgdwpq%2BGja%2BM93YqA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem association_2 {p q r : Prop} :
@@ -1803,9 +1799,6 @@ theorem association_2 {p q r : Prop} :
 
 ### Distribution (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeKmhRDQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoCM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1A5ETwAFPUAURAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeAGMi6KDmPBoRgO0NkhDBHiAL8hBUANPBD0APj5QgJfkRgL2ADZgAGbAoYJgAB4AhlZuHt6%2BIYLw9pgA5iCx2QKJKcBpXoFZOQ5OHOLulZnwAY0ZwTJx9qaE5pbWUHFh8KWpHkM1kTETJcljtF0mZhj9NsU1o%2BXj67nIBUXrI3Nbg0A)
 
-<style scoped>
-section { font-size: 22px; }
-</style>
 -/
 
 theorem distribution_1 {p q r : Prop} :
@@ -1831,9 +1824,6 @@ theorem distribution_1 {p q r : Prop} :
 
 ### Distribution (2) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeKmhRDQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATAlgZ2FZAjArsZEAdgPoBM8A3gA7wCO8U8AXPAApQRUC%2BzAUPAPg1AFETwAFPUDkRAwCU8QCmE4kXTnSxyqHKYBeeFgCe%2FeAGMi6KDmPBoRgO0NkhDBHEgaAH3iAL8hC0ANPAgUICX5DJGAvZgAB4AhlbeAHSOADaBVAFJhKluweHwkbHxXpmMvhmOpSF2Dk4c3m7wnmVpAOSNgVWC%2BfDJYABmwHkC0XHAaXn2vQND8CPxbhM9%2FYNdw4Vjbi2LmADmICurc2M%2B%2Fh25QA%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem distribution_2 {p q r : Prop} :
@@ -1861,9 +1851,6 @@ theorem distribution_2 {p q r : Prop} :
 
 ### Double Negation 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATCBXARgGzAfQHZgHMBDYASwl3gG8AHeALngAUoIaBfBgKHl%2FjsAphPAA1wuvQC88NAE8e8AM7QocoA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEATCBXARgGzAfQHZgHMBDYASwl3gG8AHeALngAUoIaBfBgKHl%2FjsAphPAA1wuvQC88NAE8e8AMYUAzsCgoFwaPIDt8UrjUR4IOiFwRg2GvN5EaNDDJMWrNvvDAAPIppPv4PQMjF0s8MIDeWWwFImUwZX8GfltAzx8%2FU1S9bwAzIgxlCFS7BydQq1drEvTfYH8uIA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem double_negation {p : Prop} :
@@ -1884,9 +1871,6 @@ theorem double_negation {p : Prop} :
 
 ### Transposition 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoEMB2BnADhdBLYuEq8A3pvAI7wBc8AClBJgL40BQ8n8AFOYEmElAJTxAKYQ8ANVQHjMw6gF54AIwCeHeOmhQ1QA%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEwoEMB2BnADhdBLYuEq8A3pvAI7wBc8AClBJgL40BQ8n8AFOYEmElAJTxAKYQ8ANVQHjMw6gF54AIwCeHeAGMi6JAFcNwaOoDt8XKiQR4ICgH0IAM1vkQqCMFtUQmdZ2SZMABsVazcPCl94fyCQm3snHy54MAAPZANrRPhTc0tQ92d42zDPTMjVWw1kdDB0aypaCKTTVPTgesiWlIdkQPQISL8A4PyPTCKSpqTs5LSMm0GZ1vmfIA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem transposition {p q : Prop} :
@@ -1909,9 +1893,6 @@ theorem transposition {p q : Prop} :
 
 ### Material Implication 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALzwARgE8B8AM7QouoA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH12wAct0BjFdCAO3gG8D4BHeALngAUoICBfFgKHiD4ACnqAkwkYBKeIBTCeABr6gCiJGLALzwARgE8B8ElQDOwKAFcSwaHoDt8dJRMR4IBjggAzHAT2CdOMoZghs70rN5C8LYYAOYgwD5CSARE2s6uHl4JgmAAHkgWIQm2WGDu8RHZeQUg4ZHwGA6cIiCUEMBe8AA%2BadI1RfC57tiGEFnwSSnOre21Ebn5wIURtvPVDHxAA)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem material_implication {p q : Prop} :
@@ -1935,9 +1916,6 @@ theorem material_implication {p q : Prop} :
 
 ### Material Equivalence (1) [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHARngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BICTCefEDkRJPZrmCjgF54AIwCeo%2BAGdoUc0A%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHARngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BICTCefEDkRJPZrmCjgF54AIwCeo%2BFQgUAzsCiEqwaBYDt8DBXsR4gC%2FIQ%2BDgQAGY4zAA08CDMQaH4gJfkFmJWtvaOzlBJ8O5gAB5ITlGBIWFZOfmF0bE4%2BG4e6F58fgHVEVExJQlZKXYOTi7i2fB5BcBFrWXDFWNVncJAA%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem material_equivalence_1 {p q : Prop} :
@@ -1957,9 +1935,6 @@ theorem material_equivalence_1 {p q : Prop} :
 
 ### Material Equivalence (2) 🏛️: `→` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0DkRAuWAKImkAazfH1LuAXngAjAJ7j4GCsAHxAF%2BQh8OCADMcTADTwIEyePviAl%2BR2NjhUSADOYLGBLDxMdgDt8FhgXsB2EmAAHkhUwK5BAe4hvkkREhkYAOYguZLwVBAUsU6EJdB58BmFxaVB%2FRnojs7u%2FflFJUnSQVWc7oqioqCQMAjIqBjYeESk5NS0DMxQbBzcfALCYq0y8FqmelKGz8amak%2FyplwWGx2BxOCDSNz%2BQLheAAHzKFAgwF8FQRSPCazqbQ6XSgPWAfVa40mYJwAG54EN5tNCfAJqD4GSKXMRqlMe1Ot1elAxrTiUlyZTSkhLLFCFAACYLECo3w8ulTfAC5nwYWiiVQwIy%2FDrTbQOCIFBoTC4AjEMhZU70K4KG78QQiLj9X7aeDyJ4vXQGIwmZQAuwASS8XgAdPKwbsjQdTccLTR6IwWBH9iajubKHHzkxuUA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem material_equivalence_2_mp {p q : Prop} :
@@ -1979,9 +1954,6 @@ theorem material_equivalence_2_mp {p q : Prop} :
 
 ### Material Equivalence (2) 🏛️: `←` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIHIiefEAURJIA1rNdvwKOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAJh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0DkRAuWAKImkAazfH1LuAXngAjAJ7j4GCsAHxAF%2BQh8OCADMcTADTwIEyePviAl%2BR2NjhUSADOYLGBLDxMdgDt8FhgXsB2EmAAHkhUwK5BAe4hvkkREhkYAOYguZLwVBAUsU6EJdB58BmFxaVB%2FRnojs7u%2FflFJUnSQVWc7oqioqCQMAjIqBjYeESk5NS0DMxQbBzcfALCYq0y8FqmelKGz8amak%2FyplwWGx2BxOCDSNz%2BQLheAAHzKFAgwF8FQRSPCazqbQ6XSgPWAfVa40mYJwAG54EN5tNCfAJqD4GSKXMRqlMe1Ot1elAxrTiUlyZTSkhLLFCFAACYLECo3w8ulTfAC5nwYWiiVQwIy%2FDrTbQOCIFBoTC4AjEMhZU70K4KG78QQiLj9X7aeDyJ4vXQGIwmZQAuwASS8XgAdPKwbsjQdTccLTR6IwWBH9iajubKHHzkxuUA%3D%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem material_equivalence_2_mpr {p q : Prop} :
@@ -2009,9 +1981,6 @@ theorem material_equivalence_2 {p q : Prop} :
 
 ### Material Equivalence (3) 🏛️: `→` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0AURPAA1S%2BIHIiads0LlXALzwARgE9x8DBWAD4gC%2FIQ%2BHBABmOJgBp4ECYvX3xAS%2FJ7WxwqJABnMDiglh4mewB2%2BDAADyQqYDcAOnQKLGTA4oooaQ9Qv2TFSIlMqggKOOdCfOh7Zod0AHMQYF7JEucIIPxRiRy8guCakJ8cTg9FUcysMG8RyUk5%2FOTRUVBIGARkVAxsPCJScmpaBmZq9gVuPgFhMX2ZeC0umUhikxgBplU6ng8j0FmsdgkjgmbmCXigOAoEGAq0CIEx2OW6Ii9la7U63SgGXg4xcwVGUFiCSSeKxfjRq3gAHd0KAgvj6gAfKabLK5I5IKxxQhQAAmyT5rLS%2B0yhwW0z6NMmHnpjMSyXZ%2FM43N5iyFLOx6skKrFCyVVtF83gEqlsqmCotJzO0DgiBQaEwuAIxDI2ye9DYHE%2B%2FEEIi4o3%2BMOU8n%2BgL0ILBWlh5nsAElvN5Ksirv7bkGHqGaPRGCxizdA%2FcQ5RKy8mJSgA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem material_equivalence_3_mp {p q : Prop} :
@@ -2031,9 +2000,6 @@ theorem material_equivalence_3_mp {p q : Prop} :
 
 ### Material Equivalence (3) 🏛️: `←` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZngG8AHefeALngAUoJmAvpwBQ8MfAAUrQCmEbAJTxZU%2BIAoieABr8CwOREk9azVbOAXngAjAJ6j4AZ2hQrQA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEsCGwxQJZIDYH0wEcBXdAN2zADsBjMHAZh1gAd4BvF%2FeALngAUoITAL7cAUPAnwAFC0AphPHwBKeICTCaS0AURPAA1S%2BIHIiads0LlXALzwARgE9x8DBWAD4gC%2FIQ%2BHBABmOJgBp4ECYvX3xAS%2FJ7WxwqJABnMDiglh4mewB2%2BDAADyQqYDcAOnQKLGTA4oooaQ9Qv2TFSIlMqggKOOdCfOh7Zod0AHMQYF7JEucIIPxRiRy8guCakJ8cTg9FUcysMG8RyUk5%2FOTRUVBIGARkVAxsPCJScmpaBmZq9gVuPgFhMX2ZeC0umUhikxgBplU6ng8j0FmsdgkjgmbmCXigOAoEGAq0CIEx2OW6Ii9la7U63SgGXg4xcwVGUFiCSSeKxfjRq3gAHd0KAgvj6gAfKabLK5I5IKxxQhQAAmyT5rLS%2B0yhwW0z6NMmHnpjMSyXZ%2FM43N5iyFLOx6skKrFCyVVtF83gEqlsqmCotJzO0DgiBQaEwuAIxDI2ye9DYHE%2B%2FEEIi4o3%2BMOU8n%2BgL0ILBWlh5nsAElvN5Ksirv7bkGHqGaPRGCxizdA%2FcQ5RKy8mJSgA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem material_equivalence_3_mpr {p q : Prop} :
@@ -2095,9 +2061,6 @@ theorem importation {p q r : Prop} :
 
 ### Idempotence of Disjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYHKIDOAVgK57CITbwDea8AXPAApQRoBfTgCh4Y%2BO0AphBPiAKIhkcAvPABGAT1HwK0KBqA) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYHKIDOAVgK57CITbwDea8AXPAApQRoBfTgCh4Y%2BO0AphBPiAKIhkcAvPABGAT1HxcTCsCg1cwaJoDtSbHojwQaTWIA2YYsDvwwADwCGh67bFmoRAs%2BeAAKG3gAH18ASlczD29gX3i3Lx8bYSA%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem idempotence_of_disjunction {p : Prop} :
@@ -2115,9 +2078,6 @@ theorem idempotence_of_disjunction {p : Prop} :
 
 ### Idempotence of Conjunction [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYG4TYBWArnsIhfAN5rwBc8AClBGgL7sAUPBHxWgFMIx8QOREUtgF54AIwCew%2BAGdoUNUA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEBLAJnADhYYB2BjMA%2BhAGYG4TYBWArnsIhfAN5rwBc8AClBGgL7sAUPBHxWgFMIx8QOREUtgF54AIwCew%2BOWwBnYFGq5g0dQHak2XRHgg06kZp16DR0fFNgAHgEMDVmy7dePtYm8FCI5jzwgBfk1gA08ASAl%2BS28B7ewL6CQA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem idempotence_of_conjunction {p : Prop} :
@@ -2263,9 +2223,6 @@ example : ∀ n : Nat, n + 0 = n := by
 
 ### `∀` and `∧` [🧩](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBnBnTpGgA%3D) [🔓](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvQjcDwFzwCoE8rAL5JTwCO68qgSYTwAKATgPZSFoBQ8H8AFIABE8IAGnjEQ8QOREpfgEp4gFMJufQcOniF%2FIWRAy0AXngAjbO3gBjBgDsAzgBc6AVxPWGdYwHb4AS3O2G8ABbGHGZWtg5OLpzw7l4%2B%2FIGcoGCO3H7SAHRwAGbW8dHejHGRHInJXKlaaXQeAOZ%2BORzuVfm%2BgBfkflBCfiSAl%2BSFnME29o7OufAl1v4io%2BP%2BmqxAA%3D%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 example {α : Type} {p q : α → Prop} :
@@ -2311,9 +2268,6 @@ example {p q : Prop} : (p ∧ q) ↔ (∃ _ : p, q) := by
 
 ### `¬∃` is `∀ ¬` [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8HNChugA%3D%3D%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEA7CwD6YAeBLAzsHqWAZkakdAIYA2Vqyw8A3oI3A8AXPACoCeADmAF8mvdvFaAkwngAFKBF5C2AKHgr4ACgA1gYCJ4GADTwRGAJTxAKYTxAAES6DGo%2BwC88AEbdl8AMYREeKAFcPYGh3AHb4LERgWXgQenQMXRjeDHcVCl5eKm4YuMxU%2BExcfF1Q%2BCgIqIgY6ip4QAvyAHcDEF4GwEvyfPTM7JAa%2BAb8zApApIGgA%3D%3D)
 
-<style scoped>
-section { font-size: 30px; }
-</style>
 -/
 
 theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
@@ -2331,9 +2285,6 @@ theorem not_exists_iff_forall_not {α : Type} {p : α → Prop} :
 
 ### `¬∀` is `∃ ¬` 🏛️ [🧩](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8NNChOgA%3D) [🔓](https://live.lean-lang.org/#codez=C4Cwpg9gTmC2AEYAeBLAzsNB9AdhYWEAZrvlkdAIYA218A3oI3A8AXPACoCeADmAL4NureM0BJhPAAKUCNwEsAUPCXwAFABrAAETwkAGnhCkASnjjAwETa9ag6wC88AEadF8FDmDT4IPARrVnjrABjSjQwNE9kYXNdeCttZwB2xCRKQOAIpETkoho0CGclSm5uak5PbyxfApc3D0zlB04gkLDPbiRhA2qk5FT0kHbu7Nz8hsLi0ozqpWR0THigA%3D)
 
-<style scoped>
-section { font-size: 26px; }
-</style>
 -/
 
 theorem exists_not_of_not_forall {α : Type} {p : α → Prop} :
