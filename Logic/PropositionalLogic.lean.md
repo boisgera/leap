@@ -30,8 +30,8 @@ But `Prop` and `Type` are very similar: both are **sorts**, also called
     that is \
     "`h` is a **proof** of `p`".
 
-So to prove `p`, build a term of type `p`. If Lean's type checker accepts it,
-`p` holds.
+To show that `p` is true, we give a **proof** of it: a term of type `p`.
+Lean's type checker verifies it.
 
 ## `True`
 
