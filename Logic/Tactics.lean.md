@@ -244,6 +244,24 @@ example {p q : Prop} (hp : p) (hpq : p → q) : q := by
 
 ---
 
+### Fill the hole `_` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvK8CO8Bc8AKAnA9lAL7wAUAFillAJRmXrXyBJhGnVowLzwBGAngCh48MFFh94DeAH14AWjnxARUTwoQ%2BKDABjAC6S1QA%3D)
+
+`hpq` is a function: give it a proof of `p`, and you get a proof of `q`.
+This proof of `p` is missing, so leave a **hole** `_`:
+
+
+```lean4
+example {p q : Prop} (hp : p) (hpq : p → q) : q := by
+  apply hpq _ -- ⊢ p
+  exact hp
+```
+
+
+The hole becomes the new goal. `apply hpq` does the same thing: it adds the
+missing holes for you.
+
+---
+
 ### `apply` works backwards
 
 `apply` starts from the **goal**, not from what you already know:
@@ -507,8 +525,8 @@ example {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
 
 ### Skip an argument: `_` [▶️](https://live.lean-lang.org/#codez=KYDwhgtgDgNsAEBvM8BG8DG8Bc8ByYALgL7wAUAFmOrioCZEaAlORalrugxs7fFzgF40ATwBQ8eGCixh%2BIgDo4AfUIAnMADsAzvCXxWWALSH4gIqJJfNOPigwGQvuqigA%3D%3D%3D)
 
-What if you only have the second proof? Leave a hole `_` for the first one.
-Since Lean can't fill it, it becomes a subgoal:
+What if you only have the second proof? Use a hole `_` for the first one.
+It becomes a subgoal:
 
 
 ```lean4
