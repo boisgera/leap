@@ -719,6 +719,9 @@ example : ∃ n : Nat, n + 1 = 3 := by
 ```
 
 
+In Mathlib, you will mostly see `use 2` instead: it is very similar, but you need
+to import Mathlib.
+
 ## `refine`
 
 `refine` is like `exact`, but the term may have holes `?_`.
